@@ -75,14 +75,22 @@ header{padding:3px 8px;gap:4px}header b{min-width:0;white-space:nowrap;overflow:
 body.fs header{display:none}
 @media(min-width:900px){.wrap>div:first-child{display:flex;flex-direction:column;overflow:hidden}#cv{flex:1 1 auto;height:auto;min-height:320px}}
 html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}textarea,input[type=number],input[type=text]{-webkit-user-select:text;user-select:text}
+#chB{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,400px,calc(100vh - 190px));aspect-ratio:1/1;height:auto;margin:6px auto;border:3px solid #4a3020;border-radius:4px;user-select:none;-webkit-user-select:none}
+#chB .c{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;line-height:1;min-width:0;min-height:0;overflow:hidden}
+#chB .d{background:#a8714a}#chB .l{background:#e8cf9f}
+#chB .lm{box-shadow:inset 0 0 0 100px rgba(255,235,59,.38)}#chB .sel{box-shadow:inset 0 0 0 100px rgba(76,175,80,.55)}#chB .ck{box-shadow:inset 0 0 0 100px rgba(244,67,54,.6)}#chB .rm{box-shadow:inset 0 0 0 100px rgba(33,150,243,.45)}
+#chB .pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,1px 1px 1px #000}#chB .pb{color:#14110f;text-shadow:0 0 1px #bbb}
+#chB .dt{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,80,20,.55)}#chB .cp{position:absolute;inset:6%;border-radius:50%;border:3px solid rgba(200,30,30,.75)}
+#chB .c[data-rk]::before{content:attr(data-rk);position:absolute;left:2px;top:1px;font:700 9px system-ui;opacity:.65;color:#222}#chB .c[data-fl]::after{content:attr(data-fl);position:absolute;right:2px;bottom:0;font:700 9px system-ui;opacity:.65;color:#222}
+#chHist{white-space:pre-wrap;font-size:11px;margin-top:6px}
 </style></head><body>
-<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v4 · Dart 3 tur</small>
+<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v5 · Satranç</small>
 <span>Çevrim: <b id="cyc" style="flex:none">0.0</b> s</span>
 <button class="g" id="bScene2">➕ Sahne Ekle</button><button class="g" id="bStart">START</button><button class="y" id="bStop">STOP</button><button class="r" id="bEs">ACİL STOP</button></header>
 <div class="wrap"><div>
-<div id="cv"><div id="dhud" style="display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.72);color:#fff;border-radius:8px;padding:4px 8px;font:12px system-ui;text-align:right;pointer-events:none"><b id="dtxt">🎯 Dart — Toplam 0 · Atış 0</b><br><span id="dlast">Son atış: –</span><br><button id="dreset" style="padding:2px 8px;font-size:11px;pointer-events:auto">Sıfırla</button></div><div id="cams"><button data-c="0" title="Genel İstasyon" aria-label="Genel İstasyon">🏭</button><button data-c="1" title="Robot &amp; Gripper" aria-label="Robot &amp; Gripper">🤖</button><button data-c="2" title="Sıfırla" aria-label="Sıfırla">⟲</button><button id="bFs" title="Tam ekran" aria-label="Tam ekran">⛶</button></div><div id="hud"><div class="lcd" id="lcd"></div><div class="io">DO <span id="dos"></span> DI <span id="dis"></span></div></div></div>
+<div id="cv"><div id="dhud" style="display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.72);color:#fff;border-radius:8px;padding:4px 8px;font:12px system-ui;text-align:right;pointer-events:none"><b id="dtxt">🎯 Dart — Toplam 0 · Atış 0</b><br><span id="dlast">Son atış: –</span><br><button id="dreset" style="padding:2px 8px;font-size:11px;pointer-events:auto">Sıfırla</button></div><div id="chud" style="display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.75);color:#fff;border-radius:8px;padding:4px 8px;font:12px system-ui;text-align:right;pointer-events:none;max-width:58%"></div><div id="cams"><button data-c="0" title="Genel İstasyon" aria-label="Genel İstasyon">🏭</button><button data-c="1" title="Robot &amp; Gripper" aria-label="Robot &amp; Gripper">🤖</button><button data-c="2" title="Sıfırla" aria-label="Sıfırla">⟲</button><button id="bFs" title="Tam ekran" aria-label="Tam ekran">⛶</button></div><div id="hud"><div class="lcd" id="lcd"></div><div class="io">DO <span id="dos"></span> DI <span id="dis"></span></div></div></div>
 </div><div>
-<div class="tabs"><button data-p="0" class="on">Pendant</button><button data-p="1">Program</button><button data-p="2">Log</button><button data-p="3">Parça</button><button data-p="4">Montaj</button></div>
+<div class="tabs"><button data-p="0" class="on">Pendant</button><button data-p="1">Program</button><button data-p="2">Log</button><button data-p="3">Parça</button><button data-p="4">Montaj</button><button data-p="5">♟ Satranç</button></div>
 <div class="pg on" id="pg0"><div class="tp">
 <div class="tp-top"><button class="estop" id="tpEs" aria-label="Acil stop"><span></span></button>
 <div class="tp-mid">RV-2AJ<br><small>TEACH PENDANT</small></div>
@@ -121,6 +129,12 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 <div class="row"><label><input type="checkbox" id="mdrag"> Sahnede sürükle</label><label><input type="checkbox" id="mfix" disabled> Havada sabit</label><label><input type="checkbox" id="rvis" checked> Erişim alanı</label><label><input type="checkbox" id="lvis" checked> Yörünge çizgileri</label></div>
 <div class="lcd" id="minfo"></div>
 <div class="row" style="margin-top:6px"><button id="bPack">⬇ Çevrimdışı tek dosya indir</button></div><div class="lcd" id="packMsg" style="min-height:18px">Akıllı tahta / internetsiz kullanım: internetliyken bilgisayarda bu dosyayı açıp düğmeye bas, inen dosyayı tahtaya kopyala.</div></div></div>
+<div class="pg" id="pg5"><div class="card"><b>♟ Satranç — Sen (Beyaz) ↔ Robot (Siyah)</b>
+<div id="chSt" class="lcd" style="min-height:20px;margin:6px 0">Satranç sahnesini yükle (Sahne menüsü)</div>
+<div id="chB"></div>
+<div class="row" style="margin-top:6px"><label>Robot seviyesi <select id="chLv"><option value="0">Kolay</option><option value="1" selected>Orta</option><option value="2">Zor</option><option value="3">Usta</option></select></label><button id="chNew">Yeni oyun</button><button id="chRetry">↻ Hamleyi tekrar dene</button></div>
+<div class="row" style="margin-top:6px"><button id="chCam0">🎥 Tahta kamerası</button><button id="chCam1">⬆ Üstten</button></div>
+<div class="lcd" id="chHist">–</div></div></div>
 <div class="card" style="font-size:12px"><b>Log</b><div id="log2" style="height:80px;overflow:auto;font:11px monospace"></div></div>
 </div></div>
 <div id="scm" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);align-items:center;justify-content:center"><div class="card" style="max-width:480px;width:92%;max-height:86vh;overflow:auto;margin:0"><b>Sahne Ekle</b> <span style="opacity:.7">— sahne, modülleri ve örnek programı birlikte açar</span><div id="scl" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div><button id="scx">Kapat</button></div></div>
@@ -181,7 +195,7 @@ function armHit(Jv){const sm=armSamples(Jv,Jv[0]*D),tol=4;
   if(PRES.belt&&(k=='f'||k=='w'||k=='a'||k=='h'||k=='b')){const u=(x-BP[0])*bc+(y-BP[1])*bs,v=-(x-BP[0])*bs+(y-BP[1])*bc;
    if(Math.abs(u)<425+r-tol&&Math.abs(v)<58+r-tol&&z-r<34)return'ÇARPIŞMA: tutucu/kol konveyöre çarptı'}
   if(PRES.flag&&z-r<82&&Math.hypot(x-FG[0],y-FG[1])<26+r-tol)return'ÇARPIŞMA: tutucu/kol bayrak standına çarptı';
-  if(PRES.board&&z-r<BTOP){const bq=boardLoc(x,y);if(Math.abs(bq[0])<BW/2+r-tol&&Math.abs(bq[1])<BHt/2+r-tol)return'ÇARPIŞMA: tutucu/kol tahtaya çarptı'}
+  if(PRES.chess&&z-r<CTOP-1.5){const cl=chLoc(x,y);if(Math.abs(cl[0])<140+r&&Math.abs(cl[1])<260+r)return'ÇARPIŞMA: tutucu/kol satranç masasına çarptı'}if(PRES.board&&z-r<BTOP){const bq=boardLoc(x,y);if(Math.abs(bq[0])<BW/2+r-tol&&Math.abs(bq[1])<BHt/2+r-tol)return'ÇARPIŞMA: tutucu/kol tahtaya çarptı'}
   if(PRES.frl){if(z-r<300&&Math.hypot(x-FR[0],y-FR[1])<35+r-tol)return'ÇARPIŞMA: tutucu/kol bakım ünitesine çarptı'}
    if(PRES.dboard){const DB=modPos('dboard');if(z-r<DTOP&&Math.hypot(x-DB[0],y-DB[1])<DR+r-tol)return'ÇARPIŞMA: tutucu/kol dart tahtasına çarptı'}
   if(PRES.ctl){const l=(x-CT[0])*cc+(y-CT[1])*cs,s2=-(x-CT[0])*cs+(y-CT[1])*cc;
@@ -279,15 +293,15 @@ const PRES={},DEFM={};Object.keys(MODS).forEach(k=>{const g=MODS[k].g;DEFM[k]=[g
 function setPres(k,v){PRES[k]=v?1:0;MODS[k].g.visible=!!v;mMods()}
 function partOf(k){return typeof k=='string'&&k[0]=='#'?parts.find(q=>q.id==k.slice(1)):null}
 function modPos(k){const q=partOf(k);if(q)return[q.x,q.y];if(!MODS[k])return[0,0];const g=MODS[k].g;return[g.position.x/S,-g.position.z/S]}
-function setMod(k,x,y){x=Math.max(-500,Math.min(950,x));y=Math.max(-380,Math.min(380,y));const q=partOf(k);if(q){if(q.held)return;q.x=x;q.y=y;q.vz=0;return}if(!MODS[k])return;if(k=='flag'){const o=modPos('flag');parts.forEach(p=>{if(p.m.userData.cloth&&!p.held&&Math.hypot(p.x-o[0],p.y-o[1])<30){p.x+=x-o[0];p.y+=y-o[1]}})}MODS[k].g.position.set(x*S,0,-y*S)}
+function setMod(k,x,y){x=Math.max(-500,Math.min(950,x));y=Math.max(-380,Math.min(380,y));const q=partOf(k);if(q){if(q.held)return;q.x=x;q.y=y;q.vz=0;return}if(!MODS[k])return;if(k=='flag'){const o=modPos('flag');parts.forEach(p=>{if(p.m.userData.cloth&&!p.held&&Math.hypot(p.x-o[0],p.y-o[1])<30){p.x+=x-o[0];p.y+=y-o[1]}})}MODS[k].g.position.set(x*S,0,-y*S);if(k=='chess'&&typeof CH!=='undefined')chessMoved()}
 function getRot(k){const q=partOf(k);return q?Math.round((q.rot||0)/D):MODS[k]?Math.round(MODS[k].g.rotation.y/D):0}
-function setRot(k,deg){const q=partOf(k);if(q){q.rot=deg*D;q.m.rotation.y=q.rot}else if(MODS[k])MODS[k].g.rotation.y=deg*D}
+function setRot(k,deg){const q=partOf(k);if(q){q.rot=deg*D;q.m.rotation.y=q.rot}else if(MODS[k]){MODS[k].g.rotation.y=deg*D;if(k=='chess'&&typeof CH!=='undefined')chessMoved()}}
 var beltDir=1;// +1: ileri (DO2), -1: geri (DO3)
 function beltStart(){const b=modPos('belt'),a=MODS.belt.g.rotation.y,d=350*beltDir;return[b[0]+d*Math.cos(a),b[1]+d*Math.sin(a)]}
-let reach=[0,400],ring=null;
+let reach=[0,400],ring=null,RINGY=.09;
 function reachMap(z){let a=1e9,b=-1;for(let r=0;r<=480;r+=3){const j=IK(r,0,z,0);if(j&&!limErr(j)){a=Math.min(a,r);b=Math.max(b,r)}}reach=[a,b];
  if(ring){sc.remove(ring);ring.geometry.dispose()}
- ring=new THREE.Mesh(new THREE.RingGeometry(a*S,b*S,72,1,-150*D,300*D),new THREE.MeshBasicMaterial({color:0x22cc66,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.09;ring.visible=$('rvis')?$('rvis').checked:true;sc.add(ring)}
+ ring=new THREE.Mesh(new THREE.RingGeometry(a*S,b*S,72,1,-150*D,300*D),new THREE.MeshBasicMaterial({color:0x22cc66,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=RINGY;ring.visible=$('rvis')?$('rvis').checked:true;sc.add(ring)}
 // Robot
 const root=new THREE.Group();sc.add(root);const g1=new THREE.Group();root.add(g1);
 const gy=M(0x8d9bab,{roughness:.4,metalness:.3}),wm=M(0xf3f5f7,{roughness:.22,metalness:.05}),bl=M(0x1b86d6,{roughness:.35}),blk=M(0x15191d,{roughness:.45,metalness:.4});
@@ -477,7 +491,7 @@ function mkMarker(o){const Hh=o.h*S,R=o.w*S/2,col=parseInt(o.color.slice(1),16);
  const tp=add(new THREE.ConeGeometry(R,.3,24),M(col,{roughness:.3}),-Hh/2+.15);tp.rotation.x=Math.PI;
  add(new THREE.SphereGeometry(R*.28,10,8),M(0x101010),-Hh/2+.01);
  m.userData.pen=1;return m}
-function mkMesh(o){if(o.shape=='marker')return mkMarker(o);if(o.shape=='dart')return mkDart(o);const W=o.w*S,Hh=o.h*S;let g;if(o.shape=='box')g=new THREE.BoxGeometry(W,Hh,W);else if(o.shape=='hex')g=new THREE.CylinderGeometry(W/2,W/2,Hh,6);else if(o.shape=='ball')g=new THREE.SphereGeometry(W/2,28,18);else g=new THREE.CylinderGeometry(W/2,W/2,Hh,28);
+function mkMesh(o){if(o.shape=='chess')return mkChess(o);if(o.shape=='marker')return mkMarker(o);if(o.shape=='dart')return mkDart(o);const W=o.w*S,Hh=o.h*S;let g;if(o.shape=='box')g=new THREE.BoxGeometry(W,Hh,W);else if(o.shape=='hex')g=new THREE.CylinderGeometry(W/2,W/2,Hh,6);else if(o.shape=='ball')g=new THREE.SphereGeometry(W/2,28,18);else g=new THREE.CylinderGeometry(W/2,W/2,Hh,28);
  const c=o.color=='auto'?cols[ci++%3]:parseInt(o.color.slice(1),16);const mt=o.metal||(o.color=='auto'&&c==cols[2]);const m=new THREE.Mesh(g,M(c,{metalness:mt?.8:.2,roughness:.4}));m.castShadow=m.receiveShadow=true;if(o.shape=='flag')addCloth(m,Hh);return m}
 function spawn(sx,sy,o=PS,hi){if(sx==null){[sx,sy]=modPos('feed');hi=true}const w=o.w,h=o.shape=='ball'?o.w:o.h,m=mkMesh(o);let sz=h/2+(hi?200:40);parts.forEach(q=>{if(!q.held&&Math.hypot(q.x-sx,q.y-sy)<(w+q.w)/2&&q.z+q.h/2+h/2+4>sz)sz=q.z+q.h/2+h/2+4});const p={id:(spawn.n=(spawn.n||0)+1),m,x:sx,y:sy,z:sz,w,h,held:false,vz:0,dx:0,dy:0,dz:0};m.position.copy(P2S(p.x,p.y,p.z));sc.add(m);parts.push(p)}
 // Yörünge çizgileri
@@ -574,7 +588,7 @@ function exec(){if(pc>=prog.length){running=false;logM('Program sonu');return}
  case'IN':logM(`IN ${nums(a)[0]} = ${DI[nums(a)[0]]}`);return;
  case'WAIT':{const q=nums(a);waitIO=q;return 1}
  case'TOOL':setGrip(nums(a)[0]==1?'H':'V');dly=.5;return 1;
- case'DART':spawnDart();dly=.4;return 1;
+ case'HWIDTH':{const w=nums(a)[0]||30;gripTo(Math.min(1,Math.max(0,gripTarget(w))));DO[0]=0;release();dly=.3;return 1}case'DART':spawnDart();dly=.4;return 1;
  case'THROW':{const p=getP(a.trim());if(p){startLin([p.x,p.y,p.z],p.j[4]);if(motion){motion.lin=1;motion.rel=.75}}return 1}
  case'LBL':return;
  case'IF':{const m=a.match(/^(\d+)\s*,\s*(\d+)\s+JMP\s+(\w+)/);if(!m)return err('IF sözdizimi: IF n,v JMP ETIKET (satır '+n+')');if(labels[m[3]]==null)return err('Etiket yok: '+m[3]);if((DI[+m[1]]|0)==+m[2])pc=labels[m[3]];return}
@@ -1007,7 +1021,7 @@ function psRead(){PS.shape=$('psh').value;PS.w=+$('pw').value;PS.h=PS.shape=='ba
  reachMap(PS.h/2);retarget(false);if($('msel'))mFill();$('pwv').textContent=PS.w;$('phv').textContent=PS.h;$('ph').disabled=PS.shape=='ball';ghostUpd();}
 ['psh','pw','ph','pcol','pauto','pmet'].forEach(id=>$(id).oninput=psRead);psRead();['ploc','px','py'].forEach(id=>{$(id).oninput=ghostUpd;$(id).onchange=ghostUpd});document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',ghostUpd));ghostUpd();
 $('pAdd').onclick=()=>{const l=$('ploc').value;const [x,y]=l=='feed'?modPos('feed'):l=='belt'?beltStart():[+$('px').value,+$('py').value];if(Math.hypot(x,y)>550)logM('Uyarı: konum robot erişimi dışında olabilir','w');spawn(x,y,{...PS},l=='feed');logM(`Parça eklendi (${PS.shape} ${PS.w}×${PS.h} mm)`)};
-$('pClr').onclick=()=>{for(let i=parts.length-1;i>=0;i--)if(!parts[i].held){sc.remove(parts[i].m);parts[i].m.geometry.dispose();parts.splice(i,1)}logM('Serbest parçalar silindi')};
+$('pClr').onclick=()=>{for(let i=parts.length-1;i>=0;i--)if(!parts[i].held&&!parts[i].chess){sc.remove(parts[i].m);parts[i].m.geometry.dispose();parts.splice(i,1)}logM('Serbest parçalar silindi')};
 function pickPt(){const f=modPos('pist'),th=pistG.rotation.y;return[f[0]-Math.sin(th)*PICK_S,f[1]+Math.cos(th)*PICK_S]}
 function jaw(x,y,rot=0){let r=90+rot-Math.atan2(y,x)/D;return((r+90)%180+180)%180-90}
 function retarget(warn=true){const f=pickPt(),n=modPos('n1'),b=modPos('belt'),hz=PS.h/2,hn=Math.max(hz,19),bj=jaw(b[0],b[1],beltG.rotation.y/D);
@@ -1015,7 +1029,7 @@ function retarget(warn=true){const f=pickPt(),n=modPos('n1'),b=modPos('belt'),hz
  if(PRES.flag){const fl=modPos('flag');mkPos('P21',fl[0],fl[1],200);mkPos('P22',fl[0],fl[1],110);mkPos('P23',fl[0],fl[1],260);mkPos('P24',fl[0],fl[1]-110,280,-30);mkPos('P25',fl[0],fl[1]+110,280,30)}
  if(PRES.dboard)planDart();if(PRES.dstand)planStand();if(DBLK)planBlocks();drawPT();
  if(warn)[['pist',f],['n1',n],['belt',b]].forEach(([k,q])=>{if(!PRES[k])return;const r=Math.hypot(q[0],q[1]);if(r<reach[0]||r>reach[1])logM(`Uyarı: ${MODS[k].n} erişim dışı (r=${r.toFixed(0)} mm, erişim ${reach[0].toFixed(0)}–${reach[1].toFixed(0)} mm)`,'w')})}
-var mSig='';function mParts(){const g=$('mparts'),sig=parts.map(q=>q.id).join(),sel=$('msel').value;if(sig===mSig)return;mSig=sig;g.innerHTML='';parts.forEach(q=>{const o=document.createElement('option');o.value='#'+q.id;o.textContent=`Parça #${q.id} (${q.w}×${q.h})`;g.appendChild(o)});if(sel[0]=='#'&&!partOf(sel))$('msel').value='feed';else $('msel').value=sel}
+var mSig='';function mParts(){const g=$('mparts'),sig=parts.map(q=>q.id).join(),sel=$('msel').value;if(sig===mSig)return;mSig=sig;g.innerHTML='';parts.forEach(q=>{if(q.chess)return;const o=document.createElement('option');o.value='#'+q.id;o.textContent=`Parça #${q.id} (${q.w}×${q.h})`;g.appendChild(o)});if(sel[0]=='#'&&!partOf(sel))$('msel').value='feed';else $('msel').value=sel}
 function msel(){mParts();return $('msel').value}
 function mInfo(){const k=msel();if(!MODS[k]&&!partOf(k)){$('minfo').textContent='Sahnede modül yok. Üstten "Modül ekle" ya da "Sahne Ekle" kullan.';return}const q=modPos(k),r=Math.hypot(q[0],q[1]);if(partOf(k)){const pp=partOf(k);$('minfo').textContent=`Parça #${pp.id} (${pp.w}×${pp.h} mm)\nX ${q[0].toFixed(0)} Y ${q[1].toFixed(0)} Z ${pp.z.toFixed(0)} mm  r=${r.toFixed(0)} mm\n${r>=reach[0]&&r<=reach[1]?'✔ robot erişiminde':'✖ erişim dışı'}\nParça bırakıldığında yerçekimiyle düşer / üstüne istiflenir`;return}$('minfo').textContent=`${MODS[k].n}\nX ${q[0].toFixed(0)} Y ${q[1].toFixed(0)} mm  r=${r.toFixed(0)} mm\nErişim (Z=${(PS.h/2).toFixed(0)}): ${reach[0].toFixed(0)}–${reach[1].toFixed(0)} mm ${r>=reach[0]&&r<=reach[1]?'✔ erişilebilir':'✖ erişim dışı'}\nP1-P8 alım/bırakma noktaları otomatik güncellenir`}
 function mFill(){const k=msel(),q=modPos(k);$('mx').value=Math.round(q[0]);$('my').value=Math.round(q[1]);$('mr').value=getRot(k);{const pp=partOf(k);$('mz').disabled=$('mfix').disabled=!pp;$('mZm').disabled=$('mZp').disabled=!pp;$('mz').value=pp?Math.round(pp.z):'';$('mfix').checked=!!(pp&&pp.fix)};mInfo()}
@@ -1058,6 +1072,7 @@ function loadScene(i){const s=i<0?{n:'Boş sahne',m:[]}:SCN[i];
  parse();{const b=document.querySelector('[data-m="TEACH"]');if(b&&mode!='TEACH')b.click()}
  closeScenes();logM('Sahne açıldı: '+s.n+(i>=0?' · program yüklendi ('+prog.length+' satır). Başlatmak için AUTO tuşuna bas':''))}
 function loadScene2(i,s){
+ CH.on=false;CH.phase='idle';
  running=false;motion=null;pc=0;fors=[];cyc=0;alarm=false;waitIO=null;dly=0;jog=null;DBLK=s.blocks?1:0;
  for(let k=parts.length-1;k>=0;k--){sc.remove(parts[k].m);parts[k].m.geometry.dispose();parts.splice(k,1)}
  if(s.g)setGrip(s.g);
@@ -1067,7 +1082,7 @@ function loadScene2(i,s){
  if(POS.P0&&POS.P0.j&&!limErr(POS.P0.j)){J=POS.P0.j.slice()}
  prevTip=null;if(typeof tipV!=='undefined'){tipV[0]=tipV[1]=tipV[2]=0}
  if(PRES.flag)spawnFlag();if(PRES.board){inkClear();spawnMarker()}
- if(PRES.dboard){DS.total=0;DS.n=0;DS.last='–';dartHud()}if(PRES.dstand)fillStand();if(DBLK)spawnBlocks();
+ if(PRES.dboard){DS.total=0;DS.n=0;DS.last='–';dartHud()}if(PRES.dstand)fillStand();if(DBLK)spawnBlocks();if(PRES.chess)chNew();else chOff();
  mSig='';mMods();drawPT();ghostUpd()}
 function openScenes(){const l=$('scl');l.innerHTML='';SCN.forEach((c,i)=>{const b=document.createElement('button');b.style.textAlign='left';b.innerHTML='<b></b><br><small></small>';b.firstChild.textContent=c.n;b.lastChild.textContent=c.d;b.onclick=()=>loadScene(i);l.appendChild(b)});$('scm').style.display='flex'}
 function closeScenes(){$('scm').style.display='none'}
@@ -1078,8 +1093,8 @@ function mMods(){const s=$('msel'),old=s.value,g=$('mparts');[...s.children].for
  s.value=old;if(!s.value&&s.options.length)s.selectedIndex=0;
  const a=$('madd');a.innerHTML='';Object.keys(MODS).filter(k=>!PRES[k]).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=MODS[k].n;a.appendChild(o)});
  $('mAddB').disabled=!a.options.length;mFill()}
-$('mAddB').onclick=()=>{const k=$('madd').value;if(!k)return;setMod(k,DEFM[k][0],DEFM[k][1]);setRot(k,0);setPres(k,1);if(k=='flag')spawnFlag();if(k=='board'){inkClear();spawnMarker()}if(k=='dstand')fillStand();$('msel').value=k;mFill();retarget(false);logM('Eklendi: '+MODS[k].n)};
-$('mDelB').onclick=()=>{const k=msel();if(!MODS[k]||!PRES[k])return logM('Önce bir modül seç','w');if(k=='pist')DO[1]=0;if(k=='flag'){const o=modPos('flag');for(let i=parts.length-1;i>=0;i--){const q=parts[i];if(q.m.userData.cloth&&!q.held&&Math.hypot(q.x-o[0],q.y-o[1])<30){sc.remove(q.m);parts.splice(i,1)}}}setPres(k,0);retarget(false);logM('Kaldırıldı: '+MODS[k].n)};
+$('mAddB').onclick=()=>{const k=$('madd').value;if(!k)return;setMod(k,DEFM[k][0],DEFM[k][1]);setRot(k,0);setPres(k,1);if(k=='flag')spawnFlag();if(k=='board'){inkClear();spawnMarker()}if(k=='dstand')fillStand();if(k=='chess')chNew();$('msel').value=k;mFill();retarget(false);logM('Eklendi: '+MODS[k].n)};
+$('mDelB').onclick=()=>{const k=msel();if(!MODS[k]||!PRES[k])return logM('Önce bir modül seç','w');if(k=='pist')DO[1]=0;if(k=='flag'){const o=modPos('flag');for(let i=parts.length-1;i>=0;i--){const q=parts[i];if(q.m.userData.cloth&&!q.held&&Math.hypot(q.x-o[0],q.y-o[1])<30){sc.remove(q.m);parts.splice(i,1)}}}if(k=='chess')chOff();setPres(k,0);retarget(false);logM('Kaldırıldı: '+MODS[k].n)};
 $('bPack').onclick=async()=>{const m=$('packMsg');m.textContent='İndiriliyor…';try{const r=await fetch('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');const t=await r.text();if(!t.includes('WebGLRenderer'))throw 0;
  const CL='<'+'/script>',tag='<script src="three.min.js">'+CL,k=ORIG.indexOf(tag);if(k<0)throw 1;
  const out=ORIG.slice(0,k)+'<script>'+t.replace(/<\/script/gi,'<\\/script')+CL+ORIG.slice(k+tag.length);
@@ -1134,7 +1149,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  // parçalar
  const BP=modPos('belt'),ba=beltG.rotation.y,bc=Math.cos(ba),bs=Math.sin(ba),bu=q=>(q.x-BP[0])*bc+(q.y-BP[1])*bs,bv=q=>-(q.x-BP[0])*bs+(q.y-BP[1])*bc;
  const onBelt=q=>!q.held&&Math.abs(bv(q))<30&&bu(q)>-425&&bu(q)<420;
-  const FLP=modPos('flag');const surf=q=>(q.x<-600||q.x>1000||Math.abs(q.y)>400)?-800:(PRES.flag&&Math.hypot(q.x-FLP[0],q.y-FLP[1])<75?12:PRES.board&&onBoard(q)?BTOP:PRES.belt&&onBelt(q)?7:0);
+  const FLP=modPos('flag');const surf=q=>(q.x<-600||q.x>1000||Math.abs(q.y)>400)?-800:(PRES.flag&&Math.hypot(q.x-FLP[0],q.y-FLP[1])<75?12:PRES.chess&&onChess(q)?CTOP:PRES.board&&onBoard(q)?BTOP:PRES.belt&&onBelt(q)?7:0);
  const bdir=!PRES.belt?0:DO[2]&&!DO[3]?1:DO[3]&&!DO[2]?-1:0;if(bdir)beltDir=bdir;stopF.visible=beltDir>0;stopR.visible=beltDir<0;
  parts.forEach(q=>{if(bdir&&onBelt(q)&&q.z<=q.h/2+8){const u0=bu(q);let du=0;if(bdir>0&&u0>0)du=Math.max(0,u0-60*dt)-u0;else if(bdir<0&&u0<0)du=Math.min(0,u0+60*dt)-u0;q.x+=du*bc;q.y+=du*bs}});
  if(bdir&&!parts.some(onBelt)){bt+=dt;if(bt>1){bt=0;spawn(...beltStart())}}else bt=0;
@@ -1176,7 +1191,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
     inkLast=[cx,cy];inkT.needsUpdate=true}else inkLast=null}}
  if(prevTip){const k=Math.min(1,dt*20);for(let i=0;i<3;i++)tipV[i]+=((tip[i]-prevTip[i])/Math.max(dt,.001)-tipV[i])*k}prevTip=tip.slice();
  {const dv=PRES.dboard?'block':'none',he=$('dhud');if(he.style.display!==dv)he.style.display=dv}
- parts.forEach(q=>{if(q.held){q.rest=false;let xx=tip[0]+q.dx,yy=tip[1]+q.dy,zz=tip[2]+q.dz;parts.forEach(o=>{if(o!=q&&!o.held&&!o.dart&&Math.hypot(o.x-xx,o.y-yy)<(q.w+o.w)/2*.8&&o.z<zz-1&&zz<o.z+o.h/2+q.h/2){zz=o.z+o.h/2+q.h/2;if(!q.touch){q.touch=1;logM('Parça yığına temas etti (üstüne yerleşiyor)')}}});q.x=xx;q.y=yy;q.z=zz;q.m.rotation.y=J[4]*D;
+ chessTick(dt,now);parts.forEach(q=>{if(q.held){q.rest=false;let xx=tip[0]+q.dx,yy=tip[1]+q.dy,zz=tip[2]+q.dz;parts.forEach(o=>{if(o!=q&&!o.held&&!o.dart&&Math.hypot(o.x-xx,o.y-yy)<(q.w+o.w)/2*.8&&o.z<zz-1&&zz<o.z+o.h/2+q.h/2){zz=o.z+o.h/2+q.h/2;if(!q.touch){q.touch=1;logM('Parça yığına temas etti (üstüne yerleşiyor)')}}});q.x=xx;q.y=yy;q.z=zz;q.m.rotation.y=J[4]*D;
   if(q.m.userData.cloth){/* bayrak: standdan çıkınca sap tutucudan dışa-yukarı eğilir; sapın alt ucu biraz tutucunun altında kalır */
    const yaw=(J[0]+J[4])*D,want=Math.min(1,Math.max(0,(tip[2]-175)/45))*FLAG_TILT;q.tl=(q.tl||0)+(want-(q.tl||0))*Math.min(1,dt*12);
    const th=q.tl,ux=Math.sin(th)*Math.cos(yaw),uy=Math.sin(th)*Math.sin(yaw),uz=Math.cos(th);
@@ -1196,5 +1211,230 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  $('lcd').textContent=`X ${tip[0].toFixed(0)} Y ${tip[1].toFixed(0)} Z ${tip[2].toFixed(0)}  ${servo?'SERVO ON':'SERVO OFF'}${running?' ▶':''}\nJ ${J.map(v=>v.toFixed(0)).join(' ')}  SPD ${spd}%`;
  $('dos').innerHTML=DO.map(v=>`<span class="led ${v?'on':''}"></span>`).join('');$('dis').innerHTML=DI.map(v=>`<span class="led ${v?'on':''}"></span>`).join('');
  cam.position.set(cs.t.x+cs.r*Math.sin(cs.ph)*Math.sin(cs.th),cs.t.y+cs.r*Math.cos(cs.ph),cs.t.z+cs.r*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.t);R.render(sc,cam)}
+/*CHESS-ENGINE*/
+const CE=(function(){
+const P=1,N=2,B=3,R=4,Q=5,K=6,VAL=[0,100,320,330,500,900,0];
+const KN=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],KG=[[1,1],[1,0],[1,-1],[0,1],[0,-1],[-1,1],[-1,0],[-1,-1]],BD=[[1,1],[1,-1],[-1,1],[-1,-1]],RD=[[1,0],[-1,0],[0,1],[0,-1]];
+const PST=[null,
+[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]];
+function init(){const b=new Int8Array(64),bk=[R,N,B,Q,K,B,N,R];for(let f=0;f<8;f++){b[f]=bk[f];b[8+f]=P;b[48+f]=-P;b[56+f]=-bk[f]}return{b,turn:1,castle:15,ep:-1,half:0,full:1}}
+function clone(s){return{b:Int8Array.from(s.b),turn:s.turn,castle:s.castle,ep:s.ep,half:s.half,full:s.full}}
+function attacked(b,sq,by){const r=sq>>3,f=sq&7;
+ const pr=r-by;if(pr>=0&&pr<8){for(const df of[-1,1]){const ff=f+df;if(ff>=0&&ff<8&&b[pr*8+ff]==by*P)return true}}
+ for(const[dr,df]of KN){const rr=r+dr,ff=f+df;if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]==by*N)return true}
+ for(const[dr,df]of KG){const rr=r+dr,ff=f+df;if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]==by*K)return true}
+ for(const[dr,df]of BD){let rr=r+dr,ff=f+df;while(rr>=0&&rr<8&&ff>=0&&ff<8){const p=b[rr*8+ff];if(p){if(p==by*B||p==by*Q)return true;break}rr+=dr;ff+=df}}
+ for(const[dr,df]of RD){let rr=r+dr,ff=f+df;while(rr>=0&&rr<8&&ff>=0&&ff<8){const p=b[rr*8+ff];if(p){if(p==by*R||p==by*Q)return true;break}rr+=dr;ff+=df}}
+ return false}
+function findK(b,c){for(let i=0;i<64;i++)if(b[i]==c*K)return i;return -1}
+function inCheck(s,c){const k=findK(s.b,c);return k>=0&&attacked(s.b,k,-c)}
+function pseudo(s,capOnly){const b=s.b,c=s.turn,out=[];
+ const add=(f,t,pc,cap,pr,fl)=>out.push({f,t,pc,cap,pr:pr||0,fl:fl||0});
+ for(let i=0;i<64;i++){const p=b[i];if(!p||(p>0)!=(c>0))continue;const pc=Math.abs(p),r=i>>3,f=i&7;
+  if(pc==P){const nr=r+c,start=c==1?1:6,last=c==1?7:0;
+   if(nr<0||nr>7)continue;
+   const prom=(t,cap)=>{for(const q of[Q,R,B,N])add(i,t,P,cap,q,0)};
+   if(!capOnly||nr==last){if(!b[nr*8+f]){if(nr==last)prom(nr*8+f,0);else if(!capOnly){add(i,nr*8+f,P,0);if(r==start&&!b[(r+2*c)*8+f])add(i,(r+2*c)*8+f,P,0,0,1)}}}
+   for(const df of[-1,1]){const ff=f+df;if(ff<0||ff>7)continue;const t=nr*8+ff,tp=b[t];
+    if(tp&&(tp>0)!=(c>0)){if(nr==last)prom(t,tp);else add(i,t,P,tp)}
+    else if(!tp&&t==s.ep)add(i,t,P,-c*P,0,2)}
+  }else if(pc==N||pc==K){const D=pc==N?KN:KG;
+   for(const[dr,df]of D){const rr=r+dr,ff=f+df;if(rr<0||rr>7||ff<0||ff>7)continue;const t=rr*8+ff,tp=b[t];
+    if(!tp){if(!capOnly)add(i,t,pc,0)}else if((tp>0)!=(c>0))add(i,t,pc,tp)}
+   if(pc==K&&!capOnly){const home=c==1?4:60;if(i==home&&!attacked(b,i,-c)){
+     const ks=c==1?1:4,qs=c==1?2:8;
+     if((s.castle&ks)&&!b[home+1]&&!b[home+2]&&b[home+3]==c*R&&!attacked(b,home+1,-c)&&!attacked(b,home+2,-c))add(i,home+2,K,0,0,3);
+     if((s.castle&qs)&&!b[home-1]&&!b[home-2]&&!b[home-3]&&b[home-4]==c*R&&!attacked(b,home-1,-c)&&!attacked(b,home-2,-c))add(i,home-2,K,0,0,4)}}
+  }else{const D=pc==B?BD:pc==R?RD:BD.concat(RD);
+   for(const[dr,df]of D){let rr=r+dr,ff=f+df;while(rr>=0&&rr<8&&ff>=0&&ff<8){const t=rr*8+ff,tp=b[t];
+     if(!tp){if(!capOnly)add(i,t,pc,0)}else{if((tp>0)!=(c>0))add(i,t,pc,tp);break}rr+=dr;ff+=df}}}}
+ return out}
+const CM=new Int8Array(64).fill(15);CM[4]=12;CM[60]=3;CM[0]=13;CM[7]=14;CM[56]=7;CM[63]=11;
+function make(s,m){const b=s.b,c=s.turn,u={castle:s.castle,ep:s.ep,half:s.half,full:s.full};
+ b[m.t]=m.pr?c*m.pr:b[m.f];b[m.f]=0;
+ if(m.fl==2)b[m.t-8*c]=0;
+ if(m.fl==3){b[m.t-1]=b[m.t+1];b[m.t+1]=0}
+ if(m.fl==4){b[m.t+1]=b[m.t-2];b[m.t-2]=0}
+ s.castle&=CM[m.f]&CM[m.t];s.ep=m.fl==1?(m.f+m.t)>>1:-1;
+ s.half=(m.pc==P||m.cap)?0:s.half+1;if(c==-1)s.full++;s.turn=-c;return u}
+function unmake(s,m,u){const b=s.b,c=-s.turn;s.turn=c;
+ b[m.f]=c*m.pc;b[m.t]=0;
+ if(m.fl==2)b[m.t-8*c]=-c*P;else if(m.cap)b[m.t]=m.cap;
+ if(m.fl==3){b[m.t+1]=b[m.t-1];b[m.t-1]=0}
+ if(m.fl==4){b[m.t-2]=b[m.t+1];b[m.t+1]=0}
+ s.castle=u.castle;s.ep=u.ep;s.half=u.half;s.full=u.full}
+function legal(s){const c=s.turn,out=[];for(const m of pseudo(s)){const u=make(s,m);const k=findK(s.b,c);if(!(k>=0&&attacked(s.b,k,-c)))out.push(m);unmake(s,m,u)}return out}
+function evalS(s){let v=0;const b=s.b;for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const a=Math.abs(p),r=i>>3,f=i&7;
+ if(p>0)v+=VAL[a]+PST[a][(7-r)*8+f];else v-=VAL[a]+PST[a][r*8+f]}return v*s.turn}
+function order(ms){for(const m of ms)m.sc=(m.cap?10*VAL[Math.abs(m.cap)]-VAL[m.pc]/10:0)+(m.pr?VAL[m.pr]:0);ms.sort((a,b)=>b.sc-a.sc);return ms}
+let nodes=0;
+function qs(s,al,be,d){nodes++;const st=evalS(s);if(d<=0)return st;if(st>=be)return st;if(st>al)al=st;const c=s.turn;
+ for(const m of order(pseudo(s,true))){const u=make(s,m);const k=findK(s.b,c);if(k>=0&&attacked(s.b,k,-c)){unmake(s,m,u);continue}
+  const v=-qs(s,-be,-al,d-1);unmake(s,m,u);if(v>=be)return v;if(v>al)al=v}
+ return al}
+function search(s,d,al,be,ply){nodes++;if(d<=0)return qs(s,al,be,4);const c=s.turn;let any=false;
+ for(const m of order(pseudo(s))){const u=make(s,m);const k=findK(s.b,c);if(k>=0&&attacked(s.b,k,-c)){unmake(s,m,u);continue}any=true;
+  const v=-search(s,d-1,-be,-al,ply+1);unmake(s,m,u);if(v>=be)return v;if(v>al)al=v}
+ if(!any)return inCheck(s,c)?-30000+ply:0;return al}
+function best(s,depth,noise){const ms=order(legal(s));if(!ms.length)return null;let bm=null,bv=-1e9;const c=s.turn;
+ for(const m of ms){const u=make(s,m);const v=-search(s,depth-1,-1e9,1e9,1)+(Math.random()-.5)*(noise||0);unmake(s,m,u);if(v>bv){bv=v;bm=m}}
+ return{m:bm,v:bv}}
+function perft(s,d){if(d==0)return 1;let n=0;for(const m of legal(s)){const u=make(s,m);n+=perft(s,d-1);unmake(s,m,u)}return n}
+function fromFEN(fen){const s={b:new Int8Array(64),turn:1,castle:0,ep:-1,half:0,full:1},p=fen.split(' ');const map={p:1,n:2,b:3,r:4,q:5,k:6};
+ p[0].split('/').forEach((row,i)=>{let f=0;for(const ch of row){if(/\d/.test(ch))f+=+ch;else{const l=ch.toLowerCase();s.b[(7-i)*8+f]=(ch==l?-1:1)*map[l];f++}}});
+ s.turn=p[1]=='w'?1:-1;for(const ch of p[2]||''){s.castle|={K:1,Q:2,k:4,q:8}[ch]||0}
+ if(p[3]&&p[3]!='-')s.ep=(+p[3][1]-1)*8+(p[3].charCodeAt(0)-97);return s}
+function status(s){const ms=legal(s);if(!ms.length)return inCheck(s,s.turn)?'mate':'stalemate';
+ if(s.half>=100)return'fifty';let mat=0,minor=0;for(let i=0;i<64;i++){const a=Math.abs(s.b[i]);if(a==P||a==R||a==Q)mat++;else if(a==N||a==B)minor++}
+ if(!mat&&minor<=1)return'material';return inCheck(s,s.turn)?'check':'ok'}
+return{init,clone,legal,make,unmake,best,perft,fromFEN,status,inCheck,attacked,P,N,B,R,Q,K,key:s=>Array.from(s.b).join(',')+s.turn+s.castle+s.ep};
+})();
+
+
+// ===================== SATRANÇ SAHNESİ: masa + tahta + taşlar + robot rakip =====================
+const CS=30,CTZ=60,CTOP=70,CGZ=24,CZG=CTOP+CGZ,CZH=CTOP+100;
+const CHS={1:{h:34,w:17,n:'Piyon'},2:{h:42,w:20,n:'At'},3:{h:48,w:20,n:'Fil'},4:{h:38,w:20,n:'Kale'},5:{h:54,w:20,n:'Vezir'},6:{h:62,w:20,n:'Şah'}};
+const chessG=new THREE.Group();chessG.position.set(2.65,0,0);sc.add(chessG);
+{const wood=M(0x8a6a4a,{roughness:.6,metalness:.05}),dkw=M(0x4a3020,{roughness:.55}),felt=M(0x2f5d45,{roughness:.9,metalness:0}),felt2=M(0x3a4a66,{roughness:.9,metalness:0});
+ const cb=(w,h,d,m,u,y,v)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w*S,h*S,d*S),m);b.position.set(u*S,y*S,-v*S);b.castShadow=b.receiveShadow=true;chessG.add(b);return b};
+ cb(280,12,520,wood,0,CTZ-6,0);
+ [[-125,-245],[125,-245],[-125,245],[125,245]].forEach(p=>cb(24,CTZ-12,24,dkw,p[0],(CTZ-12)/2,p[1]));
+ cb(264,10,264,dkw,0,CTZ+5,0);
+ cb(180,10,90,felt,0,CTZ+5,183);cb(180,10,90,felt2,0,CTZ+5,-183);
+ const c=document.createElement('canvas');c.width=c.height=1056;const x=c.getContext('2d');
+ x.fillStyle='#4a3020';x.fillRect(0,0,1056,1056);
+ for(let j=0;j<8;j++)for(let i=0;i<8;i++){const r=7-j,f=i;x.fillStyle=(r+f)%2==0?'#a8714a':'#e8cf9f';x.fillRect(48+i*120,48+j*120,120,120)}
+ x.fillStyle='#e8cf9f';x.font='bold 30px Arial';x.textAlign='center';x.textBaseline='middle';
+ for(let i=0;i<8;i++){const L=String.fromCharCode(97+i);x.fillText(L,48+i*120+60,1056-24);x.fillText(L,48+i*120+60,24);x.fillText(String(8-i),24,48+i*120+60);x.fillText(String(8-i),1056-24,48+i*120+60)}
+ const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;if(THREE.sRGBEncoding)tx.encoding=THREE.sRGBEncoding;
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(264*S,264*S),new THREE.MeshStandardMaterial({map:tx,roughness:.5}));
+ pl.rotation.set(-Math.PI/2,0,Math.PI/2);pl.position.set(0,CTOP*S+.003,0);pl.receiveShadow=true;chessG.add(pl)}
+MODS.chess={g:chessG,n:'Satranç masası + tahta'};DEFM.chess=[265,0];PRES.chess=0;chessG.visible=false;
+function chLoc(x,y){const b=modPos('chess'),th=chessG.rotation.y,c=Math.cos(th),n=Math.sin(th),px=x-b[0],py=y-b[1];return[px*c+py*n,-px*n+py*c]}
+function chW(u,v){const b=modPos('chess'),th=chessG.rotation.y,c=Math.cos(th),n=Math.sin(th);return[b[0]+u*c-v*n,b[1]+u*n+v*c]}
+function chSq(sq){return chW((3.5-(sq>>3))*CS,((sq&7)-3.5)*CS)}
+function onChess(q){if(!PRES.chess)return false;const l=chLoc(q.x,q.y);return Math.abs(l[0])<140&&Math.abs(l[1])<260}
+const GY=[];for(const sd of[1,-1])for(const v of[150,180,210])for(let u=-75;u<=75;u+=30)GY.push({sd,u,v:sd*v});
+function chGy(c,i){const L=GY.filter(g=>g.sd==(c>0?1:-1)),g=L[Math.min(i,L.length-1)];return chW(g.u,g.v)}
+// ---- taş modelleri ----
+const chMat={};function chM(c){return chMat[c]||(chMat[c]=new THREE.MeshStandardMaterial(c>0?{color:0xeadfc6,roughness:.35,metalness:.05}:{color:0x2b2622,roughness:.3,metalness:.2}))}
+const PROF={1:[[0,0],[8.5,0],[8.5,2],[6.5,4],[4,8],[3,14],[5,16],[5,17.5],[3,19],[5.5,21],[6,24],[5,28],[2.5,31],[0,32.5]],
+2:[[0,0],[10,0],[10,3],[8,5],[6.5,9],[6,12],[0,12]],
+3:[[0,0],[10,0],[10,3],[8,5],[5.5,10],[4,20],[6.5,22],[6.5,24],[4,25.5],[6,28],[7,32],[6,38],[3.5,43],[0,45]],
+4:[[0,0],[10,0],[10,3],[8,5],[6,9],[5.6,26],[8,28],[9,30],[9,33],[0,33]],
+5:[[0,0],[10,0],[10,3],[8,5],[5.5,10],[4,22],[7,24],[7,26],[4.5,28],[8,36],[9,42],[7,45],[4,46],[0,46]],
+6:[[0,0],[10,0],[10,3],[8,5],[5.5,10],[4,24],[7,26],[7,28],[4.5,30],[8.5,38],[9,44],[6,48],[4,49],[0,49]]};
+function mkChess(o){const t=o.ctype,c=o.ccol,H=CHS[t].h,mat=chM(c);
+ const m=new THREE.Mesh(new THREE.LatheGeometry(PROF[t].map(p=>new THREE.Vector2(p[0]*S,(p[1]-H/2)*S)),28),mat);m.castShadow=m.receiveShadow=true;
+ const add=(g,x,y,z)=>{const q=new THREE.Mesh(g,mat);q.position.set(x*S,(y-H/2)*S,z*S);q.castShadow=q.receiveShadow=true;m.add(q);return q};
+ if(t==2){const sh=new THREE.Shape();[[-6,12],[7,12],[7,17],[6,22],[9,27],[10,31],[9,34],[5,36],[2,40],[-1,42],[-3,40],[-6,34],[-8,26],[-8,18]].forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+  const g=new THREE.ExtrudeGeometry(sh,{depth:8,bevelEnabled:false});g.translate(0,0,-4);g.scale(S,S,S);const q=new THREE.Mesh(g,mat);q.position.y=-H/2*S;q.castShadow=q.receiveShadow=true;m.add(q)}
+ if(t==4)[[7,0],[-7,0],[0,7],[0,-7]].forEach(p=>add(new THREE.BoxGeometry(5*S,5*S,5*S),p[0],35.5,p[1]));
+ if(t==3)add(new THREE.SphereGeometry(2.6*S,14,10),0,46.5,0);
+ if(t==5){for(let i=0;i<8;i++){const a=i*Math.PI/4;add(new THREE.SphereGeometry(1.9*S,10,8),7.4*Math.cos(a),47,7.4*Math.sin(a))}add(new THREE.SphereGeometry(3*S,14,10),0,50.5,0)}
+ if(t==6){add(new THREE.BoxGeometry(3*S,13*S,3*S),0,55,0);add(new THREE.BoxGeometry(10*S,3*S,3*S),0,57.5,0)}
+ m.userData.chess=1;return m}
+// ---- oyun durumu ----
+const CH={on:false,s:null,phase:'idle',pm:new Array(64).fill(null),gyN:{'1':0,'-1':0},gyRec:[],lvl:1,sel:-1,legal:[],last:null,hist:[],over:null,anims:[],pn:[],rm:null,errShown:0,keys:{}};
+const chNm=sq=>String.fromCharCode(97+(sq&7))+((sq>>3)+1);
+const chMv=m=>chNm(m.f)+(m.cap?'x':'-')+chNm(m.t)+(m.pr?'=Q':'');
+function chSt(t){const a=$('chSt'),b=$('chud');if(a)a.textContent=t;if(b){b.textContent='♟ '+t;b.style.display=CH.on?'block':'none'}}
+function chSpawn(t,c,x,y){const sp=CHS[t];spawn(x,y,{shape:'chess',w:sp.w,h:sp.h,color:'#888888',metal:false,ctype:t,ccol:c},false);const p=parts[parts.length-1];p.chess={t,c};p.z=CTOP+sp.h/2;p.vz=0;p.rest=true;p.m.position.copy(P2S(p.x,p.y,p.z));return p}
+function chClear(){for(let k=parts.length-1;k>=0;k--)if(parts[k].chess){const q=parts[k];sc.remove(q.m);q.m.geometry.dispose();parts.splice(k,1)}CH.anims=[];CH.pm.fill(null);gripTo(1);DO[0]=0;DI[2]=0}
+function chBuild(){chClear();for(let i=0;i<64;i++){const p=CH.s.b[i];if(p){const xy=chSq(i);CH.pm[i]=chSpawn(Math.abs(p),p>0?1:-1,xy[0],xy[1])}}
+ CH.gyN={'1':0,'-1':0};CH.gyRec.forEach(g=>{const k=g.c>0?'1':'-1',xy=chGy(g.c,CH.gyN[k]++);chSpawn(g.t,g.c,xy[0],xy[1])})}
+function chOff(){CH.on=false;chClear();running=CH.phase=='robotrun'?false:running;CH.phase='idle';RINGY=.09;reachMap(PS.h/2);chSt('');$('chud').style.display='none'}
+function chNew(){CH.on=true;CH.s=CE.init();CH.hist=[];CH.last=null;CH.gyRec=[];CH.over=null;CH.sel=-1;CH.legal=[];CH.keys={};CH.errShown=0;
+ if(CH.phase=='robotrun'){running=false;motion=null}
+ RINGY=CTOP*S+.04;reachMap(CZG);
+ {const h=chW(-10,0);mkPos('P0',h[0],h[1],CTOP+160,jaw(h[0],h[1],90));if(POS.P0.j&&!limErr(POS.P0.j))J=POS.P0.j.slice()}
+ chBuild();CH.phase='human';chKey();chDraw();chSt('Sıra sende (Beyaz) – bir taş seç');
+ {const bad=[];for(let i=0;i<64;i++){const q=chSq(i);for(const z of[CZG,CZH]){const j=IK(q[0],q[1],z,jaw(q[0],q[1],90));if(!j||limErr(j)){bad.push(chNm(i));break}}}
+  for(let g=0;g<GY.length;g++){const q=chW(GY[g].u,GY[g].v),j=IK(q[0],q[1],CZG,jaw(q[0],q[1],90));if(!j||limErr(j)){bad.push('tepsi'+g)}}
+  if(bad.length)logM('Uyarı: satranç masası robot erişimi dışında: '+bad.slice(0,8).join(' ')+(bad.length>8?' …':'')+' → Montaj sekmesinde masayı kaydır','w');else logM('Satranç: tüm kareler ve esir tepsileri robot erişiminde ✔')}
+ try{document.querySelector('.tabs button[data-p="5"]').click()}catch(e){}chCam(0);logM('Satranç başladı: sen Beyaz, robot Siyah. 2D tahtadan hamleni seç.')}
+function chCam(k){const c=modPos('chess');cs.t.set(c[0]*S,.9,-c[1]*S);if(k==1)Object.assign(cs,{th:1.5708,ph:.3,r:8.5});else Object.assign(cs,{th:1.2,ph:.88,r:9.5})}
+function chKey(){const k=CE.key(CH.s);CH.keys[k]=(CH.keys[k]||0)+1;return CH.keys[k]}
+// ---- 3D animasyon (insan hamlesi) ----
+function chAnim(p,x1,y1,cb){const sp=CHS[p.chess.t];p.fix=true;p.rest=false;CH.anims.push({p,x0:p.x,y0:p.y,z0:p.z,x1,y1,z1:CTOP+sp.h/2,zl:CTOP+82+sp.h/2,t:0,dur:1.0,cb})}
+function chRunAnims(T,done){let i=0;const nx=()=>{if(i>=T.length)return done();const t=T[i++],xy=t.to=='gy'?chGy(t.p.chess.c,CH.gyN[t.p.chess.c>0?'1':'-1']):chSq(t.to);chAnim(t.p,xy[0],xy[1],nx)};nx()}
+const sm=t=>t*t*(3-2*t);
+function chessTick(dt,now){if(!CH.on)return;
+ const a=CH.anims[0];if(a){a.t+=dt/a.dur;const t=Math.min(1,a.t),p=a.p;let k,z;
+  if(t<.25){k=0;z=a.z0+(a.zl-a.z0)*sm(t/.25);p.x=a.x0;p.y=a.y0}else if(t<.75){k=sm((t-.25)/.5);z=a.zl;p.x=a.x0+(a.x1-a.x0)*k;p.y=a.y0+(a.y1-a.y0)*k}else{z=a.zl+(a.z1-a.zl)*sm((t-.75)/.25);p.x=a.x1;p.y=a.y1}
+  p.z=z;p.vz=0;if(t>=1){p.fix=false;p.z=a.z1+.5;CH.anims.shift();if(a.cb)a.cb()}}
+ parts.forEach(q=>{if(!q.chess||q.held||q.fix)return;const tg=q.chess.t==2?(q.chess.c>0?Math.PI:0):0;let d=((tg-q.m.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;q.m.rotation.y+=d*Math.min(1,dt*6)});
+ if(CH.phase=='robotrun'&&!running&&!motion&&dly<=0&&!waitIO){
+  if(!alarm&&pc>=prog.length)chRobotDone();
+  else if(alarm&&!CH.errShown){CH.errShown=1;chSt('Robot ALARM verdi. RESET → SERVO ON, sonra “↻ Hamleyi tekrar dene”.')}}}
+// ---- mantık + 3D eşleme ----
+function chTransfers(m){const s=CH.s,c=s.turn,T=[];
+ if(m.cap&&m.fl!=2)T.push({p:CH.pm[m.t],from:m.t,to:'gy'});
+ if(m.fl==2){const q=m.t-8*c;T.push({p:CH.pm[q],from:q,to:'gy'})}
+ T.push({p:CH.pm[m.f],from:m.f,to:m.t});
+ if(m.fl==3)T.push({p:CH.pm[m.t+1],from:m.t+1,to:m.t-1});
+ if(m.fl==4)T.push({p:CH.pm[m.t-2],from:m.t-2,to:m.t+1});
+ return T}
+function chLogic(m){const s=CH.s;CH.hist.push((s.turn>0?'':'… ')+chMv(m));CE.make(s,m);CH.last={f:m.f,t:m.t};const rep=chKey(),st=CE.status(s);
+ if(st=='mate')CH.over=s.turn>0?'Şah mat! Robot kazandı 🤖':'Şah mat! Sen kazandın 🎉';else if(st=='stalemate')CH.over='Pat – berabere';else if(st=='fifty')CH.over='50 hamle kuralı – berabere';else if(st=='material')CH.over='Yetersiz materyal – berabere';else if(rep>=3)CH.over='Üç kez tekrar – berabere';
+ CH.chk=st=='check'||st=='mate'}
+function chCommit(T,m){const c=-CH.s.turn;/* hamle yapan renk */
+ T.forEach(t=>{if(t.to=='gy'){const k=t.p.chess.c>0?'1':'-1',xy=chGy(t.p.chess.c,CH.gyN[k]++);CH.gyRec.push({t:t.p.chess.t,c:t.p.chess.c});t.p.x=xy[0];t.p.y=xy[1];CH.pm[t.from]=null;t.p.fix=false}else CH.pm[t.from]=null});
+ T.forEach(t=>{if(t.to!='gy'){CH.pm[t.to]=t.p;const xy=chSq(t.to);t.p.x=xy[0];t.p.y=xy[1];t.p.z=CTOP+t.p.h/2;t.p.vz=0;t.p.rest=true;t.p.fix=false}
+  else{t.p.z=CTOP+t.p.h/2;t.p.vz=0;t.p.rest=true}});
+ if(m.pr){const old=CH.pm[m.t],xy=chSq(m.t);const k=parts.indexOf(old);sc.remove(old.m);old.m.geometry.dispose();if(k>=0)parts.splice(k,1);CH.pm[m.t]=chSpawn(m.pr,c,xy[0],xy[1]);logM('Piyon terfi etti → Vezir ('+chNm(m.t)+')')}}
+function chAfter(){if(CH.over){CH.phase='over';chSt(CH.over);logM('Oyun bitti: '+CH.over);chDraw();return}
+ if(CH.s.turn<0)chRobotStart();else{CH.phase='human';chSt(CH.chk?'Şah! Sıra sende (Beyaz)':'Sıra sende (Beyaz)');chDraw()}}
+// ---- insan hamlesi ----
+function chClick(sq){if(CH.phase!='human')return;const s=CH.s,p=s.b[sq];
+ if(CH.sel>=0){const m=CH.legal.find(x=>x.t==sq&&(!x.pr||x.pr==CE.Q));if(m){CH.sel=-1;CH.legal=[];const T=chTransfers(m);chLogic(m);CH.phase='anim';chSt('Hamle yapılıyor: '+chMv(m));chDraw();chRunAnims(T,()=>{chCommit(T,m);chAfter()});return}}
+ if(p>0){CH.sel=sq;CH.legal=CE.legal(s).filter(m=>m.f==sq)}else{CH.sel=-1;CH.legal=[]}chDraw()}
+// ---- robot hamlesi ----
+function chRobotStart(){CH.phase='think';chSt('Robot düşünüyor…');chDraw();const L=[[1,120],[2,12],[3,4],[4,2]][CH.lvl];
+ setTimeout(()=>{const r=CE.best(CH.s,L[0],L[1]);if(!r||!r.m){CH.over=CE.inCheck(CH.s,-1)?'Şah mat! Sen kazandın 🎉':'Pat – berabere';CH.phase='over';chSt(CH.over);chDraw();return}
+  CH.rm=r.m;chRobotGo()},60)}
+function chPathOK(pts){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/6));
+  for(let k=0;k<=n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t,j=IK(x,y,z,a[3]+(b[3]-a[3])*t);if(!j||limErr(j)||armHit(j))return false}}return true}
+function chRobotGo(){const m=CH.rm,T=chTransfers(m);CH.pn.forEach(n=>delete POS[n]);CH.pn=[];let n=60;
+ const P=(x,y,z)=>{n++;const nm='P'+n,j5=jaw(x,y,90);mkPos(nm,x,y,z,j5);CH.pn.push(nm);return nm};
+ const L=["' === SATRANÇ: robot hamlesi "+chMv(m)+" ===","' Taşı HCLOSE ile tutar, hedefe taşır, HWIDTH ile bırakır. Noktalar otomatik üretilir.","JOVRD 80","ACC 70,70","SPD 70"],path=[],gyN={'1':CH.gyN['1'],'-1':CH.gyN['-1']};let okAll=true;
+ T.forEach((t,i)=>{const A=chSq(t.from),B=t.to=='gy'?chGy(t.p.chess.c,gyN[t.p.chess.c>0?'1':'-1']):chSq(t.to),w=t.p.w+4,j=(x,y)=>jaw(x,y,90);
+  const a1=P(A[0],A[1],CZH),a2=P(A[0],A[1],CZG),b1=P(B[0],B[1],CZH),b2=P(B[0],B[1],CZG+1);
+  if([a1,a2,b1,b2].some(k=>!POS[k].j||limErr(POS[k].j)))okAll=false;
+  const q=(x,y,z)=>[x,y,z,j(x,y)];path.push([q(A[0],A[1],CZH),q(A[0],A[1],CZG),q(A[0],A[1],CZH),q(B[0],B[1],CZH),q(B[0],B[1],CZG+1),q(B[0],B[1],CZH)]);
+  L.push("' --- "+(t.to=='gy'?'esir: '+chNm(t.from)+' → tepsi':chNm(t.from)+' → '+chNm(t.to))+' ---','HWIDTH '+w,'SPD 70',(i?'MVS ':'MOV ')+a1,'SPD 30','MVS '+a2,'HCLOSE','DLY 0.2','SPD 40','MVS '+a1,'SPD 70','MVS '+b1,'SPD 30','MVS '+b2,'HWIDTH '+w,'DLY 0.2','SPD 40','MVS '+b1)});
+ L.push('SPD 70','MOV P0','END');
+ if(okAll)okAll=path.every(p=>chPathOK(p));
+ CH.txt=L.join('\n');CH.errShown=0;
+ if(!okAll){logM('Uyarı: robot bu hamleye ulaşamıyor/çarpışma riski → hamle sanal yapıldı (masayı robota yaklaştır)','w');const T2=T;chLogic(m);chDraw();CH.phase='anim';chRunAnims(T2,()=>{chCommit(T2,m);chAfter()});return}
+ CH.phase='robotrun';chSt('Robot hamle yapıyor: '+chMv(m));chDraw();
+ $('src').value=CH.txt;parse();pc=0;fors=[];waitIO=null;dly=0;alarm=false;running=false;motion=null;
+ if(mode!='PLAY')document.querySelector('[data-m="PLAY"]').click();else start()}
+function chRobotDone(){const m=CH.rm,T=chTransfers(m);CH.phase='anim';
+ if(T.some(t=>t.p&&Math.hypot(t.p.x-(t.to=='gy'?t.p.x:chSq(t.to)[0]),t.p.y-(t.to=='gy'?t.p.y:chSq(t.to)[1]))>10))logM('Not: taş hedefe tam oturmadı, konum düzeltildi','w');
+ chLogic(m);chCommit(T,m);try{document.querySelector('[data-m="TEACH"]').click()}catch(e){}logM('Robot hamlesi tamam: '+chMv(m)+' · çevrim '+cyc.toFixed(1)+' s');chAfter()}
+function chRetry(){if(!CH.on||CH.phase=='human'||CH.phase=='over')return;running=false;motion=null;alarm=false;CH.anims=[];chBuild();if(CH.s.turn<0){CH.phase='think';chRobotGo()}else{CH.phase='human';chSt('Sıra sende (Beyaz)');chDraw()}}
+// ---- 2D tahta ----
+const CG=['','♟','♞','♝','♜','♛','♚'];
+function chDraw(){const el=$('chB');if(!el||!CH.s)return;const s=CH.s;let ck=-1;if(CE.inCheck(s,s.turn)){for(let i=0;i<64;i++)if(s.b[i]==s.turn*6)ck=i}
+ let h='';for(let j=0;j<8;j++)for(let i=0;i<8;i++){const r=7-j,sq=r*8+i,p=s.b[sq],cl=['c',(r+i)%2==0?'d':'l'];
+  if(CH.sel==sq)cl.push('sel');if(CH.last&&(CH.last.f==sq||CH.last.t==sq))cl.push('lm');if(sq==ck)cl.push('ck');if(CH.phase=='robotrun'&&CH.rm&&(CH.rm.f==sq||CH.rm.t==sq))cl.push('rm');
+  const mv=CH.legal.find(x=>x.t==sq);
+  h+='<div class="'+cl.join(' ')+'" data-sq="'+sq+'"'+(i==0?' data-rk="'+(r+1)+'"':'')+(j==7?' data-fl="'+String.fromCharCode(97+i)+'"':'')+'>'+(p?'<span class="'+(p>0?'pw':'pb')+'">'+CG[Math.abs(p)]+'\uFE0E</span>':'')+(mv?'<i class="'+(p?'cp':'dt')+'"></i>':'')+'</div>'}
+ el.innerHTML=h;el.style.fontSize=Math.max(16,(el.clientWidth||320)/8*.78)+'px';const g={1:[],'-1':[]};CH.gyRec.forEach(x=>g[x.c].push(CG[x.t]+'\uFE0E'));
+ $('chHist').textContent='Hamleler: '+(CH.hist.slice(-10).join('  ')||'–')+'\nAlınan (senin): '+(g[-1].join(' ')||'–')+'   Alınan (robotun): '+(g[1].join(' ')||'–')}
+window.addEventListener('resize',()=>{if(CH.on)chDraw()});$('chB').onclick=e=>{const c=e.target.closest('[data-sq]');if(c)chClick(+c.dataset.sq)};
+$('chNew').onclick=()=>chNew();$('chRetry').onclick=chRetry;$('chCam0').onclick=()=>chCam(0);$('chCam1').onclick=()=>chCam(1);
+$('chLv').onchange=e=>{CH.lvl=+e.target.value;logM('Robot seviyesi: '+e.target.selectedOptions[0].textContent)};CH.lvl=+$('chLv').value;
+function chessMoved(){if(!CH.on||!CH.s)return;const was=CH.phase;if(was=='robotrun'){running=false;motion=null}CH.anims=[];chBuild();if(was=='robotrun'||was=='think'){CH.phase='think';chRobotGo()}}
+SCN.push({n:'Satranç: İnsan ↔ Robot',d:'Masa üstünde satranç tahtası + taşlar. Hamleni 2D tahtadan seç, taş 3D tahtada hareket eder; robot (Siyah) karşı hamleyi tutup yerine koyar, alınan taşları tepsiye kaldırır.',g:'H',m:['chess','frl','ctl']});
+SAMP[8]="' === SATRANÇ SAHNESİ ===\n' Hamleni \"♟ Satranç\" sekmesindeki 2D tahtadan seç.\n' Robot (Siyah) hamlesini bu programı kendisi üreterek yapar:\n' HWIDTH n = tutucuyu n mm'ye aç | HCLOSE = taşı tut | MVS = doğrusal hareket\nEND";
+$('smp').add(new Option('Satranç (robot rakip)','8'));
+
 setGrip('H');sc.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.ns;o.receiveShadow=true}});floor.castShadow=false;rs();parse();setJ(J);logM('Sistem hazır. SERVO ON → TEACH ile jog / PLAY ile program.');requestAnimationFrame(tick);
 </script></body></html>
