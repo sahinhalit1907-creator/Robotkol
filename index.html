@@ -129,11 +129,11 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 <div class="row"><label><input type="checkbox" id="mdrag"> Sahnede sürükle</label><label><input type="checkbox" id="mfix" disabled> Havada sabit</label><label><input type="checkbox" id="rvis" checked> Erişim alanı</label><label><input type="checkbox" id="lvis" checked> Yörünge çizgileri</label></div>
 <div class="lcd" id="minfo"></div>
 <div class="row" style="margin-top:6px"><button id="bPack">⬇ Çevrimdışı tek dosya indir</button></div><div class="lcd" id="packMsg" style="min-height:18px">Akıllı tahta / internetsiz kullanım: internetliyken bilgisayarda bu dosyayı açıp düğmeye bas, inen dosyayı tahtaya kopyala.</div></div></div>
-<div class="pg" id="pg5"><div class="card"><b>♟ Satranç — Sen (Beyaz) ↔ Robot (Siyah)</b>
+<div class="pg" id="pg5"><div class="card"><b>♟ Satranç — Sen ↔ Robot</b>
 <div id="chSt" class="lcd" style="min-height:20px;margin:6px 0">Satranç sahnesini yükle (Sahne menüsü)</div>
 <div id="chB"></div>
-<div class="row" style="margin-top:6px"><label>Robot seviyesi <select id="chLv"><option value="0">Kolay</option><option value="1" selected>Orta</option><option value="2">Zor</option><option value="3">Usta</option></select></label><button id="chNew">Yeni oyun</button><button id="chRetry">↻ Hamleyi tekrar dene</button></div>
-<div class="row" style="margin-top:6px"><button id="chCam0">🎥 Tahta kamerası</button><button id="chCam1">⬆ Üstten</button></div>
+<div class="row" style="margin-top:6px"><label>Robot seviyesi <select id="chLv"><option value="0">Kolay</option><option value="1" selected>Orta</option><option value="2">Zor</option><option value="3">Usta</option></select></label><label>Rengin <select id="chCol"><option value="1">Beyaz</option><option value="-1">Siyah</option></select></label><button id="chNew">Yeni oyun</button><button id="chRetry">↻ Hamleyi tekrar dene</button></div>
+<div class="row" style="margin-top:6px"><label style="white-space:nowrap"><input type="checkbox" id="chSnd" checked> 🔊 Sesli uyarı</label><button id="chCam0">🎥 Tahta kamerası</button><button id="chCam1">⬆ Üstten</button></div>
 <div class="lcd" id="chHist">–</div></div></div>
 <div class="card" style="font-size:12px"><b>Log</b><div id="log2" style="height:80px;overflow:auto;font:11px monospace"></div></div>
 </div></div>
@@ -1300,7 +1300,7 @@ return{init,clone,legal,make,unmake,best,perft,fromFEN,status,inCheck,attacked,P
 const CS=30,CTZ=60,CTOP=70,CGZ=24,CZG=CTOP+CGZ,CZH=CTOP+100;
 const CHS={1:{h:34,w:17,n:'Piyon'},2:{h:42,w:20,n:'At'},3:{h:48,w:20,n:'Fil'},4:{h:38,w:20,n:'Kale'},5:{h:54,w:20,n:'Vezir'},6:{h:62,w:20,n:'Şah'}};
 const chessG=new THREE.Group();chessG.position.set(2.65,0,0);sc.add(chessG);
-{const wood=M(0x8a6a4a,{roughness:.6,metalness:.05}),dkw=M(0x4a3020,{roughness:.55}),felt=M(0x2f5d45,{roughness:.9,metalness:0}),felt2=M(0x3a4a66,{roughness:.9,metalness:0});
+let chCv,chTx;{const wood=M(0x8a6a4a,{roughness:.6,metalness:.05}),dkw=M(0x4a3020,{roughness:.55}),felt=M(0x2f5d45,{roughness:.9,metalness:0}),felt2=M(0x3a4a66,{roughness:.9,metalness:0});
  const cb=(w,h,d,m,u,y,v)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w*S,h*S,d*S),m);b.position.set(u*S,y*S,-v*S);b.castShadow=b.receiveShadow=true;chessG.add(b);return b};
  cb(280,12,520,wood,0,CTZ-6,0);
  [[-125,-245],[125,-245],[-125,245],[125,245]].forEach(p=>cb(24,CTZ-12,24,dkw,p[0],(CTZ-12)/2,p[1]));
@@ -1311,13 +1311,19 @@ const chessG=new THREE.Group();chessG.position.set(2.65,0,0);sc.add(chessG);
  for(let j=0;j<8;j++)for(let i=0;i<8;i++){const r=7-j,f=i;x.fillStyle=(r+f)%2==0?'#a8714a':'#e8cf9f';x.fillRect(48+i*120,48+j*120,120,120)}
  x.fillStyle='#e8cf9f';x.font='bold 30px Arial';x.textAlign='center';x.textBaseline='middle';
  for(let i=0;i<8;i++){const L=String.fromCharCode(97+i);x.fillText(L,48+i*120+60,1056-24);x.fillText(L,48+i*120+60,24);x.fillText(String(8-i),24,48+i*120+60);x.fillText(String(8-i),1056-24,48+i*120+60)}
- const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;if(THREE.sRGBEncoding)tx.encoding=THREE.sRGBEncoding;
+ const tx=new THREE.CanvasTexture(c);chCv=c;chTx=tx;tx.anisotropy=8;if(THREE.sRGBEncoding)tx.encoding=THREE.sRGBEncoding;
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(264*S,264*S),new THREE.MeshStandardMaterial({map:tx,roughness:.5}));
  pl.rotation.set(-Math.PI/2,0,Math.PI/2);pl.position.set(0,CTOP*S+.003,0);pl.receiveShadow=true;chessG.add(pl)}
 MODS.chess={g:chessG,n:'Satranç masası + tahta'};DEFM.chess=[265,0];PRES.chess=0;chessG.visible=false;
 function chLoc(x,y){const b=modPos('chess'),th=chessG.rotation.y,c=Math.cos(th),n=Math.sin(th),px=x-b[0],py=y-b[1];return[px*c+py*n,-px*n+py*c]}
 function chW(u,v){const b=modPos('chess'),th=chessG.rotation.y,c=Math.cos(th),n=Math.sin(th);return[b[0]+u*c-v*n,b[1]+u*n+v*c]}
-function chSq(sq){return chW((3.5-(sq>>3))*CS,((sq&7)-3.5)*CS)}
+function chSq(sq){const r=sq>>3,f=sq&7;return CH.hc<0?chW((r-3.5)*CS,(3.5-f)*CS):chW((3.5-r)*CS,(f-3.5)*CS)}
+const chCn=c=>c>0?'Beyaz':'Siyah';
+function chPaintTex(flip){const x=chCv.getContext('2d');x.fillStyle='#4a3020';x.fillRect(0,0,1056,1056);
+ for(let j=0;j<8;j++)for(let i=0;i<8;i++){const r=flip?j:7-j,f=flip?7-i:i;x.fillStyle=(r+f)%2==0?'#a8714a':'#e8cf9f';x.fillRect(48+i*120,48+j*120,120,120)}
+ x.fillStyle='#e8cf9f';x.font='bold 30px Arial';x.textAlign='center';x.textBaseline='middle';
+ for(let i=0;i<8;i++){const L=String.fromCharCode(97+(flip?7-i:i)),N=String(flip?i+1:8-i);x.fillText(L,48+i*120+60,1056-24);x.fillText(L,48+i*120+60,24);x.fillText(N,24,48+i*120+60);x.fillText(N,1056-24,48+i*120+60)}
+ chTx.needsUpdate=true}
 function onChess(q){if(!PRES.chess)return false;const l=chLoc(q.x,q.y);return Math.abs(l[0])<140&&Math.abs(l[1])<260}
 const GY=[];for(const sd of[1,-1])for(const v of[150,180,210])for(let u=-75;u<=75;u+=30)GY.push({sd,u,v:sd*v});
 function chGy(c,i){const L=GY.filter(g=>g.sd==(c>0?1:-1)),g=L[Math.min(i,L.length-1)];return chW(g.u,g.v)}
@@ -1340,7 +1346,7 @@ function mkChess(o){const t=o.ctype,c=o.ccol,H=CHS[t].h,mat=chM(c);
  if(t==6){add(new THREE.BoxGeometry(3*S,13*S,3*S),0,55,0);add(new THREE.BoxGeometry(10*S,3*S,3*S),0,57.5,0)}
  m.userData.chess=1;return m}
 // ---- oyun durumu ----
-const CH={on:false,s:null,phase:'idle',pm:new Array(64).fill(null),gyN:{'1':0,'-1':0},gyRec:[],lvl:1,sel:-1,legal:[],last:null,hist:[],over:null,anims:[],pn:[],rm:null,errShown:0,keys:{}};
+const CH={hc:1,on:false,s:null,phase:'idle',pm:new Array(64).fill(null),gyN:{'1':0,'-1':0},gyRec:[],lvl:1,sel:-1,legal:[],last:null,hist:[],over:null,anims:[],pn:[],rm:null,errShown:0,keys:{}};
 const chNm=sq=>String.fromCharCode(97+(sq&7))+((sq>>3)+1);
 const chMv=m=>chNm(m.f)+(m.cap?'x':'-')+chNm(m.t)+(m.pr?'=Q':'');
 function chSt(t){const a=$('chSt'),b=$('chud');if(a)a.textContent=t;if(b){b.textContent='♟ '+t;b.style.display=CH.on?'block':'none'}}
@@ -1349,15 +1355,15 @@ function chClear(){for(let k=parts.length-1;k>=0;k--)if(parts[k].chess){const q=
 function chBuild(){chClear();for(let i=0;i<64;i++){const p=CH.s.b[i];if(p){const xy=chSq(i);CH.pm[i]=chSpawn(Math.abs(p),p>0?1:-1,xy[0],xy[1])}}
  CH.gyN={'1':0,'-1':0};CH.gyRec.forEach(g=>{const k=g.c>0?'1':'-1',xy=chGy(g.c,CH.gyN[k]++);chSpawn(g.t,g.c,xy[0],xy[1])})}
 function chOff(){CH.on=false;chClear();running=CH.phase=='robotrun'?false:running;CH.phase='idle';RINGY=.09;reachMap(PS.h/2);chSt('');$('chud').style.display='none'}
-function chNew(){CH.on=true;CH.s=CE.init();CH.hist=[];CH.last=null;CH.gyRec=[];CH.over=null;CH.sel=-1;CH.legal=[];CH.keys={};CH.errShown=0;
+function chNew(){CH.hc=+$('chCol').value||1;chPaintTex(CH.hc<0);CH.on=true;CH.s=CE.init();CH.hist=[];CH.last=null;CH.gyRec=[];CH.over=null;CH.sel=-1;CH.legal=[];CH.keys={};CH.errShown=0;
  if(CH.phase=='robotrun'){running=false;motion=null}
  RINGY=CTOP*S+.04;reachMap(CZG);
  {const h=chW(-10,0);mkPos('P0',h[0],h[1],CTOP+160,jaw(h[0],h[1],90));if(POS.P0.j&&!limErr(POS.P0.j))J=POS.P0.j.slice()}
- chBuild();CH.phase='human';chKey();chDraw();chSt('Sıra sende (Beyaz) – bir taş seç');
+ chBuild();CH.phase='human';chKey();chDraw();chSt('Sıra sende ('+chCn(CH.hc)+') – bir taş seç');
  {const bad=[];for(let i=0;i<64;i++){const q=chSq(i);for(const z of[CZG,CZH]){const j=IK(q[0],q[1],z,jaw(q[0],q[1],90));if(!j||limErr(j)){bad.push(chNm(i));break}}}
   for(let g=0;g<GY.length;g++){const q=chW(GY[g].u,GY[g].v),j=IK(q[0],q[1],CZG,jaw(q[0],q[1],90));if(!j||limErr(j)){bad.push('tepsi'+g)}}
   if(bad.length)logM('Uyarı: satranç masası robot erişimi dışında: '+bad.slice(0,8).join(' ')+(bad.length>8?' …':'')+' → Montaj sekmesinde masayı kaydır','w');else logM('Satranç: tüm kareler ve esir tepsileri robot erişiminde ✔')}
- try{document.querySelector('.tabs button[data-p="5"]').click()}catch(e){}chCam(0);logM('Satranç başladı: sen Beyaz, robot Siyah. 2D tahtadan hamleni seç.')}
+ try{document.querySelector('.tabs button[data-p="5"]').click()}catch(e){}chCam(0);logM('Satranç başladı: sen '+chCn(CH.hc)+', robot '+chCn(-CH.hc)+'.'+(CH.hc<0?' Robot Beyaz olarak ilk hamleyi yapıyor.':' 2D tahtadan hamleni seç.'));if(CH.hc<0)chRobotStart()}
 function chCam(k){const c=modPos('chess');cs.t.set(c[0]*S,.9,-c[1]*S);if(k==1)Object.assign(cs,{th:1.5708,ph:.3,r:8.5});else Object.assign(cs,{th:1.2,ph:.88,r:9.5})}
 function chKey(){const k=CE.key(CH.s);CH.keys[k]=(CH.keys[k]||0)+1;return CH.keys[k]}
 // ---- 3D animasyon (insan hamlesi) ----
@@ -1368,7 +1374,7 @@ function chessTick(dt,now){if(!CH.on)return;
  const a=CH.anims[0];if(a){a.t+=dt/a.dur;const t=Math.min(1,a.t),p=a.p;let k,z;
   if(t<.25){k=0;z=a.z0+(a.zl-a.z0)*sm(t/.25);p.x=a.x0;p.y=a.y0}else if(t<.75){k=sm((t-.25)/.5);z=a.zl;p.x=a.x0+(a.x1-a.x0)*k;p.y=a.y0+(a.y1-a.y0)*k}else{z=a.zl+(a.z1-a.zl)*sm((t-.75)/.25);p.x=a.x1;p.y=a.y1}
   p.z=z;p.vz=0;if(t>=1){p.fix=false;p.z=a.z1+.5;CH.anims.shift();if(a.cb)a.cb()}}
- parts.forEach(q=>{if(!q.chess||q.held||q.fix)return;const tg=q.chess.t==2?(q.chess.c>0?Math.PI:0):0;let d=((tg-q.m.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;q.m.rotation.y+=d*Math.min(1,dt*6)});
+ parts.forEach(q=>{if(!q.chess||q.held||q.fix)return;const tg=q.chess.t==2?(q.chess.c==CH.hc?Math.PI:0):0;let d=((tg-q.m.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;q.m.rotation.y+=d*Math.min(1,dt*6)});
  if(CH.phase=='robotrun'&&!running&&!motion&&dly<=0&&!waitIO){
   if(!alarm&&pc>=prog.length)chRobotDone();
   else if(alarm&&!CH.errShown){CH.errShown=1;chSt('Robot ALARM verdi. RESET → SERVO ON, sonra “↻ Hamleyi tekrar dene”.')}}}
@@ -1381,22 +1387,24 @@ function chTransfers(m){const s=CH.s,c=s.turn,T=[];
  if(m.fl==4)T.push({p:CH.pm[m.t-2],from:m.t-2,to:m.t+1});
  return T}
 function chLogic(m){const s=CH.s;CH.hist.push((s.turn>0?'':'… ')+chMv(m));CE.make(s,m);CH.last={f:m.f,t:m.t};const rep=chKey(),st=CE.status(s);
- if(st=='mate')CH.over=s.turn>0?'Şah mat! Robot kazandı 🤖':'Şah mat! Sen kazandın 🎉';else if(st=='stalemate')CH.over='Pat – berabere';else if(st=='fifty')CH.over='50 hamle kuralı – berabere';else if(st=='material')CH.over='Yetersiz materyal – berabere';else if(rep>=3)CH.over='Üç kez tekrar – berabere';
- CH.chk=st=='check'||st=='mate'}
+ if(st=='mate')CH.over=s.turn==CH.hc?'Şah mat! Robot kazandı 🤖':'Şah mat! Sen kazandın 🎉';else if(st=='stalemate')CH.over='Pat – berabere';else if(st=='fifty')CH.over='50 hamle kuralı – berabere';else if(st=='material')CH.over='Yetersiz materyal – berabere';else if(rep>=3)CH.over='Üç kez tekrar – berabere';
+ CH.chk=st=='check'||st=='mate';CH.say=st=='mate'?'Şah mat':st=='check'?'Şah':''}
 function chCommit(T,m){const c=-CH.s.turn;/* hamle yapan renk */
  T.forEach(t=>{if(t.to=='gy'){const k=t.p.chess.c>0?'1':'-1',xy=chGy(t.p.chess.c,CH.gyN[k]++);CH.gyRec.push({t:t.p.chess.t,c:t.p.chess.c});t.p.x=xy[0];t.p.y=xy[1];CH.pm[t.from]=null;t.p.fix=false}else CH.pm[t.from]=null});
  T.forEach(t=>{if(t.to!='gy'){CH.pm[t.to]=t.p;const xy=chSq(t.to);t.p.x=xy[0];t.p.y=xy[1];t.p.z=CTOP+t.p.h/2;t.p.vz=0;t.p.rest=true;t.p.fix=false}
   else{t.p.z=CTOP+t.p.h/2;t.p.vz=0;t.p.rest=true}});
  if(m.pr){const old=CH.pm[m.t],xy=chSq(m.t);const k=parts.indexOf(old);sc.remove(old.m);old.m.geometry.dispose();if(k>=0)parts.splice(k,1);CH.pm[m.t]=chSpawn(m.pr,c,xy[0],xy[1]);logM('Piyon terfi etti → Vezir ('+chNm(m.t)+')')}}
-function chAfter(){if(CH.over){CH.phase='over';chSt(CH.over);logM('Oyun bitti: '+CH.over);chDraw();return}
- if(CH.s.turn<0)chRobotStart();else{CH.phase='human';chSt(CH.chk?'Şah! Sıra sende (Beyaz)':'Sıra sende (Beyaz)');chDraw()}}
+function chSpeak(txt){try{if(!txt||!window.speechSynthesis||!$('chSnd').checked)return;const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';u.rate=.9;u.pitch=.9;const v=(speechSynthesis.getVoices()||[]).find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith('tr'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function chPrime(){if(chPrime.d)return;chPrime.d=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function chAfter(){const sy=CH.say;CH.say='';chSpeak(sy);if(CH.over){CH.phase='over';chSt(CH.over);logM('Oyun bitti: '+CH.over);chDraw();return}
+ if(CH.s.turn!=CH.hc)chRobotStart();else{CH.phase='human';chSt((CH.chk?'Şah! ':'')+'Sıra sende ('+chCn(CH.hc)+')');chDraw()}}
 // ---- insan hamlesi ----
-function chClick(sq){if(CH.phase!='human')return;const s=CH.s,p=s.b[sq];
+function chClick(sq){chPrime();if(CH.phase!='human')return;const s=CH.s,p=s.b[sq];
  if(CH.sel>=0){const m=CH.legal.find(x=>x.t==sq&&(!x.pr||x.pr==CE.Q));if(m){CH.sel=-1;CH.legal=[];const T=chTransfers(m);chLogic(m);CH.phase='anim';chSt('Hamle yapılıyor: '+chMv(m));chDraw();chRunAnims(T,()=>{chCommit(T,m);chAfter()});return}}
- if(p>0){CH.sel=sq;CH.legal=CE.legal(s).filter(m=>m.f==sq)}else{CH.sel=-1;CH.legal=[]}chDraw()}
+ if(p*CH.hc>0){CH.sel=sq;CH.legal=CE.legal(s).filter(m=>m.f==sq)}else{CH.sel=-1;CH.legal=[]}chDraw()}
 // ---- robot hamlesi ----
 function chRobotStart(){CH.phase='think';chSt('Robot düşünüyor…');chDraw();const L=[[1,120],[2,12],[3,4],[4,2]][CH.lvl];
- setTimeout(()=>{const r=CE.best(CH.s,L[0],L[1]);if(!r||!r.m){CH.over=CE.inCheck(CH.s,-1)?'Şah mat! Sen kazandın 🎉':'Pat – berabere';CH.phase='over';chSt(CH.over);chDraw();return}
+ setTimeout(()=>{const r=CE.best(CH.s,L[0],L[1]);if(!r||!r.m){CH.over=CE.inCheck(CH.s,-CH.hc)?'Şah mat! Sen kazandın 🎉':'Pat – berabere';CH.phase='over';chSt(CH.over);chDraw();return}
   CH.rm=r.m;chRobotGo()},60)}
 function chPathOK(pts){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/6));
   for(let k=0;k<=n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t,j=IK(x,y,z,a[3]+(b[3]-a[3])*t);if(!j||limErr(j)||armHit(j))return false}}return true}
@@ -1418,19 +1426,19 @@ function chRobotGo(){const m=CH.rm,T=chTransfers(m);CH.pn.forEach(n=>delete POS[
 function chRobotDone(){const m=CH.rm,T=chTransfers(m);CH.phase='anim';
  if(T.some(t=>t.p&&Math.hypot(t.p.x-(t.to=='gy'?t.p.x:chSq(t.to)[0]),t.p.y-(t.to=='gy'?t.p.y:chSq(t.to)[1]))>10))logM('Not: taş hedefe tam oturmadı, konum düzeltildi','w');
  chLogic(m);chCommit(T,m);try{document.querySelector('[data-m="TEACH"]').click()}catch(e){}logM('Robot hamlesi tamam: '+chMv(m)+' · çevrim '+cyc.toFixed(1)+' s');chAfter()}
-function chRetry(){if(!CH.on||CH.phase=='human'||CH.phase=='over')return;running=false;motion=null;alarm=false;CH.anims=[];chBuild();if(CH.s.turn<0){CH.phase='think';chRobotGo()}else{CH.phase='human';chSt('Sıra sende (Beyaz)');chDraw()}}
+function chRetry(){if(!CH.on||CH.phase=='human'||CH.phase=='over')return;running=false;motion=null;alarm=false;CH.anims=[];chBuild();if(CH.s.turn!=CH.hc){CH.phase='think';chRobotGo()}else{CH.phase='human';chSt('Sıra sende ('+chCn(CH.hc)+')');chDraw()}}
 // ---- 2D tahta ----
 const CG=['','♟','♞','♝','♜','♛','♚'];
 function chDraw(){const el=$('chB');if(!el||!CH.s)return;const s=CH.s;let ck=-1;if(CE.inCheck(s,s.turn)){for(let i=0;i<64;i++)if(s.b[i]==s.turn*6)ck=i}
- let h='';for(let j=0;j<8;j++)for(let i=0;i<8;i++){const r=7-j,sq=r*8+i,p=s.b[sq],cl=['c',(r+i)%2==0?'d':'l'];
+ let h='';const fl=CH.hc<0;for(let j=0;j<8;j++)for(let ii=0;ii<8;ii++){const i=fl?7-ii:ii,r=fl?j:7-j,sq=r*8+i,p=s.b[sq],cl=['c',(r+i)%2==0?'d':'l'];
   if(CH.sel==sq)cl.push('sel');if(CH.last&&(CH.last.f==sq||CH.last.t==sq))cl.push('lm');if(sq==ck)cl.push('ck');if(CH.phase=='robotrun'&&CH.rm&&(CH.rm.f==sq||CH.rm.t==sq))cl.push('rm');
   const mv=CH.legal.find(x=>x.t==sq);
-  h+='<div class="'+cl.join(' ')+'" data-sq="'+sq+'"'+(i==0?' data-rk="'+(r+1)+'"':'')+(j==7?' data-fl="'+String.fromCharCode(97+i)+'"':'')+'>'+(p?'<span class="'+(p>0?'pw':'pb')+'">'+CG[Math.abs(p)]+'\uFE0E</span>':'')+(mv?'<i class="'+(p?'cp':'dt')+'"></i>':'')+'</div>'}
+  h+='<div class="'+cl.join(' ')+'" data-sq="'+sq+'"'+(ii==0?' data-rk="'+(r+1)+'"':'')+(j==7?' data-fl="'+String.fromCharCode(97+i)+'"':'')+'>'+(p?'<span class="'+(p>0?'pw':'pb')+'">'+CG[Math.abs(p)]+'\uFE0E</span>':'')+(mv?'<i class="'+(p?'cp':'dt')+'"></i>':'')+'</div>'}
  el.innerHTML=h;el.style.fontSize=Math.max(16,(el.clientWidth||320)/8*.78)+'px';const g={1:[],'-1':[]};CH.gyRec.forEach(x=>g[x.c].push(CG[x.t]+'\uFE0E'));
- $('chHist').textContent='Hamleler: '+(CH.hist.slice(-10).join('  ')||'–')+'\nAlınan (senin): '+(g[-1].join(' ')||'–')+'   Alınan (robotun): '+(g[1].join(' ')||'–')}
+ $('chHist').textContent='Hamleler: '+(CH.hist.slice(-10).join('  ')||'–')+'\nAlınan (senin): '+(g[-CH.hc].join(' ')||'–')+'   Alınan (robotun): '+(g[CH.hc].join(' ')||'–')}
 window.addEventListener('resize',()=>{if(CH.on)chDraw()});$('chB').onclick=e=>{const c=e.target.closest('[data-sq]');if(c)chClick(+c.dataset.sq)};
 $('chNew').onclick=()=>chNew();$('chRetry').onclick=chRetry;$('chCam0').onclick=()=>chCam(0);$('chCam1').onclick=()=>chCam(1);
-$('chLv').onchange=e=>{CH.lvl=+e.target.value;logM('Robot seviyesi: '+e.target.selectedOptions[0].textContent)};CH.lvl=+$('chLv').value;
+$('chCol').onchange=()=>{chNew();logM('Renk seçimi: '+chCn(CH.hc)+' – yeni oyun başladı')};$('chLv').onchange=e=>{CH.lvl=+e.target.value;logM('Robot seviyesi: '+e.target.selectedOptions[0].textContent)};CH.lvl=+$('chLv').value;
 function chessMoved(){if(!CH.on||!CH.s)return;const was=CH.phase;if(was=='robotrun'){running=false;motion=null}CH.anims=[];chBuild();if(was=='robotrun'||was=='think'){CH.phase='think';chRobotGo()}}
 SCN.push({n:'Satranç: İnsan ↔ Robot',d:'Masa üstünde satranç tahtası + taşlar. Hamleni 2D tahtadan seç, taş 3D tahtada hareket eder; robot (Siyah) karşı hamleyi tutup yerine koyar, alınan taşları tepsiye kaldırır.',g:'H',m:['chess','frl','ctl']});
 SAMP[8]="' === SATRANÇ SAHNESİ ===\n' Hamleni \"♟ Satranç\" sekmesindeki 2D tahtadan seç.\n' Robot (Siyah) hamlesini bu programı kendisi üreterek yapar:\n' HWIDTH n = tutucuyu n mm'ye aç | HCLOSE = taşı tut | MVS = doğrusal hareket\nEND";
