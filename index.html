@@ -84,7 +84,7 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 #chB .c[data-rk]::before{content:attr(data-rk);position:absolute;left:2px;top:1px;font:700 9px system-ui;opacity:.65;color:#222}#chB .c[data-fl]::after{content:attr(data-fl);position:absolute;right:2px;bottom:0;font:700 9px system-ui;opacity:.65;color:#222}
 #chHist{white-space:pre-wrap;font-size:11px;margin-top:6px}
 </style></head><body>
-<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v5 · Satranç</small>
+<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v7 · Kaynak 2 sahne</small>
 <span>Çevrim: <b id="cyc" style="flex:none">0.0</b> s</span>
 <button class="g" id="bScene2">➕ Sahne Ekle</button><button class="g" id="bStart">START</button><button class="y" id="bStop">STOP</button><button class="r" id="bEs">ACİL STOP</button></header>
 <div class="wrap"><div>
@@ -179,7 +179,7 @@ function armSamples(j,phi){
  const add=(k,r,z,lat,rad)=>out.push({k,pr:r,z,lat,rad,x:r*cp-lat*sp,y:r*sp+lat*cp});
  [.35,.6,.85].forEach(t=>add('f',Er+(Wr-Er)*t,Ez+(Wz-Ez)*t,0,44));add('w',Wr,Wz,0,38);
  const hp=(d,L,k,rad)=>add(k,Wr+hr*d+pr*L*s5,Wz+hz*d+pz*L*s5,L*c5,rad);
- hp(50,0,'a',32);if(V){hp(85,0,'h',30);hp(106,0,'h',30)}else hp(75,0,'h',28);hp(TL,0,'t',V?0:13);
+ hp(50,0,'a',32);if(gtype=='W'){hp(62,28,'h',20);hp(96,44,'h',17);hp(132,36,'h',14);hp(150,12,'g',13);hp(TL-14,3,'g',9);hp(TL,0,'t',0);return out}if(V){hp(85,0,'h',30);hp(106,0,'h',30)}else hp(75,0,'h',28);hp(TL,0,'t',V?0:13);
  [-1,1].forEach(m=>{hp(V?106:70,m*(V?55:48),'b',15);hp(TL-30,m*fo,'g',8);hp(TL-15,m*fo,'g',8);hp(TL,m*fo,'t',V?0:13)});
  return out}
 // Kol/tutucu ile istasyon modülleri arası çarpışma (dünya koordinatı)
@@ -196,6 +196,7 @@ function armHit(Jv){const sm=armSamples(Jv,Jv[0]*D),tol=4;
    if(Math.abs(u)<425+r-tol&&Math.abs(v)<58+r-tol&&z-r<34)return'ÇARPIŞMA: tutucu/kol konveyöre çarptı'}
   if(PRES.flag&&z-r<82&&Math.hypot(x-FG[0],y-FG[1])<26+r-tol)return'ÇARPIŞMA: tutucu/kol bayrak standına çarptı';
   if(PRES.chess&&z-r<CTOP-1.5){const cl=chLoc(x,y);if(Math.abs(cl[0])<140+r&&Math.abs(cl[1])<260+r)return'ÇARPIŞMA: tutucu/kol satranç masasına çarptı'}if(PRES.board&&z-r<BTOP){const bq=boardLoc(x,y);if(Math.abs(bq[0])<BW/2+r-tol&&Math.abs(bq[1])<BHt/2+r-tol)return'ÇARPIŞMA: tutucu/kol tahtaya çarptı'}
+  if(PRES.wtab){const wh2=weldHit(x,y,z,r,k);if(wh2)return wh2}
   if(PRES.frl){if(z-r<300&&Math.hypot(x-FR[0],y-FR[1])<35+r-tol)return'ÇARPIŞMA: tutucu/kol bakım ünitesine çarptı'}
    if(PRES.dboard){const DB=modPos('dboard');if(z-r<DTOP&&Math.hypot(x-DB[0],y-DB[1])<DR+r-tol)return'ÇARPIŞMA: tutucu/kol dart tahtasına çarptı'}
   if(PRES.ctl){const l=(x-CT[0])*cc+(y-CT[1])*cs,s2=-(x-CT[0])*cs+(y-CT[1])*cc;
@@ -552,7 +553,7 @@ function startLin(pt,j5){const p0=FK(J),j50=J[4];const dist=Math.hypot(pt[0]-p0[
  startPath(f,Math.max(dist,1),j50,j5)}
 function startPath(f,len,j50,j5){const pts=[];for(let i=0;i<=40;i++)pts.push(f(i/40));showPrev(pts);
  for(let i=0;i<=40;i+=4){const p=f(i/40),j=IK(p[0],p[1],p[2],0);if(!j)return err('Yörünge çalışma alanı dışında');const e=limErr(j);if(e)return err(e)}
- motion={dur:Math.max(.05,len/(1000*spd/100)),t:0,fn:t=>{const p=f(t);const j=IK(p[0],p[1],p[2],j50+(j5-j50)*t);return j}}}
+ motion={len:len,dur:Math.max(.05,len/(1000*spd/100)),t:0,fn:t=>{let p=f(t);p=weaveAdj(p,f,t,len);const j=IK(p[0],p[1],p[2],j50+(j5-j50)*t);return j}}}
 function circ(a,b,c){ // 3 noktadan çember: merkez, yarıçap, düzlem tabanı
  const sub=(u,v)=>u.map((x,i)=>x-v[i]),dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
  const ab=sub(b,a),ac=sub(c,a),n=cr(ab,ac),n2=dot(n,n);if(n2<1e-6)return null;
@@ -581,7 +582,7 @@ function exec(){if(pc>=prog.length){running=false;logM('Program sonu');return}
  case'HOPEN':gripTo(1);DO[0]=0;release();dly=.3;return 1;
  case'HCLOSE':gripTo(0);DO[0]=1;dly=.4;setTimeout(()=>{if(!tryGrab())logM('HCLOSE: parça yakalanamadı','w')},0);return 1;
  case'JOVRD':jov=nums(a)[0];$('jovrd').value=jov;$('jv').textContent=jov;return;
- case'SPD':spd=Math.min(100,Math.max(1,nums(a)[0]));return;
+ case'SPD':spd=Math.min(100,Math.max(.1,nums(a)[0]));return;
  case'ACC':{const q=nums(a);acc=[q[0]||50,q[1]||50];return}
  case'DLY':dly=nums(a)[0]||0;return 1;
  case'OUT':{const q=nums(a);DO[q[0]]=q[1];return}
@@ -589,6 +590,10 @@ function exec(){if(pc>=prog.length){running=false;logM('Program sonu');return}
  case'WAIT':{const q=nums(a);waitIO=q;return 1}
  case'TOOL':setGrip(nums(a)[0]==1?'H':'V');dly=.5;return 1;
  case'HWIDTH':{const w=nums(a)[0]||30;gripTo(Math.min(1,Math.max(0,gripTarget(w))));DO[0]=0;release();dly=.3;return 1}case'DART':spawnDart();dly=.4;return 1;
+ case'GAS':{const q=nums(a);weldGas(q[0]?1:0);dly=.3;return 1}
+ case'ARCON':{const q=nums(a);if(!arcOn(q[0],q[1],'prog'))return;dly=.3;return 1}
+ case'ARCOFF':{arcOff();dly=.15;return 1}
+ case'WEAVE':{const q=nums(a);ARC.wA=q[0]||0;ARC.wP=Math.max(1,q[1]||4);logM(ARC.wA?`Weaving: genlik ±${ARC.wA} mm, adım ${ARC.wP} mm`:'Weaving kapalı');return}
  case'THROW':{const p=getP(a.trim());if(p){startLin([p.x,p.y,p.z],p.j[4]);if(motion){motion.lin=1;motion.rel=.75}}return 1}
  case'LBL':return;
  case'IF':{const m=a.match(/^(\d+)\s*,\s*(\d+)\s+JMP\s+(\w+)/);if(!m)return err('IF sözdizimi: IF n,v JMP ETIKET (satır '+n+')');if(labels[m[3]]==null)return err('Etiket yok: '+m[3]);if((DI[+m[1]]|0)==+m[2])pc=labels[m[3]];return}
@@ -613,7 +618,7 @@ function pneu(v){if(!AC||!snd)return;const T=AC.currentTime,sr=AC.sampleRate;
  const ti=AC.createOscillator(),tig=AC.createGain();ti.type='triangle';ti.frequency.value=v?900:640;env(tig,t1,.06,.002,.06);ti.connect(tig);tig.connect(AC.destination);ti.start(t1);ti.stop(t1+.08);
  // 4) egzoz havası: kısa yüksek frekanslı tıslama
  const e=nz(.28,x=>Math.pow(1-x,2)),ef=AC.createBiquadFilter(),eg=AC.createGain();ef.type='highpass';ef.frequency.value=3000;env(eg,t1,.22,.01,.27);e.connect(ef);ef.connect(eg);eg.connect(AC.destination);e.start(t1)}
-function setGrip(t){if(parts.some(q=>q.held)){logM('Tutucuda parça varken tutucu değiştirilemez','w');return false}if(t==gtype)return true;gtype=t;gV.visible=fl1.visible=fl2.visible=t=='V';gH.visible=t=='H';gTarget=1;gr=1;TL=t=='H'?135:170;reachMap(PS.h/2);Object.keys(POS).forEach(n=>{const q=POS[n];if(!q.j)q.j=IK(q.x,q.y,q.z,0)});retarget(false);$('bG1').classList.toggle('on',t=='H');$('bG2').classList.toggle('on',t=='V');logM(t=='H'?'Tutucu 1 takıldı (yatay paralel, 15–65 mm)':'Tutucu 2 takıldı (dikey, 26–84 mm)');return true}
+var ROB={cur:'rv'},wTorchShow=function(){};function setGrip(t){if(parts.some(q=>q.held)){logM('Tutucuda parça varken tutucu değiştirilemez','w');return false}if(ROB.cur=='weld'&&t!='W'){logM('Kaynak robotunda tutucu yok (torç takılı)','w');return false}if(t==gtype)return true;gtype=t;gV.visible=fl1.visible=fl2.visible=(t=='V'&&ROB.cur=='rv');gH.visible=t=='H';wTorchShow(t=='W');gTarget=1;gr=1;TL=t=='H'?135:t=='W'?180:170;reachMap(PS.h/2);Object.keys(POS).forEach(n=>{const q=POS[n];if(!q.j)q.j=IK(q.x,q.y,q.z,0)});retarget(false);$('bG1').classList.toggle('on',t=='H');$('bG2').classList.toggle('on',t=='V');logM(t=='H'?'Tutucu 1 takıldı (yatay paralel, 15–65 mm)':t=='W'?'Kaynak torcu takıldı (MIG/MAG, TCP = tel ucu)':'Tutucu 2 takıldı (dikey, 26–84 mm)');return true}
 function gripTo(v){if(gTarget!=v)pneu(v);gTarget=v}let gTarget=1;
 function tryGrab(){const p=FK(J);for(const q of parts.slice().sort((A,B)=>Math.hypot(A.x-p[0],A.y-p[1],A.z-p[2])-Math.hypot(B.x-p[0],B.y-p[1],B.z-p[2]))){if(!q.held&&Math.hypot(q.x-p[0],q.y-p[1],q.z-p[2])<Math.max(25,q.h/2+10)){if(q.w>gripMax()){logM(`Parça çok geniş (${q.w} mm > ${gripMax()} mm tutucu açıklığı)${gtype=='V'?' – Tutucu 1 için TOOL 1 yaz':''}`,'w');return false}
  q.held=true;q.fix=false;q.dx=0;q.dy=0;q.dz=q.z-p[2];gTarget=gripTarget(q.w);DI[2]=1;logM(`Parça yakalandı (${q.w}×${q.h} mm)`);return true}}return false}
@@ -1027,13 +1032,13 @@ function jaw(x,y,rot=0){let r=90+rot-Math.atan2(y,x)/D;return((r+90)%180+180)%18
 function retarget(warn=true){const f=pickPt(),n=modPos('n1'),b=modPos('belt'),hz=PS.h/2,hn=Math.max(hz,19),bj=jaw(b[0],b[1],beltG.rotation.y/D);
  mkPos('P1',f[0],f[1],100);mkPos('P2',f[0],f[1],hz);mkPos('P3',n[0],n[1],100);mkPos('P4',n[0],n[1],hn);mkPos('P5',b[0],b[1],100,bj);mkPos('P6',b[0],b[1],hz,bj);{const n2=modPos('n2');mkPos('P7',n2[0],n2[1],100);mkPos('P8',n2[0],n2[1],hn)}if(PRES.board){const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th);BPLAN.pts.forEach(p=>mkPos(p.n,b[0]+p.u*c-p.v*n,b[1]+p.u*n+p.v*c,p.z))}
  if(PRES.flag){const fl=modPos('flag');mkPos('P21',fl[0],fl[1],200);mkPos('P22',fl[0],fl[1],110);mkPos('P23',fl[0],fl[1],260);mkPos('P24',fl[0],fl[1]-110,280,-30);mkPos('P25',fl[0],fl[1]+110,280,30)}
- if(PRES.dboard)planDart();if(PRES.dstand)planStand();if(DBLK)planBlocks();drawPT();
+ if(PRES.dboard)planDart();if(PRES.dstand)planStand();if(DBLK)planBlocks();if(PRES.wtab)planWeld();drawPT();
  if(warn)[['pist',f],['n1',n],['belt',b]].forEach(([k,q])=>{if(!PRES[k])return;const r=Math.hypot(q[0],q[1]);if(r<reach[0]||r>reach[1])logM(`Uyarı: ${MODS[k].n} erişim dışı (r=${r.toFixed(0)} mm, erişim ${reach[0].toFixed(0)}–${reach[1].toFixed(0)} mm)`,'w')})}
 var mSig='';function mParts(){const g=$('mparts'),sig=parts.map(q=>q.id).join(),sel=$('msel').value;if(sig===mSig)return;mSig=sig;g.innerHTML='';parts.forEach(q=>{if(q.chess)return;const o=document.createElement('option');o.value='#'+q.id;o.textContent=`Parça #${q.id} (${q.w}×${q.h})`;g.appendChild(o)});if(sel[0]=='#'&&!partOf(sel))$('msel').value='feed';else $('msel').value=sel}
 function msel(){mParts();return $('msel').value}
 function mInfo(){const k=msel();if(!MODS[k]&&!partOf(k)){$('minfo').textContent='Sahnede modül yok. Üstten "Modül ekle" ya da "Sahne Ekle" kullan.';return}const q=modPos(k),r=Math.hypot(q[0],q[1]);if(partOf(k)){const pp=partOf(k);$('minfo').textContent=`Parça #${pp.id} (${pp.w}×${pp.h} mm)\nX ${q[0].toFixed(0)} Y ${q[1].toFixed(0)} Z ${pp.z.toFixed(0)} mm  r=${r.toFixed(0)} mm\n${r>=reach[0]&&r<=reach[1]?'✔ robot erişiminde':'✖ erişim dışı'}\nParça bırakıldığında yerçekimiyle düşer / üstüne istiflenir`;return}$('minfo').textContent=`${MODS[k].n}\nX ${q[0].toFixed(0)} Y ${q[1].toFixed(0)} mm  r=${r.toFixed(0)} mm\nErişim (Z=${(PS.h/2).toFixed(0)}): ${reach[0].toFixed(0)}–${reach[1].toFixed(0)} mm ${r>=reach[0]&&r<=reach[1]?'✔ erişilebilir':'✖ erişim dışı'}\nP1-P8 alım/bırakma noktaları otomatik güncellenir`}
 function mFill(){const k=msel(),q=modPos(k);$('mx').value=Math.round(q[0]);$('my').value=Math.round(q[1]);$('mr').value=getRot(k);{const pp=partOf(k);$('mz').disabled=$('mfix').disabled=!pp;$('mZm').disabled=$('mZp').disabled=!pp;$('mz').value=pp?Math.round(pp.z):'';$('mfix').checked=!!(pp&&pp.fix)};mInfo()}
-function mSet(x,y,rot){const k=msel();setMod(k,x,y);setRot(k,rot);{const pp=partOf(k);if(pp&&!pp.held){const z=Math.min(400,Math.max(pp.h/2,+$('mz').value||0));pp.z=z;pp.vz=0;pp.fix=$('mfix').checked}}if(['feed','pist','n1','belt','flag','board','dstand','dboard'].includes(k))retarget(true);mFill()}
+function mSet(x,y,rot){const k=msel();setMod(k,x,y);setRot(k,rot);{const pp=partOf(k);if(pp&&!pp.held){const z=Math.min(400,Math.max(pp.h/2,+$('mz').value||0));pp.z=z;pp.vz=0;pp.fix=$('mfix').checked}}if(['feed','pist','n1','belt','flag','board','dstand','dboard','wtab'].includes(k))retarget(true);mFill()}
 $('msel').onchange=mFill;$('msel').addEventListener('pointerdown',mParts);$('mApply').onclick=()=>mSet(+$('mx').value,+$('my').value,+$('mr').value);
 [['mXm',-20,0],['mXp',20,0],['mYm',0,-20],['mYp',0,20]].forEach(([id,dx,dy])=>$(id).onclick=()=>{const q=modPos(msel());mSet(q[0]+dx,q[1]+dy,+$('mr').value)});
 $('mRch').onclick=()=>{const q=modPos(msel()),r=Math.hypot(q[0],q[1])||1,t=Math.min(reach[1]-8,Math.max(reach[0]+8,r));mSet(q[0]*t/r,q[1]*t/r,+$('mr').value)};
@@ -1075,6 +1080,7 @@ function loadScene2(i,s){
  CH.on=false;CH.phase='idle';
  running=false;motion=null;pc=0;fors=[];cyc=0;alarm=false;waitIO=null;dly=0;jog=null;DBLK=s.blocks?1:0;
  for(let k=parts.length-1;k>=0;k--){sc.remove(parts[k].m);parts[k].m.geometry.dispose();parts.splice(k,1)}
+ setRobot(s.robot||'rv');weldReset();weldVar(s.wv||1);
  if(s.g)setGrip(s.g);
  gTarget=1;DO.fill(0);DI.fill(0);C.fill(0);beltDir=1;spawnT=0;
  Object.keys(MODS).forEach(k=>{setMod(k,DEFM[k][0],DEFM[k][1]);setRot(k,0);PRES[k]=s.m.includes(k)?1:0;MODS[k].g.visible=!!PRES[k]});
@@ -1144,7 +1150,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  if(running&&mode=='STEP'&&!motion&&dly<=0)running=false;
  {const hit=toolHit(FK(J))||armHit(J);if(hit){J=safeJ.slice();if(motion||running)err(hit);else if(!tick.c||now-tick.c>1500){logM(hit,'w');tick.c=now}motion=null}else safeJ=J.slice()}
  gr+=(gTarget-gr)*Math.min(1,dt*8);setJ(J);
- const tip=FK(J);
+ const tip=FK(J);weldTick(dt,tip,now);
  if(running||motion){const i=(tc%trailN)*3,p=P2S(...tip);tp[i]=p.x;tp[i+1]=p.y;tp[i+2]=p.z;tc++;trail.geometry.setDrawRange(0,Math.min(tc,trailN));trail.geometry.attributes.position.needsUpdate=true}
  // parçalar
  const BP=modPos('belt'),ba=beltG.rotation.y,bc=Math.cos(ba),bs=Math.sin(ba),bu=q=>(q.x-BP[0])*bc+(q.y-BP[1])*bs,bv=q=>-(q.x-BP[0])*bs+(q.y-BP[1])*bc;
@@ -1443,6 +1449,361 @@ function chessMoved(){if(!CH.on||!CH.s)return;const was=CH.phase;if(was=='robotr
 SCN.push({n:'Satranç: İnsan ↔ Robot',d:'Masa üstünde satranç tahtası + taşlar. Hamleni 2D tahtadan seç, taş 3D tahtada hareket eder; robot (Siyah) karşı hamleyi tutup yerine koyar, alınan taşları tepsiye kaldırır.',g:'H',m:['chess','frl','ctl']});
 SAMP[8]="' === SATRANÇ SAHNESİ ===\n' Hamleni \"♟ Satranç\" sekmesindeki 2D tahtadan seç.\n' Robot (Siyah) hamlesini bu programı kendisi üreterek yapar:\n' HWIDTH n = tutucuyu n mm'ye aç | HCLOSE = taşı tut | MVS = doğrusal hareket\nEND";
 $('smp').add(new Option('Satranç (robot rakip)','8'));
+
+// ===================== KAYNAK ROBOTU (ARC) + KAYNAK SAHNESİ + ARK / DİKİŞ EFEKTLERİ =====================
+// Kinematik RV-2AJ ile aynı (5 eksen); görünüm: sarı ark kaynak robotu + MIG/MAG torç (TL=180 mm, tel ucu = TCP)
+const RVVIS=[];[root,g1,g2,g3,g4,g5].forEach(g=>g.children.forEach(c=>{if(c.isMesh)RVVIS.push(c)}));
+const WZ={v:1,zt:60,pt:6,bossR:24,bossH:10,seamU:-70,seamV:65,boss:[55,0],ringR:33,tipZ:3,hx:150,hy:110};
+const wY=M(0xffc400,{roughness:.36,metalness:.1}),wYs=M(0xe0a800,{roughness:.5,metalness:.1}),wRd=M(0xc4202b,{roughness:.38,metalness:.15}),wGy=M(0x55605a,{roughness:.55,metalness:.45}),wBk=M(0x101214,{roughness:.5,metalness:.3}),wSt2=M(0xcfd4d9,{metalness:.9,roughness:.22}),wCu=M(0xb9733a,{metalness:.9,roughness:.28}),wBr=M(0xc9a24a,{metalness:.85,roughness:.3});
+const wB=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+const wC=(rt,rb,h,m,x,y,z,p,rx=0,rz=0,sg=32)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,sg),m);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;p.add(o);return o};
+const wRoot=new THREE.Group(),wG1=new THREE.Group(),wG2=new THREE.Group(),wG3=new THREE.Group(),wG4=new THREE.Group(),wG5=new THREE.Group();
+root.add(wRoot);g1.add(wG1);g2.add(wG2);g3.add(wG3);g4.add(wG4);g5.add(wG5);
+[wRoot,wG1,wG2,wG3,wG4,wG5].forEach(g=>g.visible=false);
+function corrTex(){const c=document.createElement('canvas');c.width=64;c.height=16;const x=c.getContext('2d');x.fillStyle='#0b0c0e';x.fillRect(0,0,64,16);x.fillStyle='#34393f';x.fillRect(0,0,38,16);x.fillStyle='#1a1d21';x.fillRect(38,0,10,16);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(46,1);return t}
+const wCond=new THREE.MeshStandardMaterial({color:0xffffff,map:corrTex(),roughness:.65,metalness:.2});
+const wTube=(pts,r,p,seg=56)=>{const o=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(q[0],q[1],q[2]))),seg,r,10,false),wCond);p.add(o);return o};
+// taban
+wB(3.2,.12,3.2,wBk,0,.06,0,wRoot);{const o=wC(1.1,1.4,.95,wGy,0,.6,0,wRoot,0,0,8);o.rotation.y=Math.PI/8}wC(1.0,1.0,.12,wBk,0,1.1,0,wRoot);
+[[1.3,1.3],[-1.3,1.3],[1.3,-1.3],[-1.3,-1.3]].forEach(q=>wC(.11,.11,.08,wSt2,q[0],.16,q[1],wRoot,0,0,12));
+wB(.5,.5,.6,wBk,1.2,.55,0,wRoot);wC(.12,.12,.4,wBk,1.55,.55,0,wRoot,0,Math.PI/2,12);
+// J1 gövde
+wC(.98,1.05,.35,wY,0,1.3,0,wG1);wC(1.0,1.0,.06,wBk,0,1.12,0,wG1);wB(1.5,1.6,1.5,wY,-.1,2.15,0,wG1);wC(.75,.75,1.7,wY,0,3.0,0,wG1,Math.PI/2);
+wC(.4,.4,.7,wRd,-.1,3.0,1.2,wG1,Math.PI/2);wC(.38,.38,.7,wRd,-1.0,1.9,0,wG1,0,Math.PI/2);
+// omuz + üst kol
+link(L1*S,.6,.46,.9,wY,wG2);[.7,1.15,1.6].forEach(y=>[1,-1].forEach(s=>wC(.1,.1,.03,wBk,0,y,s*.54,wG2,Math.PI/2,0,16)));
+[1,-1].forEach(s=>wC(.5,.5,.04,wBk,0,0,s*.9,wG2,Math.PI/2));
+// dirsek + ön kol + tel sürücü (kırmızı) + hortum
+wC(.52,.52,1.15,wY,0,0,0,wG3,Math.PI/2);[1,-1].forEach(s=>wC(.3,.3,.06,wBk,0,0,s*.6,wG3,Math.PI/2));
+link(L2*S,.4,.3,.75,wY,wG3);wC(.3,.3,.6,wRd,-.35,0,.85,wG3,Math.PI/2);
+wB(.8,.6,1.1,wRd,-.95,.55,0,wG3);wB(.3,.3,.5,wGy,-.5,.55,0,wG3);wB(.62,.32,.04,wBk,-.95,.6,.57,wG3);wC(.12,.12,.1,wBk,-.95,.55,.6,wG3,Math.PI/2,0,16);wB(.3,.12,.02,M(0x1e3a52,{emissive:0x0a2030}),-.95,.78,.56,wG3);
+wTube([[-.95,.85,0],[-1.4,1.2,0],[-1.45,1.75,0],[-1.0,2.2,0],[-.4,2.1,0],[-.08,1.72,0]],.13,wG3);
+// bilek
+wC(.38,.38,.92,wY,0,0,0,wG4,Math.PI/2);[1,-1].forEach(s=>wC(.28,.28,.05,wBk,0,0,s*.48,wG4,Math.PI/2));
+// torç tutucu + torç (g5 dönen kısım)
+wC(.31,.27,.38,wY,0,-.27,0,wG5);wC(.3,.3,.08,wBk,0,-.5,0,wG5);wB(.34,.14,.24,wGy,.16,-.58,0,wG5);
+const wTorch=new THREE.Group();wTorch.position.set(0,-1.8,0);wG5.add(wTorch);
+const tn=new THREE.Group();tn.rotation.z=-5*D;wTorch.add(tn);
+wC(.014,.014,.22,wSt2,0,.11,0,tn,0,0,8);wC(.05,.035,.24,wBr,0,.22,0,tn,0,0,14);wC(.15,.1,.4,wCu,0,.36,0,tn,0,0,24);wC(.11,.15,.14,wBk,0,.63,0,tn,0,0,20);
+{const s=new THREE.Mesh(new THREE.SphereGeometry(.095,16,12),wSt2);s.position.set(0,.72,0);tn.add(s)}
+const tu=new THREE.Group();tu.position.set(0,.72,0);tu.rotation.z=-20*D;tn.add(tu);
+wC(.075,.085,.45,wSt2,0,.225,0,tu,0,0,14);wC(.11,.11,.08,wBr,0,.49,0,tu,0,0,16);wC(.17,.13,.62,wBk,0,.84,0,tu,0,0,20);wC(.2,.2,.12,wGy,0,.555,0,tu,0,0,20);wC(.19,.19,.12,wGy,0,1.21,0,tu,0,0,20);
+wTube([[.574,.03,0],[.78,.32,0],[.62,.68,0],[.2,.62,0],[-.05,.2,0]],.09,wG5,40);
+wTorch.visible=false;wTorchShow=v=>{wTorch.visible=!!v};
+function setRobot(n){if(ROB.cur==n)return;ROB.cur=n;const w=n=='weld';
+ RVVIS.forEach(m=>m.visible=!w);[wRoot,wG1,wG2,wG3,wG4,wG5].forEach(g=>g.visible=w);
+ if(w)setGrip('W');else setGrip('V');
+ const hb=document.querySelector('header b');if(hb)hb.textContent=w?'Kaynak Robotu (ARC) · MELFA BASIC Programlama & Teach Pendant':'Mitsubishi RV-2AJ · Robot Programlama & Teach Pendant';
+ const tm=document.querySelector('.tp-mid');if(tm)tm.innerHTML=(w?'ARC-WELD':'RV-2AJ')+'<br><small>TEACH PENDANT</small>';
+ if($('robSel'))$('robSel').value=n;document.title=w?'Kaynak Robotu Simülatörü':'RV-2AJ Robot Simülatörü';
+ logM(w?'Robot: kaynak robotu seçildi (torç takılı, TCP = tel ucu)':'Robot: Mitsubishi RV-2AJ seçildi')}
+
+// ---------- Kaynak masası modülü ----------
+const wtabG=new THREE.Group();wtabG.position.set(2.9,0,0);sc.add(wtabG);
+const wv1=new THREE.Group(),wv2=new THREE.Group();wtabG.add(wv1);wtabG.add(wv2);wv2.visible=false;
+function holeTex(){const c=document.createElement('canvas');c.width=1200;c.height=880;const x=c.getContext('2d');x.fillStyle='#868e97';x.fillRect(0,0,1200,880);
+ for(let i=0;i<2600;i++){x.fillStyle='rgba('+(110+Math.random()*60|0)+','+(116+Math.random()*60|0)+','+(124+Math.random()*60|0)+',.35)';x.fillRect(Math.random()*1200,Math.random()*880,1+Math.random()*3,1)}
+ for(let i=0;i<60;i++){x.strokeStyle='rgba(60,66,74,.18)';x.beginPath();const a=Math.random()*1200,b=Math.random()*880;x.moveTo(a,b);x.lineTo(a+Math.random()*160-80,b+Math.random()*40-20);x.stroke()}
+ for(let u=-125;u<=125;u+=50)for(let v=-75;v<=75;v+=50){const px=600+u*4,py=440+v*4;x.fillStyle='#14171a';x.beginPath();x.arc(px,py,34,0,7);x.fill();x.strokeStyle='#c4cad1';x.lineWidth=5;x.beginPath();x.arc(px,py,38,0,7);x.stroke();x.fillStyle='#050607';x.beginPath();x.arc(px+4,py+4,22,0,7);x.fill()}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+{const top=new THREE.Mesh(new THREE.BoxGeometry(3.0,.1,2.2),[M(0x4b525a,{metalness:.7,roughness:.5}),M(0x4b525a,{metalness:.7,roughness:.5}),new THREE.MeshStandardMaterial({map:holeTex(),metalness:.65,roughness:.42}),M(0x30353b),M(0x4b525a,{metalness:.7,roughness:.5}),M(0x4b525a,{metalness:.7,roughness:.5})]);top.position.set(0,.55,0);wtabG.add(top);
+ const lg=M(0x2f353c,{metalness:.5,roughness:.55});[[1.38,.95],[-1.38,.95],[1.38,-.95],[-1.38,-.95]].forEach(q=>{wB(.14,.5,.14,lg,q[0],.25,q[1],wtabG);wB(.24,.03,.24,wBk,q[0],.015,q[1],wtabG)});
+ wB(2.76,.06,.06,lg,0,.2,.95,wtabG);wB(2.76,.06,.06,lg,0,.2,-.95,wtabG);wB(.06,.06,1.9,lg,1.38,.2,0,wtabG);wB(.06,.06,1.9,lg,-1.38,.2,0,wtabG);
+ const st=M(0x6e7680,{metalness:.75,roughness:.45}),sd=M(0x2a2e33,{roughness:.7});
+ // alın birleştirme plakaları (u: -135..-71 ve -69..-5), v: ±70
+ wB(.64,.06,1.4,st,-1.03,.63,0,wv1);wB(.64,.06,1.4,st,-.37,.63,0,wv1);wB(.02,.004,1.4,sd,-.7,.661,0,wv1);
+ // flanş plakası + flanş (boss)
+ wB(1.0,.06,1.0,st,.55,.63,0,wv1);wC(.24,.24,.1,wSt2,.55,.71,0,wv1);wC(.1,.1,.102,sd,.55,.711,0,wv1);wC(.255,.255,.012,wSt2,.55,.666,0,wv1);
+ // pense (mengene) kelepçeler
+ const cl=M(0x2d6bd0,{metalness:.4,roughness:.45});
+ [[-1.47,.4],[-1.47,-.4]].forEach(q=>{wB(.2,.1,.16,wGy,q[0],.65,q[1],wv1);wB(.42,.04,.1,cl,q[0]+.17,.73,q[1],wv1);wC(.025,.025,.06,wSt2,q[0]+.28,.69,q[1],wtabG,0,0,10);wC(.04,.04,.03,wBk,q[0]+.28,.755,q[1],wtabG,0,0,10)});
+ [[-.02,.4],[-.02,-.4]].forEach(q=>{wB(.08,.1,.14,wGy,q[0],.65,q[1],wv1);wB(.3,.04,.1,cl,q[0]-.13,.73,q[1],wv1);wC(.025,.025,.06,wSt2,q[0]-.22,.69,q[1],wtabG,0,0,10);wC(.04,.04,.03,wBk,q[0]-.22,.755,q[1],wtabG,0,0,10)});
+ // varyant 2: bindirme (lap) + kare blok
+ wB(2.4,.06,1.8,st,-.15,.63,0,wv2);wB(.6,.05,1.5,M(0x7c848d,{metalness:.75,roughness:.4}),-1.0,.685,0,wv2);wB(.4,.08,.4,wSt2,.5,.7,0,wv2);wB(.38,.02,.38,sd,.5,.745,0,wv2);
+ [[-1.4,.6],[-1.4,-.6]].forEach(q=>{wB(.2,.1,.16,wGy,q[0],.65,q[1],wv2);wB(.42,.04,.1,cl,q[0]+.17,.73,q[1],wv2)});
+ // topraklama kelepçesi + kablo
+ wB(.22,.1,.16,wCu,1.4,.66,-.9,wtabG);wB(.1,.14,.1,wBk,1.52,.66,-.9,wtabG);
+ wTube([[1.5,.66,-.9],[1.7,.4,-.6],[1.5,.05,.4],[.9,.05,1.5],[.4,.05,2.7],[.2,.35,3.0]],.07,wtabG,60);
+ // kaynak makinesi (güç kaynağı) + gaz tüpü
+ wB(1.7,1.25,1.0,wRd,-.2,.625,3.05,wtabG);wB(1.74,.05,1.04,wBk,-.2,1.27,3.05,wtabG);wB(1.74,.05,1.04,wBk,-.2,.03,3.05,wtabG);
+ [-.65,.25].forEach(x=>wC(.13,.13,.1,wBk,x-.1,.45,3.58,wtabG,Math.PI/2,0,18));
+ wC(.3,.3,1.6,M(0x6f7f8c,{metalness:.5,roughness:.45}),1.5,.8,3.0,wtabG);wC(.3,.3,.22,M(0xd8dde2,{metalness:.7,roughness:.3}),1.5,1.7,3.0,wtabG);wC(.07,.07,.2,wBr,1.5,1.9,3.0,wtabG,0,0,12);wC(.31,.31,.3,M(0x1f6fd0,{roughness:.4}),1.5,.55,3.0,wtabG)}
+// güç kaynağı ekranı (dinamik)
+const psCv=document.createElement('canvas');psCv.width=320;psCv.height=130;const psTx=new THREE.CanvasTexture(psCv);
+{const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.45),new THREE.MeshBasicMaterial({map:psTx,toneMapped:false}));pl.position.set(-.35,.95,3.57);wtabG.add(pl)}
+function psDraw(){const x=psCv.getContext('2d');x.fillStyle='#0c1318';x.fillRect(0,0,320,130);x.strokeStyle='#33464f';x.strokeRect(2,2,316,126);
+ x.font='bold 46px monospace';x.fillStyle=ARC.on?'#ff9d2e':'#2fd27a';x.fillText(String(ARC.I).padStart(3,' ')+' A',14,52);x.fillText(ARC.U.toFixed(1)+' V',14,104);
+ x.font='bold 20px system-ui';x.fillStyle=ARC.gas?'#59c3ff':'#6b7780';x.fillText(ARC.gas?'GAZ: AÇIK':'GAZ: KAPALI',190,40);x.fillStyle=ARC.on?'#ff5a3a':'#6b7780';x.fillText(ARC.on?'● ARK':'○ ARK YOK',190,72);x.fillStyle='#8fa1ad';x.font='14px system-ui';x.fillText('MIG/MAG · Ar/CO2',190,104);psTx.needsUpdate=true}
+MODS.wtab={g:wtabG,n:'Kaynak masası + iş parçası'};DEFM.wtab=[290,0];PRES.wtab=0;wtabG.visible=false;
+function wLoc(x,y){const b=modPos('wtab'),th=wtabG.rotation.y,c=Math.cos(th),n=Math.sin(th),px=x-b[0],py=y-b[1];return[px*c+py*n,-px*n+py*c]}
+function weldVar(n){WZ.v=n;wv1.visible=n==1;wv2.visible=n==2}
+function weldSurf(x,y){if(!PRES.wtab)return null;const l=wLoc(x,y),u=l[0],v=l[1];if(Math.abs(u)>WZ.hx||Math.abs(v)>WZ.hy)return null;
+ const top=WZ.zt+WZ.pt;
+ if(WZ.v==2){if(Math.abs(u-50)<=20&&Math.abs(v)<=20)return top+8;if(u>=-130&&u<=-70&&Math.abs(v)<=75)return top+5;if(u>=-135&&u<=105&&Math.abs(v)<=90)return top;return WZ.zt}
+if(Math.hypot(u-WZ.boss[0],v-WZ.boss[1])<WZ.bossR)return top+WZ.bossH;
+ if(u>=-135&&u<=-5&&Math.abs(v)<=70)return top;if(u>=5&&u<=105&&Math.abs(v)<=50)return top;return WZ.zt}
+function weldHit(x,y,z,r,k){const l=wLoc(x,y);if(Math.abs(l[0])>WZ.hx+r||Math.abs(l[1])>WZ.hy+r)return null;
+ if(k=='t'||k=='g'){const s=weldSurf(x,y);const tp=s==null?WZ.zt:s;if(z-r<tp-.8)return'ÇARPIŞMA: torç/tel iş parçasına saplandı';return null}
+ if(z-r<WZ.zt+WZ.pt)return'ÇARPIŞMA: kol/torç kaynak masasına çarptı';return null}
+function planWeld(){const b=modPos('wtab'),th=wtabG.rotation.y,c=Math.cos(th),n=Math.sin(th);
+ const Wd=(u,v)=>[b[0]+u*c-v*n,b[1]+u*n+v*c],top=WZ.zt+WZ.pt,zt=top+WZ.tipZ,za=top+65;
+ const yaw=(ang,x,y)=>{const r=ang+180-Math.atan2(y,x)/D;return((r+180)%360+360)%360-180};
+ if(WZ.v==2){const seam=(k,u0,v0,u1,v1)=>{const a=Wd(u0,v0),e=Wd(u1,v1),ang=Math.atan2(e[1]-a[1],e[0]-a[0])/D,j=yaw(ang,(a[0]+e[0])/2,(a[1]+e[1])/2);
+   mkPos('P'+k,a[0],a[1],za,j);mkPos('P'+(k+1),a[0],a[1],zt,j);mkPos('P'+(k+2),e[0],e[1],zt,j);mkPos('P'+(k+3),e[0],e[1],za,j)};
+  seam(201,-66,-70,-66,70);seam(211,-125,79,-75,79);
+  const C0=Wd(50,0),jq=yaw(180,C0[0],C0[1]),sq=[[24,-26],[76,-26],[76,26],[24,26]].map(q=>Wd(q[0],q[1]));
+  mkPos('P221',sq[0][0],sq[0][1],za,jq);sq.forEach((q,i)=>mkPos('P'+(222+i),q[0],q[1],zt,jq));
+  if(ROB.cur=='weld'&&['P202','P203','P212','P213','P222','P223','P224','P225'].some(q=>!POS[q].j))logM('Kaynak noktaları erişim dışı: masayı robota yaklaştır/uzaklaştır (Montaj)','w');return}
+ const s0=Wd(WZ.seamU,-WZ.seamV),s1=Wd(WZ.seamU,WZ.seamV),ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0])/D,j5=yaw(ang,(s0[0]+s1[0])/2,(s0[1]+s1[1])/2);
+ mkPos('P101',s0[0],s0[1],za,j5);mkPos('P102',s0[0],s0[1],zt,j5);mkPos('P103',s1[0],s1[1],zt,j5);mkPos('P104',s1[0],s1[1],za,j5);
+ const C0=Wd(WZ.boss[0],WZ.boss[1]),j5c=((-Math.atan2(C0[1],C0[0])/D+180)%360+360)%360-180;
+ const cp=[180,300,60].map(a=>Wd(WZ.boss[0]+WZ.ringR*Math.cos(a*D),WZ.boss[1]+WZ.ringR*Math.sin(a*D)));
+ mkPos('P111',cp[0][0],cp[0][1],za,j5c);mkPos('P112',cp[0][0],cp[0][1],zt,j5c);mkPos('P113',cp[1][0],cp[1][1],zt,j5c);mkPos('P114',cp[2][0],cp[2][1],zt,j5c);
+ if(ROB.cur=='weld'&&['P101','P102','P103','P104','P111','P112','P113','P114'].some(q=>!POS[q].j))logM('Kaynak noktaları erişim dışı: masayı robota yaklaştır/uzaklaştır (Montaj)','w')}
+
+// ---------- Kaynak süreci: ark, dikiş (boncuk), kıvılcım, duman ----------
+const ARC={on:false,src:'',I:180,U:22,gas:0,wA:0,wP:4,last:null,hd:[1,0],v:0,vs:0,vm:0,len:0,t:0,dwell:0,mo:null,s:0,fume:0,sumHI:0,HIc:.4,bh:2,w:5,clock:0,dirty:false,burn:false,txt:'–',follow:false,pile:0,hud:0,tot:0,prev:null,sp:1.6,hazD:0};
+const BMAX=6000,HMAX=3000;let BN=0,HN=0,warmFrom=0;const bAge=new Float32Array(BMAX);
+const _o=new THREE.Object3D(),_c=new THREE.Color();
+const bGeo=new THREE.SphereGeometry(1,10,7);
+const beads=new THREE.InstancedMesh(bGeo,new THREE.MeshStandardMaterial({color:0xffffff,metalness:.85,roughness:.38}),BMAX);beads.setColorAt(0,new THREE.Color(.5,.5,.5));beads.count=0;beads.frustumCulled=false;beads.userData.ns=1;sc.add(beads);
+const bglow=new THREE.InstancedMesh(bGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),BMAX);bglow.setColorAt(0,new THREE.Color(0,0,0));bglow.count=0;bglow.frustumCulled=false;bglow.userData.ns=1;sc.add(bglow);
+const hGeo=new THREE.CircleGeometry(1,20);hGeo.rotateX(-Math.PI/2);
+const haz=new THREE.InstancedMesh(hGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.34,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),HMAX);haz.setColorAt(0,new THREE.Color(.6,.5,.35));haz.count=0;haz.frustumCulled=false;haz.userData.ns=1;sc.add(haz);
+const lerp3=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+const BC0=[.2,.17,.15],BC1=[.82,.68,.3],BC2=[.3,.4,.74],BC3=[.6,.62,.64];
+function beadCol(age){if(age<3)return lerp3([.35,.3,.28],BC0,age/3);if(age<8)return lerp3(BC0,BC1,(age-3)/5);if(age<13)return lerp3(BC1,BC2,(age-8)/5);return lerp3(BC2,BC3,Math.min(1,(age-13)/6))}
+function addBead(x,y,z,hd,w,bh,dirty){if(BN>=BMAX)return;
+ _o.position.copy(P2S(x,y,z+bh*.35));_o.rotation.set(0,Math.atan2(hd[1],hd[0]),0);_o.scale.set(ARC.sp*S*.5*1.55,bh*S,w*S*.5*(1+.1*Math.sin(BN*1.7)));_o.updateMatrix();beads.setMatrixAt(BN,_o.matrix);
+ _o.scale.multiplyScalar(1.14);_o.updateMatrix();bglow.setMatrixAt(BN,_o.matrix);bAge[BN]=ARC.clock;if(dirty)bAge[BN]-=.0001;
+ BN++;beads.count=BN;bglow.count=BN;beads.instanceMatrix.needsUpdate=true;bglow.instanceMatrix.needsUpdate=true;
+ ARC.hazD+=ARC.sp;if(ARC.hazD>=3&&HN<HMAX){ARC.hazD=0;_o.position.copy(P2S(x,y,z+.25));_o.rotation.set(0,Math.atan2(hd[1],hd[0]),0);_o.scale.set(2.2*S,1,(w*.5+3.4)*S);_o.updateMatrix();haz.setMatrixAt(HN,_o.matrix);haz.setColorAt(HN,_c.setRGB(.66,.55,.36));HN++;haz.count=HN;haz.instanceMatrix.needsUpdate=true;if(haz.instanceColor)haz.instanceColor.needsUpdate=true}}
+function warmUpdate(){let any=false;for(let i=warmFrom;i<BN;i++){const age=ARC.clock-bAge[i];if(age>19.5){if(i==warmFrom)warmFrom++;const f=beadCol(19.5);beads.setColorAt(i,_c.setRGB(f[0],f[1],f[2]));bglow.setColorAt(i,_c.setRGB(0,0,0));any=true;continue}
+  const h=age<.25?1:Math.max(0,1-(age-.25)/3.6),hot=h*h*h;let col=beadCol(age);if(ARC.dirtyMap&&ARC.dirtyMap.has(i)){col=col.map(q=>q*.55)}
+  beads.setColorAt(i,_c.setRGB(col[0],col[1],col[2]));bglow.setColorAt(i,_c.setRGB(1.0*hot,.4*hot+.25*hot*hot,.06*hot+.5*hot*hot*hot));any=true}
+ if(any){if(beads.instanceColor)beads.instanceColor.needsUpdate=true;if(bglow.instanceColor)bglow.instanceColor.needsUpdate=true}}
+// parlak doku üretici
+function glowTex(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+ if(kind=='star'){let g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(210,230,255,.9)');g.addColorStop(.35,'rgba(120,150,255,.25)');g.addColorStop(1,'rgba(80,90,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+  for(let a=0;a<8;a++){const ang=a*Math.PI/4+.2,L=a%2?44:62;const gr=x.createLinearGradient(64,64,64+Math.cos(ang)*L,64+Math.sin(ang)*L);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(160,190,255,0)');x.strokeStyle=gr;x.lineWidth=a%2?1.6:2.6;x.beginPath();x.moveTo(64,64);x.lineTo(64+Math.cos(ang)*L,64+Math.sin(ang)*L);x.stroke()}}
+ else{const g=x.createRadialGradient(64,64,0,64,64,64);if(kind=='smoke'){g.addColorStop(0,'rgba(190,190,190,.9)');g.addColorStop(1,'rgba(190,190,190,0)')}else{g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)')}x.fillStyle=g;x.fillRect(0,0,128,128)}
+ return new THREE.CanvasTexture(c)}
+const tStar=glowTex('star'),tSoft=glowTex('soft'),tSmoke=glowTex('smoke');
+const spr=(tex,col,op)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));s.userData.ns=1;return s};
+const arcG=new THREE.Group();arcG.visible=false;sc.add(arcG);
+const aCore=spr(tStar,0xf2f8ff,1),aHalo=spr(tSoft,0x8fa6ff,.75),aGlow=spr(tSoft,0x6a7dff,.35);arcG.add(aGlow);arcG.add(aHalo);arcG.add(aCore);
+const aPool=spr(tSoft,0xff8a2a,.9);aPool.visible=false;sc.add(aPool);
+const aLight=new THREE.PointLight(0xbfd7ff,0,10,1.4);sc.add(aLight);
+const gasCone=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,16,1,true),new THREE.MeshBasicMaterial({color:0x7fc4ff,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));gasCone.visible=false;gasCone.userData.ns=1;sc.add(gasCone);
+// kıvılcımlar
+const SPN=300,spP=new Float32Array(SPN*3),spC=new Float32Array(SPN*3),spV=new Float32Array(SPN*3),spL=new Float32Array(SPN);let spCur=0,spAcc=0;
+for(let i=0;i<SPN;i++)spP[i*3+1]=-50;
+const spGeo=new THREE.BufferGeometry();spGeo.setAttribute('position',new THREE.BufferAttribute(spP,3));spGeo.setAttribute('color',new THREE.BufferAttribute(spC,3));
+const spPts=new THREE.Points(spGeo,new THREE.PointsMaterial({size:.15,map:tSoft,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,toneMapped:false}));spPts.frustumCulled=false;spPts.userData.ns=1;sc.add(spPts);
+// duman
+const FN=36,fumes=[];for(let i=0;i<FN;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tSmoke,color:0xb9bec4,transparent:true,opacity:0,depthWrite:false}));s.visible=false;s.userData.ns=1;s.userData.l=0;sc.add(s);fumes.push(s)}
+let fCur=0,fAcc=0;
+// ses
+const ASND={ok:false};
+function arcSndInit(){if(ASND.ok||!AC||!snd)return;try{const sr=AC.sampleRate,buf=AC.createBuffer(1,sr*2,sr),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=1600;const g=AC.createGain();g.gain.value=0;src.connect(hp);hp.connect(g);g.connect(AC.destination);src.start();
+ const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=100;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;const og=AC.createGain();og.gain.value=0;o.connect(lp);lp.connect(og);og.connect(AC.destination);o.start();
+ const g2=AC.createGain();g2.gain.value=0;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=5500;bp.Q.value=.6;const s2=AC.createBufferSource();s2.buffer=buf;s2.loop=true;s2.connect(bp);bp.connect(g2);g2.connect(AC.destination);s2.start();
+ ASND.g=g;ASND.og=og;ASND.gas=g2;ASND.ok=true}catch(e){}}
+// HUD
+const whud=document.createElement('div');whud.style.cssText='display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.78);color:#fff;border-radius:8px;padding:5px 9px;font:12px system-ui;text-align:right;pointer-events:none;max-width:70%';
+whud.innerHTML='<div id="whHd" style="pointer-events:auto;cursor:pointer;white-space:nowrap"><b id="whT">🔥 KAYNAK</b> <span id="whX" style="opacity:.8">▸</span></div><div id="whBody" style="display:none"><span id="whA"></span><br><span id="whB"></span><br><span id="whQ" style="opacity:.9"></span><br><span style="pointer-events:auto"><button id="whG" style="padding:2px 7px;font-size:11px">Gaz</button> <button id="whArc" style="padding:2px 7px;font-size:11px">Ark (elle)</button> <button id="whClr" style="padding:2px 7px;font-size:11px">Dikişleri temizle</button></span></div>';$('cv').appendChild(whud);
+let whOn=false;
+function weldHud(){const act=PRES.wtab&&ROB.cur=='weld';if(act!==whOn){whOn=act;whud.style.display=act?'block':'none';camBtn.style.display=act?'':'none'}if(!act)return;
+ $('whT').textContent=ARC.on?'🔥 KAYNAK — ARK AÇIK':'🔥 KAYNAK — ark kapalı';$('whT').style.color=ARC.on?'#ffb347':'#fff';
+ $('whA').textContent=`I ${ARC.I} A · U ${ARC.U.toFixed(1)} V · Gaz: ${ARC.gas?'AÇIK':'KAPALI'}`+(ARC.wA?` · Weaving ±${ARC.wA} mm`:'');
+ $('whB').textContent=`Hız ${ARC.vs.toFixed(1)} mm/s · Dikiş ${ARC.len.toFixed(0)} mm · Toplam ${ARC.tot.toFixed(0)} mm`;$('whQ').textContent='Son dikiş: '+ARC.txt}
+// komutlar
+function weldGas(on){ARC.gas=on?1:0;logM(on?'Koruyucu gaz AÇIK (Ar/CO2, ~15 l/dk)':'Koruyucu gaz KAPALI');psDraw();arcSndInit()}
+function arcOn(I,U,src,soft){const fail=m=>{if(soft)logM(m,'w');else err(m);return false};
+ if(!PRES.wtab||ROB.cur!='weld')return fail('ARCON: kaynak robotu / kaynak masası yok (Robot menüsünden "Kaynak Robotu" seç)');
+ if(!servo)return fail('ARCON: önce SERVO ON');const tip=FK(J),zs=weldSurf(tip[0],tip[1]);
+ if(zs==null)return fail('ARK ATLAMADI: tel ucu iş parçası / masa üzerinde değil');const gap=tip[2]-zs;
+ if(gap>14)return fail(`ARK ATLAMADI: tel ucu iş parçasından ${gap.toFixed(0)} mm yukarıda (en çok 14 mm olmalı)`);
+ if(I)ARC.I=Math.min(350,Math.max(40,I));if(U)ARC.U=Math.min(36,Math.max(14,U));
+ if(!ARC.gas)logM('⚠ Koruyucu gaz KAPALI: dikiş gözenekli/kirli olacak (GAS 1 yaz)','w');
+ ARC.on=true;ARC.src=src;ARC.last=null;ARC.t=0;ARC.len=0;ARC.sumHI=0;ARC.dwell=0;ARC.burn=false;ARC.pile=0;ARC.hazD=0;ARC.dirty=!ARC.gas;ARC.dirtyMap=ARC.dirtyMap||new Set();
+ logM(`🔥 ARK AÇIK — ${ARC.I} A / ${ARC.U.toFixed(1)} V`);arcSndInit();psDraw();return true}
+function arcOff(why){if(!ARC.on)return;ARC.on=false;const L=ARC.len,t=ARC.t,v=t>.2?L/t:0,HI=L>1?ARC.sumHI/L:ARC.HIc;let q;
+ if(L<4)q='punta / nokta kaynağı';else if(HI<.22)q='SOĞUK: yetersiz nüfuziyet (hız yüksek ya da akım düşük)';else if(HI>1.5)q='AŞIRI SICAK: yanma riski (hız çok düşük)';else q='İYİ';
+ if(ARC.dirty&&L>=4)q+=' · gözenekli (gaz yoktu)';ARC.tot+=L;ARC.txt=`${L.toFixed(0)} mm · ${v.toFixed(1)} mm/s · ${HI.toFixed(2)} kJ/mm → ${q}`;
+ logM(`⚡ ARK KAPALI${why?' ('+why+')':''} — dikiş ${L.toFixed(0)} mm · ort. hız ${v.toFixed(1)} mm/s · ısı girdisi ${HI.toFixed(2)} kJ/mm → ${q}`,why?'w':'i');ARC.fume=2.5;ARC.last=null;psDraw()}
+function weldReset(){arcOff();BN=0;HN=0;warmFrom=0;beads.count=0;bglow.count=0;haz.count=0;ARC.tot=0;ARC.len=0;ARC.txt='–';ARC.gas=0;ARC.wA=0;ARC.vs=0;ARC.dirtyMap=new Set();for(let i=0;i<SPN;i++){spL[i]=0;spP[i*3+1]=-50;spC[i*3]=spC[i*3+1]=spC[i*3+2]=0}spGeo.attributes.position.needsUpdate=true;spGeo.attributes.color.needsUpdate=true;fumes.forEach(f=>{f.visible=false;f.userData.l=0});arcG.visible=false;aPool.visible=false;aLight.intensity=0;gasCone.visible=false;psDraw()}
+function weaveAdj(p,f,t,len){if(!ARC.on||!ARC.wA)return p;const a=f(Math.max(0,t-.01)),b=f(Math.min(1,t+.01));let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy);if(d<1e-6)return p;dx/=d;dy/=d;
+ const off=ARC.wA*Math.sin(2*Math.PI*(t*len)/ARC.wP);return[p[0]-dy*off,p[1]+dx*off,p[2]]}
+function weldTick(dt,tip,now){const act=PRES.wtab&&ROB.cur=='weld';ARC.clock+=dt;
+ if(ARC.on){if(!act||!servo||alarm)arcOff('servo/alarm');else if(ARC.src=='prog'&&!running&&mode!='STEP'&&!motion)arcOff(pc>=prog.length?'program bitti, ARCOFF unutulmuş':'program durdu')}
+ // hız
+ const tx=tip[0],ty=tip[1],tz=tip[2];let v=0;
+ if(motion&&motion.len){const t=Math.min(1,motion.t),e=t*t*(3-2*t),pr=motion.lin?t:(e>0&&motion.dur>.3?e:t),s=pr*motion.len;if(ARC.mo===motion&&dt>0)v=Math.max(0,(s-ARC.s)/dt);ARC.mo=motion;ARC.s=s}else{ARC.mo=null;if(ARC.prev&&dt>0)v=Math.hypot(tx-ARC.prev[0],ty-ARC.prev[1],tz-ARC.prev[2])/dt}
+ ARC.prev=[tx,ty,tz];ARC.vs+=(Math.min(v,400)-ARC.vs)*Math.min(1,dt*6);
+ const zs=act?weldSurf(tx,ty):null,surf=zs==null?WZ.zt:zs;
+ if(ARC.on){ARC.t+=dt;const vv=Math.max(ARC.vs,.6),HI=.8*ARC.U*ARC.I/(vv*1000);ARC.HIc=HI;ARC.w=Math.min(9.5,Math.max(2.4,2.6+3.6*HI));ARC.bh=Math.min(3.6,Math.max(1.2,1.3+.9*HI));
+  ARC.len+=v*dt;ARC.sumHI+=HI*v*dt;if(ARC.last==null){ARC.last=[tx,ty];ARC.hd=[1,0]}
+  const dx=tx-ARC.last[0],dy=ty-ARC.last[1],dd=Math.hypot(dx,dy);
+  if(dd>=ARC.sp){const n=Math.floor(dd/ARC.sp),ux=dx/dd,uy=dy/dd;ARC.hd=[ux,uy];for(let k=1;k<=n;k++){const px=ARC.last[0]+ux*ARC.sp*k,py=ARC.last[1]+uy*ARC.sp*k,sz=weldSurf(px,py);if(sz==null)continue;
+    if(ARC.dirty){ARC.dirtyMap.add(BN)}addBead(px,py,sz,ARC.hd,ARC.w*(ARC.dirty?.85+.3*Math.random():1),ARC.bh,ARC.dirty)}
+   ARC.last=[ARC.last[0]+ux*ARC.sp*n,ARC.last[1]+uy*ARC.sp*n]}
+  if(ARC.vs<.5)ARC.dwell+=dt;else{ARC.dwell=0;ARC.pile=0}
+  if(ARC.dwell>.3&&ARC.last&&zs!=null){ARC.pile-=dt;if(ARC.pile<=0){ARC.pile=.1;const g=Math.min(1,ARC.dwell/3);addBead(ARC.last[0]+(Math.random()-.5)*1.2,ARC.last[1]+(Math.random()-.5)*1.2,zs,ARC.hd,Math.min(10,ARC.w+2.5*ARC.dwell),Math.min(4.8,ARC.bh+1.5*g),false)}}
+  if(ARC.dwell>3&&!ARC.burn){ARC.burn=true;logM('⚠ Ark aynı yerde çok bekledi: yanma / delinme riski! Hareket komutu ver veya ARCOFF yaz','w')}}
+ // ark görseli
+ const live=ARC.on&&act;arcG.visible=live;aPool.visible=live;
+ if(live){const p=P2S(tx,ty,tz+1.2),fl=.75+Math.random()*.6;arcG.position.copy(p);aCore.scale.set(.5*fl,.5*fl,1);aCore.material.rotation=Math.random()*6.28;aHalo.scale.set(1.0*fl,1.0*fl,1);aGlow.scale.set(2.2+Math.random()*.6,2.2+Math.random()*.6,1);
+  aPool.position.copy(P2S(tx,ty,surf+1.2));const pr=(.28+.03*ARC.w)*(.9+Math.random()*.2)*(1+Math.min(1.2,ARC.dwell*.3));aPool.scale.set(pr,pr,1);
+  aLight.position.set(p.x,p.y+.35,p.z);aLight.intensity=2.2+Math.random()*2.6}else aLight.intensity=0;
+ const gasV=act&&ARC.gas&&!ARC.on;gasCone.visible=gasV;if(gasV){const p=P2S(tx,ty,tz+13);gasCone.position.copy(p)}
+ // kıvılcım
+ const sy=surf*S;if(live){spAcc+=dt*(ARC.dirty?230:140+Math.random()*60);while(spAcc>=1){spAcc--;const i=spCur;spCur=(spCur+1)%SPN;const a=Math.random()*6.283,h=1.2+Math.random()*3.8,e=.6+Math.random()*3.2,p=P2S(tx,ty,tz+1);
+   spP[i*3]=p.x;spP[i*3+1]=p.y;spP[i*3+2]=p.z;spV[i*3]=Math.cos(a)*h;spV[i*3+1]=e;spV[i*3+2]=Math.sin(a)*h;spL[i]=.35+Math.random()*(ARC.dirty?1.4:.9)}}
+ let anySp=false;for(let i=0;i<SPN;i++){if(spL[i]<=0)continue;anySp=true;spL[i]-=dt;if(spL[i]<=0){spC[i*3]=spC[i*3+1]=spC[i*3+2]=0;spP[i*3+1]=-50;continue}
+  spV[i*3+1]-=9*dt;spP[i*3]+=spV[i*3]*dt;spP[i*3+1]+=spV[i*3+1]*dt;spP[i*3+2]+=spV[i*3+2]*dt;
+  if(spP[i*3+1]<sy+.01&&spV[i*3+1]<0){spP[i*3+1]=sy+.01;spV[i*3+1]*=-.38;spV[i*3]*=.7;spV[i*3+2]*=.7;spL[i]-=.18}
+  const k=Math.min(1,spL[i]/.3);spC[i*3]=1*k;spC[i*3+1]=(.35+.5*Math.min(1,spL[i]))*k;spC[i*3+2]=.08*k}
+ if(anySp||live){spGeo.attributes.position.needsUpdate=true;spGeo.attributes.color.needsUpdate=true}
+ // duman
+ if(ARC.fume>0)ARC.fume-=dt;if(act&&(live||ARC.fume>0)){fAcc+=dt*(live?10:4);while(fAcc>=1){fAcc--;const f=fumes[fCur];fCur=(fCur+1)%FN;const p=P2S(tx,ty,tz);f.position.set(p.x+(Math.random()-.5)*.15,p.y+.1,p.z+(Math.random()-.5)*.15);f.userData.l=1.8+Math.random()*1.2;f.userData.m=f.userData.l;f.userData.vx=(Math.random()-.5)*.12;f.userData.vz=(Math.random()-.5)*.12;f.visible=true}}
+ for(const f of fumes){if(f.userData.l>0){f.userData.l-=dt;const k=1-f.userData.l/f.userData.m;f.position.y+=(.35+.25*(1-k))*dt;f.position.x+=f.userData.vx*dt;f.position.z+=f.userData.vz*dt;const s=.3+1.4*k;f.scale.set(s,s,1);f.material.opacity=.2*Math.sin(Math.min(1,k*1.6)*Math.PI*.5)*(1-k);if(f.userData.l<=0)f.visible=false}}
+ // dikiş ısı/renk
+ if(BN>warmFrom)warmUpdate();
+ // ses
+ if(ASND.ok&&AC){const T=AC.currentTime;ASND.g.gain.setTargetAtTime(live&&snd?.035+Math.random()*.13:0,T,.012);ASND.og.gain.setTargetAtTime(live&&snd?.022:0,T,.05);ASND.gas.gain.setTargetAtTime(gasV&&snd?.02:0,T,.1)}
+ // kamera takibi + HUD
+ if(ARC.follow&&act)cs.t.lerp(P2S(tx,ty,tz),Math.min(1,dt*3));
+ ARC.hud-=dt;if(ARC.hud<=0){ARC.hud=.2;weldHud()}}
+// kamera düğmesi
+const camBtn=document.createElement('button');camBtn.title='Kaynak yakın plan (torç takibi)';camBtn.textContent='🔥';camBtn.style.display='none';$('cams').insertBefore(camBtn,$('bFs'));
+camP[3]={th:.75,ph:1.15,r:4.2,t:[2.9,.7,0]};
+camBtn.onclick=()=>{const p=camP[3];Object.assign(cs,{th:p.th,ph:p.ph,r:p.r});cs.t.set(...p.t);ARC.follow=true};
+document.querySelectorAll('#cams button').forEach(b=>{if(b!==camBtn)b.addEventListener('click',()=>{ARC.follow=false})});
+$('whHd').onclick=()=>{const o=$('whBody').style.display=='none';$('whBody').style.display=o?'block':'none';$('whX').textContent=o?'▾':'▸'};
+$('whG').onclick=()=>weldGas(!ARC.gas);
+$('whArc').onclick=()=>{if(ARC.on){if(ARC.src=='man')arcOff();else logM('Program çalışırken elle ark kapatılamaz (STOP bas)','w');return}arcOn(ARC.I,ARC.U,'man',true)};
+$('whClr').onclick=()=>{BN=0;HN=0;warmFrom=0;beads.count=0;bglow.count=0;haz.count=0;ARC.tot=0;ARC.dirtyMap=new Set();ARC.txt='–';logM('Dikişler temizlendi')};
+// robot seçici
+{const lb=document.createElement('label');lb.style.cssText='font-size:12px;display:inline-flex;gap:4px;align-items:center;margin:0 6px';lb.innerHTML='Robot <select id="robSel" style="font-size:12px"><option value="rv">Mitsubishi RV-2AJ</option><option value="weld">Kaynak Robotu (ARC)</option></select>';
+ const hd=document.querySelector('header');hd.insertBefore(lb,hd.querySelector('span'));$('robSel').onchange=()=>{if($('robSel').value=='weld')loadScene(9);else loadScene(-1)}}
+// sahne + örnek program
+function weldProgram(){return `' === KAYNAK: punta + alın birleştirme (düz dikiş) + flanş etrafı daire dikişi ===
+' Robot: kaynak robotu (ARC). Torç dik, TCP = tel ucu. Noktalar (P101-P114) sahneye göre otomatik hesaplanır.
+' --- Kaynak komutları -----------------------------------------------------------
+'  GAS 1 / GAS 0        : koruyucu gazı aç / kapat
+'  ARCON akım,gerilim   : arkı yak (ör. ARCON 180,22). Tel ucu iş parçasına en çok 14 mm yakın olmalı
+'  ARCOFF               : arkı kes (dikiş kalitesi LOG sekmesine yazılır)
+'  WEAVE genlik,adım    : zikzak (weaving) kaynağı, mm. WEAVE 0,0 = kapalı
+'  SPD 0.8              : kaynak ilerleme hızı = 8 mm/s  (SPD 1 = 10 mm/s, JOVRD 100 iken)
+' ------------------------------------------------------------------------------
+JOVRD 100
+ACC 80,80
+MOV P0
+GAS 1
+DLY 0.5
+' --- 1) Punta (tack) kaynakları: dikişin iki ucu ---
+SPD 60
+MOV P101
+SPD 20
+MVS P102
+ARCON 160,21
+DLY 0.7
+ARCOFF
+MVS P101
+MOV P104
+MVS P103
+ARCON 160,21
+DLY 0.7
+ARCOFF
+MVS P104
+' --- 2) Düz dikiş (alın birleştirme) ---
+SPD 60
+MOV P101
+SPD 20
+MVS P102
+SPD 0.8
+ARCON 180,22
+MVS P103
+ARCOFF
+DLY 0.5
+SPD 30
+MVS P104
+' --- 3) Flanşın etrafında daire dikişi (MVC) + weaving ---
+SPD 60
+MOV P111
+SPD 20
+MVS P112
+SPD 0.8
+WEAVE 1.5,4
+ARCON 170,21.5
+MVC P112,P113,P114
+ARCOFF
+WEAVE 0,0
+DLY 0.5
+SPD 30
+MVS P111
+GAS 0
+SPD 60
+MOV P0
+END`}
+function weldProgram2(){return `' === KAYNAK 2: bindirme (lap) birleştirme + kare blok dikişi ===
+' Üst plaka alt plakanın üzerine bindirilmiş. Dikiş, üst plakanın kenarına (alt plaka üstüne) çekilir.
+' P201-P204: uzun kenar dikişi | P211-P214: kısa uç dikişi | P221-P225: kare blok etrafı (4 kenar)
+' Köşelerde robot her kenar sonunda durup yön değiştirir: köşede ark havuzu büyür (krater).
+JOVRD 100
+ACC 80,80
+MOV P0
+GAS 1
+DLY 0.5
+' --- 1) Uzun kenar dikişi ---
+SPD 60
+MOV P201
+SPD 20
+MVS P202
+SPD 0.9
+ARCON 190,22.5
+MVS P203
+ARCOFF
+DLY 0.5
+SPD 30
+MVS P204
+' --- 2) Kısa uç dikişi ---
+SPD 60
+MOV P211
+SPD 20
+MVS P212
+SPD 0.9
+ARCON 190,22.5
+MVS P213
+ARCOFF
+DLY 0.5
+SPD 30
+MVS P214
+' --- 3) Kare blok: 4 kenar, sürekli ark ---
+SPD 60
+MOV P221
+SPD 20
+MVS P222
+SPD 0.8
+ARCON 175,21.5
+MVS P223
+MVS P224
+MVS P225
+MVS P222
+ARCOFF
+DLY 0.5
+SPD 30
+MVS P221
+GAS 0
+SPD 60
+MOV P0
+END`}
+SAMP[9]=weldProgram();SAMP[10]=weldProgram2();$('smp').add(new Option('Kaynak 2: bindirme + kare dikiş (ark)','10'));$('smp').add(new Option('Kaynak: punta + düz dikiş + daire dikişi (ark)','9'));
+SCN.push({n:'Kaynak: ark kaynağı (düz dikiş + daire dikişi)',d:'Kaynak robotu + kaynak masası (2 plaka alın birleştirme, flanş). GAS / ARCON / ARCOFF / WEAVE komutlarıyla MIG/MAG ark kaynağı: ark, kıvılcım, duman, parlayan ve soğuyan dikiş. Kamerada 🔥 ile torcu yakından izle.',robot:'weld',m:['wtab','ctl']});
+psDraw();
+SCN.push({n:'Kaynak 2: bindirme (lap) + kare dikiş',d:'Kaynak robotu. Alt plaka üstüne bindirilmiş üst plakanın iki kenarı ve ortadaki kare bloğun 4 kenarı kaynatılır. Köşelerde duruş/krater, uzun dikişte düzgün boncuk.',robot:'weld',wv:2,m:['wtab','ctl']});
 
 setGrip('H');sc.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.ns;o.receiveShadow=true}});floor.castShadow=false;rs();parse();setJ(J);logM('Sistem hazır. SERVO ON → TEACH ile jog / PLAY ile program.');requestAnimationFrame(tick);
 </script></body></html>
