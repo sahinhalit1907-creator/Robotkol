@@ -84,13 +84,13 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 #chB .c[data-rk]::before{content:attr(data-rk);position:absolute;left:2px;top:1px;font:700 9px system-ui;opacity:.65;color:#222}#chB .c[data-fl]::after{content:attr(data-fl);position:absolute;right:2px;bottom:0;font:700 9px system-ui;opacity:.65;color:#222}
 #chHist{white-space:pre-wrap;font-size:11px;margin-top:6px}
 </style></head><body>
-<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v13 · Kaynak + Atölye + Delta</small>
+<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v18 · Kaynak + Atölye + Delta + Plotter</small>
 <span>Çevrim: <b id="cyc" style="flex:none">0.0</b> s</span>
 <button class="g" id="bScene2">➕ Sahne Ekle</button><button class="g" id="bStart">START</button><button class="y" id="bStop">STOP</button><button class="r" id="bEs">ACİL STOP</button></header>
 <div class="wrap"><div>
 <div id="cv"><div id="dhud" style="display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.72);color:#fff;border-radius:8px;padding:4px 8px;font:12px system-ui;text-align:right;pointer-events:none"><b id="dtxt">🎯 Dart — Toplam 0 · Atış 0</b><br><span id="dlast">Son atış: –</span><br><button id="dreset" style="padding:2px 8px;font-size:11px;pointer-events:auto">Sıfırla</button></div><div id="chud" style="display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.75);color:#fff;border-radius:8px;padding:4px 8px;font:12px system-ui;text-align:right;pointer-events:none;max-width:58%"></div><div id="cams"><button data-c="0" title="Genel İstasyon" aria-label="Genel İstasyon">🏭</button><button data-c="1" title="Robot &amp; Gripper" aria-label="Robot &amp; Gripper">🤖</button><button data-c="2" title="Sıfırla" aria-label="Sıfırla">⟲</button><button id="bFs" title="Tam ekran" aria-label="Tam ekran">⛶</button></div><div id="hud"><div class="lcd" id="lcd"></div><div class="io">DO <span id="dos"></span> DI <span id="dis"></span></div></div></div>
 </div><div>
-<div class="tabs"><button data-p="0" class="on">Pendant</button><button data-p="1">Program</button><button data-p="2">Log</button><button data-p="3">Parça</button><button data-p="4">Montaj</button><button data-p="5">♟ Satranç</button></div>
+<div class="tabs"><button data-p="0" class="on">Pendant</button><button data-p="1">Program</button><button data-p="2">Log</button><button data-p="3">Parça</button><button data-p="4">Montaj</button><button data-p="5">♟ Satranç</button><button data-p="6">✍ Plotter</button></div>
 <div class="pg on" id="pg0"><div class="tp">
 <div class="tp-top"><button class="estop" id="tpEs" aria-label="Acil stop"><span></span></button>
 <div class="tp-mid">RV-2AJ<br><small>TEACH PENDANT</small></div>
@@ -135,6 +135,17 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 <div class="row" style="margin-top:6px"><label>Robot seviyesi <select id="chLv"><option value="0">Kolay</option><option value="1" selected>Orta</option><option value="2">Zor</option><option value="3">Usta</option></select></label><label>Rengin <select id="chCol"><option value="1">Beyaz</option><option value="-1">Siyah</option></select></label><button id="chNew">Yeni oyun</button><button id="chRetry">↻ Hamleyi tekrar dene</button></div>
 <div class="row" style="margin-top:6px"><label style="white-space:nowrap"><input type="checkbox" id="chSnd" checked> 🔊 Sesli uyarı</label><button id="chCam0">🎥 Tahta kamerası</button><button id="chCam1">⬆ Üstten</button></div>
 <div class="lcd" id="chHist">–</div></div></div>
+<div class="pg" id="pg6"><div class="card"><b>✍ Plotter — El Yazısı &amp; Karakalem</b>
+<div class="row"><button id="plSel" class="g">Plotter sahnesini aç</button><label>Uç <select id="plPen"><option value="blue">Tükenmez (mavi)</option><option value="black">Siyah kalem</option><option value="pencil">Kurşun kalem</option></select></label></div>
+<textarea id="plTxt" spellcheck="false" style="height:92px">Merhaba! Ben bir çizim robotuyum.
+Bu yazıyı insan el yazısıyla yazıyorum.</textarea>
+<div class="row"><label>Boy <input type="range" id="plSz" min="8" max="26" value="14"></label><label>Eğim <input type="range" id="plSl" min="-5" max="25" value="10"></label><label>Titreme <input type="range" id="plJt" min="0" max="100" value="35"></label></div>
+<div class="row"><button id="plWrite" class="g">✍ El yazısıyla yaz</button></div>
+<div class="row"><button id="plMic" class="g">🎤 Konuş, aynı anda yazsın</button><label>Dil <select id="plLang"><option value="tr-TR">Türkçe</option><option value="en-US">English</option></select></label></div>
+<div class="row"><input type="file" id="plImg" accept="image/*" style="max-width:100%"><label>Detay <input type="range" id="plDt" min="1" max="5" value="3"></label><button id="plDraw" class="g">✏ Karakalem çiz</button></div>
+<div class="row"><label>Hız <b id="plSpv">220</b> mm/s <input type="range" id="plSp" min="40" max="800" value="220"></label></div>
+<div class="row"><button id="plPause">⏸ Duraklat</button><button id="plStopB" class="r">■ İptal</button><button id="plClr">🧽 Kağıdı yenile</button><button id="plPng">⬇ PNG</button></div>
+<div class="lcd" id="plInfo" style="min-height:20px">Önce "Plotter sahnesini aç".</div></div></div>
 <div class="card" style="font-size:12px"><b>Log</b><div id="log2" style="height:80px;overflow:auto;font:11px monospace"></div></div>
 </div></div>
 <div id="scm" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);align-items:center;justify-content:center"><div class="card" style="max-width:480px;width:92%;max-height:86vh;overflow:auto;margin:0"><b>Sahne Ekle</b> <span style="opacity:.7">— sahne, modülleri ve örnek programı birlikte açar</span><div id="scl" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div><button id="scx">Kapat</button></div></div>
@@ -337,7 +348,7 @@ box(.32,.4,.96,alM,0,-.7,0,gH);box(.34,.4,.06,fb,0,-.7,.51,gH);box(.34,.4,.06,fb
 function hjaw(s2){const G=new THREE.Group();gH.add(G);
  box(.3,.14,.22,stM,0,-.97,0,G);box(.22,.1,.09,stM,0,-1.05,0,G);box(.26,.44,.05,alM,0,-1.26,0,G);box(.22,.2,.025,M(0x151515,{roughness:.95}),0,-1.35,-s2*.0375,G);return G}
 const hL=hjaw(1),hR=hjaw(-1);
-function gripMax(){return gtype=='S'?40:gtype=='D'?50:gtype=='H'?65:84}
+function gripMax(){return gtype=='S'?70:gtype=='D'?50:gtype=='H'?65:84}
 function gripTarget(w){return gtype=='S'?1:gtype=='D'?Math.max(0,Math.min(1,(w/2-4)/21)):gtype=='H'?Math.max(0,(w/200-.075)/.25):Math.max(0,(w/200-.13)/.3)}
 let gr=1;// 1 açık
 function setJ(j){g1.rotation.y=j[0]*D;g2.rotation.z=-j[1]*D;g3.rotation.z=-j[2]*D;g4.rotation.z=-j[3]*D;g5.rotation.y=j[4]*D;
@@ -492,7 +503,10 @@ function mkMarker(o){const Hh=o.h*S,R=o.w*S/2,col=parseInt(o.color.slice(1),16);
  const tp=add(new THREE.ConeGeometry(R,.3,24),M(col,{roughness:.3}),-Hh/2+.15);tp.rotation.x=Math.PI;
  add(new THREE.SphereGeometry(R*.28,10,8),M(0x101010),-Hh/2+.01);
  m.userData.pen=1;return m}
-function mkMesh(o){if(o.shape=='chess')return mkChess(o);if(o.shape=='marker')return mkMarker(o);if(o.shape=='dart')return mkDart(o);const W=o.w*S,Hh=o.h*S;let g;if(o.shape=='box')g=new THREE.BoxGeometry(W,Hh,W);else if(o.shape=='hex')g=new THREE.CylinderGeometry(W/2,W/2,Hh,6);else if(o.shape=='ball')g=new THREE.SphereGeometry(W/2,28,18);else g=new THREE.CylinderGeometry(W/2,W/2,Hh,28);
+function mkApple(o){const W=o.w*S,c=parseInt(o.color.slice(1),16),H=o.h*S;const g=new THREE.SphereGeometry(W/2,32,22);try{g.scale(1,o.h/o.w,1)}catch(e){}const m=new THREE.Mesh(g,M(c,{metalness:.05,roughness:.28}));m.castShadow=m.receiveShadow=true;
+ const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,.09,8),M(0x5a3a1a,{roughness:.8}));st.position.set(0,H/2-.02,0);st.rotation.z=.15;m.add(st);
+ const lf=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),M(0x3f9a2a,{roughness:.6}));lf.scale.set(1.5,.14,.7);lf.position.set(.07,H/2+.03,0);lf.rotation.z=.35;m.add(lf);return m}
+function mkMesh(o){if(o.shape=='chess')return mkChess(o);if(o.shape=='marker')return mkMarker(o);if(o.shape=='dart')return mkDart(o);if(o.shape=='apple')return mkApple(o);const W=o.w*S,Hh=o.h*S;let g;if(o.shape=='box')g=new THREE.BoxGeometry(W,Hh,W);else if(o.shape=='hex')g=new THREE.CylinderGeometry(W/2,W/2,Hh,6);else if(o.shape=='ball')g=new THREE.SphereGeometry(W/2,28,18);else g=new THREE.CylinderGeometry(W/2,W/2,Hh,28);
  const c=o.color=='auto'?cols[ci++%3]:parseInt(o.color.slice(1),16);const mt=o.metal||(o.color=='auto'&&c==cols[2]);const m=new THREE.Mesh(g,M(c,{metalness:mt?.8:.2,roughness:.4}));m.castShadow=m.receiveShadow=true;if(o.shape=='flag')addCloth(m,Hh);return m}
 function spawn(sx,sy,o=PS,hi){if(sx==null){[sx,sy]=modPos('feed');hi=true}const w=o.w,h=o.shape=='ball'?o.w:o.h,m=mkMesh(o);let sz=h/2+(hi?200:40);parts.forEach(q=>{if(!q.held&&Math.hypot(q.x-sx,q.y-sy)<(w+q.w)/2&&q.z+q.h/2+h/2+4>sz)sz=q.z+q.h/2+h/2+4});const p={id:(spawn.n=(spawn.n||0)+1),m,x:sx,y:sy,z:sz,w,h,held:false,vz:0,dx:0,dy:0,dz:0};m.position.copy(P2S(p.x,p.y,p.z));sc.add(m);parts.push(p)}
 // Yörünge çizgileri
@@ -620,11 +634,11 @@ function pneu(v){if(!AC||!snd)return;const T=AC.currentTime,sr=AC.sampleRate;
  const e=nz(.28,x=>Math.pow(1-x,2)),ef=AC.createBiquadFilter(),eg=AC.createGain();ef.type='highpass';ef.frequency.value=3000;env(eg,t1,.22,.01,.27);e.connect(ef);ef.connect(eg);eg.connect(AC.destination);e.start(t1)}
 var ROB=ROB||{cur:'rv'},wTorchShow=function(){};function setGrip(t){if(parts.some(q=>q.held)){logM('Tutucuda parça varken tutucu değiştirilemez','w');return false}if(ROB.cur=='delta'&&t!='D'&&t!='S'){logM('Delta robotta tutucu: paralel (TOOL 3) veya vakum (TOOL 4)','w');return false}if(ROB.cur!='delta'&&(t=='D'||t=='S'))return false;if(ROB.cur=='weld'&&t!='W'){logM('Kaynak robotunda tutucu yok (torç takılı)','w');return false}if(t==gtype)return true;gtype=t;gV.visible=fl1.visible=fl2.visible=(t=='V'&&ROB.cur=='rv');gH.visible=t=='H';wTorchShow(t=='W');gTarget=1;gr=1;TL=t=='H'?135:t=='W'?180:170;reachMap(PS.h/2);Object.keys(POS).forEach(n=>{const q=POS[n];if(!q.j)q.j=IK(q.x,q.y,q.z,0)});retarget(false);$('bG1').classList.toggle('on',t=='H');$('bG2').classList.toggle('on',t=='V');logM(t=='S'?'Pnömatik vakum başlık takıldı (Ø40 vantuz, parçayı üstten emer)':t=='D'?'Pnömatik paralel tutucu (delta): açıklık 8–50 mm':t=='H'?'Tutucu 1 takıldı (yatay paralel, 15–65 mm)':t=='W'?'Kaynak torcu takıldı (MIG/MAG, TCP = tel ucu)':'Tutucu 2 takıldı (dikey, 26–84 mm)');return true}
 function gripTo(v){if(gTarget!=v)pneu(v);gTarget=v}let gTarget=1;
-function tryGrab(){const p=FK(J);for(const q of parts.slice().sort((A,B)=>Math.hypot(A.x-p[0],A.y-p[1],A.z-p[2])-Math.hypot(B.x-p[0],B.y-p[1],B.z-p[2]))){if(!q.held&&Math.hypot(q.x-p[0],q.y-p[1],q.z-p[2])<Math.max(25,q.h/2+10)){if(q.w>gripMax()){logM(`Parça çok geniş (${q.w} mm > ${gripMax()} mm tutucu açıklığı)${gtype=='V'?' – Tutucu 1 için TOOL 1 yaz':''}`,'w');return false}
+function tryGrab(){const p=FK(J);for(const q of parts.slice().sort((A,B)=>Math.hypot(A.x-p[0],A.y-p[1],A.z-p[2])-Math.hypot(B.x-p[0],B.y-p[1],B.z-p[2]))){if(!q.held&&Math.hypot(q.x-p[0],q.y-p[1],q.z-p[2])<Math.max(25,q.h/2+10,q.flow?54:0)){if(q.w>gripMax()){logM(`Parça çok geniş (${q.w} mm > ${gripMax()} mm tutucu açıklığı)${gtype=='V'?' – Tutucu 1 için TOOL 1 yaz':''}`,'w');return false}
  q.held=true;q.fix=false;q.dx=0;q.dy=0;q.dz=q.z-p[2];gTarget=gripTarget(q.w);DI[2]=1;logM(`Parça yakalandı (${q.w}×${q.h} mm)`);return true}}return false}
 function release(){parts.forEach(q=>{if(q.held){q.held=false;q.vz=0;q.rest=false;q.touch=0;if(q.dart)dartLaunch(q);setTimeout(()=>beep(140,.09,'triangle',.25),260)}});DI[2]=0}
 // ---------- Arayüz ----------
-const jg=$('jog');function mkJog(){jg.innerHTML='';const L=coord=='JOINT'?(ROB.cur=='delta'?['M1','M2','M3','–','θ']:['J1','J2','J3','J4','J5']):['X','Y','Z'];
+const jg=$('jog');function mkJog(){jg.innerHTML='';const L=coord=='JOINT'?(ROB.cur=='delta'?['M1','M2','M3','–','θ']:ROB.cur=='plot'?['Q1','Q2','Z','–','–']:['J1','J2','J3','J4','J5']):['X','Y','Z'];
  for(let i=0;i<6;i++){const r=document.createElement('div');r.className='jr'+(i<L.length?'':' off');const lb=document.createElement('label');lb.textContent=L[i]||'';r.appendChild(lb);
   [['-','mn','\u2212'],['+','pl','+']].forEach(([s,c,t])=>{const b=document.createElement('button');b.className=c;b.textContent=t;if(i<L.length){b.onpointerdown=e=>{e.preventDefault();jog={i,d:s=='+'?1:-1}};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>jog=null}r.appendChild(b)});jg.appendChild(r)}}
 mkJog();$('bCoord').onclick=()=>{coord=coord=='JOINT'?'XYZ':'JOINT';$('bCoord').textContent='Mod: '+coord;mkJog()};
@@ -1155,16 +1169,17 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  // parçalar
  const BP=modPos('belt'),ba=beltG.rotation.y,bc=Math.cos(ba),bs=Math.sin(ba),bu=q=>(q.x-BP[0])*bc+(q.y-BP[1])*bs,bv=q=>-(q.x-BP[0])*bs+(q.y-BP[1])*bc;
  const onBelt=q=>!q.held&&Math.abs(bv(q))<30&&bu(q)>-425&&bu(q)<420;
-  const FLP=modPos('flag');const surf=q=>(q.x<-600||q.x>1000||Math.abs(q.y)>400)?-800:(PRES.flag&&Math.hypot(q.x-FLP[0],q.y-FLP[1])<75?12:PRES.chess&&onChess(q)?CTOP:PRES.board&&onBoard(q)?BTOP:PRES.dsort&&onTray(q)?TRH:PRES.belt&&onBelt(q)?7:0);
+  const FLP=modPos('flag');const surf=q=>(q.x<-600||q.x>1000||Math.abs(q.y)>400)?-800:(PRES.flag&&Math.hypot(q.x-FLP[0],q.y-FLP[1])<75?12:PRES.chess&&onChess(q)?CTOP:PRES.board&&onBoard(q)?BTOP:PRES.dsort&&onTray(q)?TRH:PRES.dcrate&&onCrate(q)?CRH:PRES.belt&&onBelt(q)?7:0);
  const bdir=!PRES.belt?0:DO[2]&&!DO[3]?1:DO[3]&&!DO[2]?-1:0;if(bdir)beltDir=bdir;stopF.visible=beltDir>0;stopR.visible=beltDir<0;
  const BSPD=ROB.cur=='delta'?260:60;
- parts.forEach(q=>{if(bdir&&onBelt(q)&&q.z<=q.h/2+8){const u0=bu(q);let du=0;const near=o=>o!==q&&(onBelt(o)||(o.held&&Math.abs(bv(o))<30&&bu(o)>-425&&bu(o)<420&&o.z-o.h/2<q.z+q.h/2+2))&&Math.abs(bv(o)-bv(q))<(q.w+o.w)/2;
-  if(bdir>0&&u0>0){let n=Math.max(0,u0-BSPD*dt);parts.forEach(o=>{if(near(o)){const uo=bu(o);if(uo<=u0)n=Math.max(n,Math.min(u0,uo+(q.w+o.w)/2))}});du=n-u0}
-  else if(bdir<0&&u0<0){let n=Math.min(0,u0+BSPD*dt);parts.forEach(o=>{if(near(o)){const uo=bu(o);if(uo>=u0)n=Math.min(n,Math.max(u0,uo-(q.w+o.w)/2))}});du=n-u0}
+ parts.forEach(q=>{if(bdir&&!q.flow&&onBelt(q)&&q.z<=q.h/2+8){const u0=bu(q);let du=0;const near=o=>o!==q&&(onBelt(o)||(o.held&&Math.abs(bv(o))<30&&bu(o)>-425&&bu(o)<420&&o.z-o.h/2<q.z+q.h/2+2))&&Math.abs(bv(o)-bv(q))<(q.w+o.w)/2;
+  if(bdir>0&&u0>0){let n=Math.max(0,u0-BSPD*dt);parts.forEach(o=>{if(near(o)){const uo=bu(o);if(uo<=u0)n=Math.max(n,Math.min(u0,uo+(q.w+o.w)/2+(q.sp||0)))}});du=n-u0}
+  else if(bdir<0&&u0<0){let n=Math.min(0,u0+BSPD*dt);parts.forEach(o=>{if(near(o)){const uo=bu(o);if(uo>=u0)n=Math.min(n,Math.max(u0,uo-(q.w+o.w)/2-(q.sp||0)))}});du=n-u0}
   q.x+=du*bc;q.y+=du*bs}});
+ if(window.DSHOW2&&bdir)parts.forEach(q=>{if(!q.flow||q.held||q.z>q.h/2+8||Math.abs(bv(q))>40||Math.abs(bu(q))>600)return;let u=bu(q),n=u-bdir*300*dt;if(bdir>0&&n<-415||bdir<0&&n>415){const bs0=beltStart();if(parts.some(o=>o!==q&&!o.held&&Math.hypot(o.x-bs0[0],o.y-bs0[1])<175))n=bdir>0?-414:414;else{q.x+=(bdir>0?350:-350)*bc-u*bc;q.y+=(bdir>0?350:-350)*bs-u*bs;return}}q.x+=(n-u)*bc;q.y+=(n-u)*bs});
  if(ROB.cur=='delta')dFeed(dt,bdir);else if(bdir&&!parts.some(onBelt)){bt+=dt;if(bt>1){bt=0;spawn(...beltStart())}}else bt=0;
  beltOff=(beltOff-bdir*dt*(ROB.cur=='delta'?2.6:.6))%.5;stripes.forEach((s,i)=>{s.position.x=-4.2+((i*.5-beltOff)%8.5+8.5)%8.5});
- DI[3]=PRES.belt&&parts.some(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<14)?1:0;{const pk=PRES.belt?parts.find(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<14):null;DI[6]=pk&&pk.col==0xd93025?1:0;DI[7]=pk&&pk.col==0x2a6fdb?1:0}
+ DI[3]=PRES.belt&&parts.some(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<(window.DSHOW2?26:14))?1:0;{const pk=PRES.belt?parts.find(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<(window.DSHOW2?26:14)):null;if(pk||!window.DSHOW2){DI[6]=pk&&pk.col==0xd93025?1:0;DI[7]=pk&&pk.col==0x2a6fdb?1:0;DI[8]=pk&&pk.col==0xf4d21a?1:0;DI[9]=pk&&pk.col==0x5cb83a?1:0}}
  if(AC&&snd){const sp=J.reduce((a,v,i)=>a+Math.abs(v-prevJ[i]),0)/Math.max(dt,.001);const m=Math.min(1,sp/120),T=AC.currentTime,on=servo&&sp>.5?1:0;
  humG.gain.setTargetAtTime(smpS?0:on*(.012+.035*m),T,.06);hum.frequency.setTargetAtTime(320+m*700,T,.08);hum2.frequency.setTargetAtTime((320+m*700)*2.02,T,.08);
  nzG.gain.setTargetAtTime(smpS?0:on*(.01+.05*m),T,.06);nzF.frequency.setTargetAtTime(1800+m*2500,T,.08);
@@ -1692,8 +1707,8 @@ $('whG').onclick=()=>weldGas(!ARC.gas);
 $('whArc').onclick=()=>{if(ARC.on){if(ARC.src=='man')arcOff();else logM('Program çalışırken elle ark kapatılamaz (STOP bas)','w');return}arcOn(ARC.I,ARC.U,'man',true)};
 $('whClr').onclick=()=>{BN=0;HN=0;warmFrom=0;beads.count=0;bglow.count=0;haz.count=0;ARC.tot=0;ARC.dirtyMap=new Set();ARC.txt='–';logM('Dikişler temizlendi')};
 // robot seçici
-{const lb=document.createElement('label');lb.style.cssText='font-size:12px;display:inline-flex;gap:4px;align-items:center;margin:0 6px';lb.innerHTML='Robot <select id="robSel" style="font-size:12px"><option value="rv">Mitsubishi RV-2AJ</option><option value="weld">Kaynak Robotu (ARC)</option><option value="delta">Delta Robot (Pick&amp;Place)</option></select>';
- const hd=document.querySelector('header');hd.insertBefore(lb,hd.querySelector('span'));$('robSel').onchange=()=>{{const v=$('robSel').value;if(v=='weld')loadScene(9);else if(v=='delta')loadScene(window.DSCN);else loadScene(-1)}}}
+{const lb=document.createElement('label');lb.style.cssText='font-size:12px;display:inline-flex;gap:4px;align-items:center;margin:0 6px';lb.innerHTML='Robot <select id="robSel" style="font-size:12px"><option value="rv">Mitsubishi RV-2AJ</option><option value="weld">Kaynak Robotu (ARC)</option><option value="delta">Delta Robot (Pick&amp;Place)</option><option value="plot">Plotter (El yazısı / Karakalem)</option></select>';
+ const hd=document.querySelector('header');hd.insertBefore(lb,hd.querySelector('span'));$('robSel').onchange=()=>{{const v=$('robSel').value;if(v=='weld')loadScene(9);else if(v=='delta')loadScene(window.DSCN);else if(v=='plot')loadScene(window.PSCN);else loadScene(-1)}}}
 // sahne + örnek program
 function weldProgram(){return `' === KAYNAK: punta + alın birleştirme (düz dikiş) + flanş etrafı daire dikişi ===
 ' Robot: kaynak robotu (ARC). Torç dik, TCP = tel ucu. Noktalar (P101-P114) sahneye göre otomatik hesaplanır.
@@ -1947,6 +1962,7 @@ function dSolid(x,y,z,nm){ // (x,y,z) noktası katı bir cisimin içinde mi? →
  if(PRES.dsort){const d=modPos('dsort');[-1,1].forEach(sx=>{});
   for(const sx of[-1,1]){const cx=d[0]+sx*215,dx=x-cx,dy=y-d[1];if(Math.abs(dx)<134&&Math.abs(dy)<104){if(z<11.5)return'tepsiye';if(z<18&&(Math.abs(Math.abs(dx)-130)<4.5||Math.abs(Math.abs(dy)-100)<4.5))return'tepsi kenarına'}}}
  [[400,330],[-400,330],[400,-330],[-400,-330]].forEach(()=>{});
+ if(PRES.dcrate){const d=modPos('dcrate');for(const c of CRATES){const dx=x-d[0]-c[0],dy=y-d[1]-c[1];if(Math.abs(dx)<110&&Math.abs(dy)<76){if(z<CRH)return'kasa tabanına';if(z<38&&(Math.abs(dx)>101||Math.abs(dy)>67))return'kasa kenarına'}}}
  for(const p of[[400,330],[-400,330],[400,-330],[-400,-330]])if(Math.abs(x-p[0])<27&&Math.abs(y-p[1])<27&&z<DP.Zb+90)return'çerçeve direğine';
  for(const q of parts){if(q.held)continue;const top=q.z+q.h/2,bot=q.z-q.h/2;if(z>top-1.5||z<bot)continue;
   const rr=q.w/2-(nm=='parmak'?4:2),inside=q.shape=='cyl'||!q.shape?Math.hypot(x-q.x,y-q.y)<rr:(Math.abs(x-q.x)<rr&&Math.abs(y-q.y)<rr);
@@ -2026,14 +2042,14 @@ function deltaPose(j){const r=dFKc(j);if(!r)return;const c=r.c;
  const A0=[0,0,DP.Zb+10],T=[c[0],c[1],c[2]+6],M0=A0.map((v,k)=>v+(T[k]-v)*.55);dplace(dSh1,A0,M0);dplace(dSh2,M0,T);dpos(dSj1,A0);dpos(dSj2,T)}
 // ---- sahne mantığı ----
 const DF={i:0,t:0,gap:.55,pat:'RBBRBRRBRBBRBRBBRRBRBRRB'};
-function dFeed(dt,bdir){if(!bdir||!PRES.belt||DF.i>=DF.pat.length){DF.t=0;return}
+function dFeed(dt,bdir){if(window.DSHOW2)return aFeed(dt,bdir);if(!bdir||!PRES.belt||DF.i>=DF.pat.length){DF.t=0;return}
  DF.t+=dt;if(DF.t<DF.gap)return;const bs=beltStart();if(parts.some(q=>!q.held&&Math.hypot(q.x-bs[0],q.y-bs[1])<45))return;
  const c=DF.pat[DF.i++]=='R'?0xd93025:0x2a6fdb;DF.t=0;spawn(bs[0],bs[1],{shape:'cyl',w:34,h:14,color:'#'+c.toString(16).padStart(6,'0')});parts[parts.length-1].col=c}
 function deltaPos(keep){const d=PRES.dsort?modPos('dsort'):[0,0];
- if(!keep){if(PRES.belt){setMod('belt',0,0);setRot('belt',90)}DF.i=0;DF.t=0}
+ if(!keep){if(PRES.belt){if(window.DSHOW2){setMod('belt',0,-190);setRot('belt',0)}else{setMod('belt',0,0);setRot('belt',90)}}DF.i=0;DF.t=0}
  const zo=gtype=='S'?7:0;mkPos('P0',0,0,200);mkPos('P1',0,0,70);mkPos('P2',0,0,14+zo);
- for(let k=0;k<12;k++){const c=k%4,r=Math.floor(k/4),y=d[1]+(r-1)*67;
-  [['L',-215],['R',215]].forEach(([n,ox])=>{const x=d[0]+ox+(c-1.5)*56;mkPos(n+k,x,y,19+zo);mkPos(n+'A'+k,x,y,70);POS[n+k].hid=POS[n+'A'+k].hid=1})}}
+ for(let k=0;k<((window.DSHOW||window.DSHOW2)?0:12);k++){const c=k%4,r=Math.floor(k/4),y=d[1]+(r-1)*67;
+  [['L',-215],['R',215]].forEach(([n,ox])=>{const x=d[0]+ox+(c-1.5)*56;mkPos(n+k,x,y,19+zo);mkPos(n+'A'+k,x,y,70);POS[n+k].hid=POS[n+'A'+k].hid=1})}if(window.DSHOW)showPos();if(window.DSHOW2)applePos()}
 const _setGrip=setGrip;setGrip=function(t){const was=gtype,r=_setGrip(t);if(r&&ROB.cur=='delta'&&was!=gtype&&POS.L0)deltaPos(1);return r};
 const cs0={th:cs.th,ph:cs.ph,r:cs.r,t:[cs.t.x,cs.t.y,cs.t.z]};let camDelta=false;
 setRobot=function(n){const was=ROB.cur;_setRobot(n);dG.visible=n=='delta';
@@ -2041,7 +2057,8 @@ setRobot=function(n){const was=ROB.cur;_setRobot(n);dG.visible=n=='delta';
  if(n=='delta'&&was!='delta'){J=dIK(0,0,200,0);safeJ=J.slice()}else if(was=='delta'&&n!='delta'){J=[0,30,70,-100,0];safeJ=J.slice()}
  if(n!=was)mkJog();
  if(n=='delta'){const hb=document.querySelector('header b');if(hb)hb.textContent='Delta Robot (FlexPicker tipi) · Pick&Place · MELFA BASIC & Teach Pendant';const tm=document.querySelector('.tp-mid');if(tm)tm.innerHTML='DELTA-P3<br><small>TEACH PENDANT</small>';document.title='Delta Robot Simülatörü';logM('Robot: delta (paralel kollu) seçildi · pnömatik paralel tutucu, TCP = parmak ucu')}};
-loadScene2=function(i,s){_loadScene2(i,s);
+loadScene2=function(i,s){window.DSHOW=!!(s&&s.show);window.DSHOW2=!!(s&&s.apple);if(window.DSHOW2){apShuffle();DF.gap=0}_loadScene2(i,s);
+ if(s&&s.show&&s.robot=='delta'){const d=modPos('dsort');for(let k=0;k<12;k++){spawn(d[0]-215+(k%4-1.5)*56,d[1]+(Math.floor(k/4)-1)*67,{shape:'ball',w:40,h:40,color:'#fbfbf6',metal:false});const q=parts[parts.length-1];q.col=0xfbfbf6}}
  if(s.robot=='delta'){cs.t.set(0,3.6,0);cs.r=24;cs.th=.75;cs.ph=1.12;camDelta=true}else if(camDelta){cs.th=cs0.th;cs.ph=cs0.ph;cs.r=cs0.r;cs.t.set(cs0.t[0],cs0.t[1],cs0.t[2]);camDelta=false}};
 function deltaProgram(){return `' === DELTA ROBOT: BANTTAN GELEN KAPAKLARI RENGE GÖRE SOL / SAĞ TEPSİYE DİZ ===
 ' Kırmızı -> SOL tepsi (L0..L11)   Mavi -> SAĞ tepsi (R0..R11)
@@ -2100,6 +2117,335 @@ END`}
 SCN.push({n:'Delta Robot: renge göre sol/sağ ayıklama (hızlı Pick&Place)',d:'Paralel kollu delta robot; ucunda VAKUM başlık takılı gelir (TOOL 3 = paralel tutucu, TOOL 4 = vakum; değiştirene kadar seçili kalır). Bant kırmızı/mavi kapakları getirir, renk sensörleri (DI6/DI7) okur, robot hızla sol (kırmızı) ve sağ (mavi) tepsilere 12\'şer adet dizer.',robot:'delta',m:['belt','dsort']});
 window.DSCN=SCN.length-1;SAMP[window.DSCN]=deltaProgram();$('smp').add(new Option('Delta: renge göre sol/sağ ayıklama (vakum / paralel)',String(window.DSCN)));
 
+// ---- Delta pinpon topu şovu ----
+const SHOW={zT:52,zG:41,zA:100,ring:8,R:55,wy:150,wA:28,wN:12,wStep:40};
+function showPos(){const d=PRES.dsort?modPos('dsort'):[0,0],H=n=>{POS[n].hid=1};
+ for(let k=0;k<12;k++){const c=k%4,r=Math.floor(k/4),y=d[1]+(r-1)*67;
+  [['SL',-215],['SR',215]].forEach(([n,ox])=>{const x=d[0]+ox+(c-1.5)*56;mkPos(n+k,x,y,SHOW.zT);mkPos(n+'A'+k,x,y,SHOW.zA);H(n+k);H(n+'A'+k)})}
+ for(let k=0;k<9;k++){const a=k*2*Math.PI/SHOW.ring,x=k<SHOW.ring?SHOW.R*Math.cos(a):0,y=k<SHOW.ring?SHOW.R*Math.sin(a):0;mkPos('GR'+k,x,y,SHOW.zG);mkPos('GRA'+k,x,y,SHOW.zA);H('GR'+k);H('GRA'+k)}
+ for(let k=0;k<SHOW.wN;k++){const x=(k-(SHOW.wN-1)/2)*SHOW.wStep,y=SHOW.wy+SHOW.wA*Math.sin(k*.75);mkPos('WV'+k,x,y,SHOW.zG);mkPos('WVA'+k,x,y,SHOW.zA);H('WV'+k);H('WVA'+k)}
+ [[-150,110,150],[150,110,150],[150,-110,150],[-150,-110,150],[0,130,190],[130,0,190],[-130,0,190]].forEach((p,i)=>{mkPos('DN'+i,p[0],p[1],p[2]);POS['DN'+i].hid=1})}
+function showProgram(){const L=["' === DELTA ROBOT ŞOVU: BEYAZ PİNPON TOPLARI ===","' 1) Sol tepsiden toplar ortada çiçek (8 yaprak + merkez) oluşturur","' 2) Çiçek sağ tepsiye dizilir, kalan 3 top da sağ tepsiye geçer","' 3) Sağ tepsiden toplar dalga (sinüs) şeklinde dizilir; son: robot dansı","' Pozisyonlar (SL, SR, GR, WV + A = yaklaşma) tabloda gizli, program kullanır.","SPD 100","JOVRD 100","ACC 100,100","HOPEN","MOV P0"];
+ const pp=(a,i,b,j)=>L.push(`MVS ${a}A${i}`,`MVS ${a}${i}`,'HCLOSE',`MVS ${a}A${i}`,`MVS ${b}A${j}`,`MVS ${b}${j}`,'HOPEN',`MVS ${b}A${j}`);
+ L.push("' --- Selam: robot topların üstünde daire çizer ---",'MOV DN4','MVC DN4,DN5,DN6','MVC DN6,DN1,DN4','MOV P0');
+ L.push("' --- 1) sol tepsi -> çiçek ---");for(let k=0;k<9;k++)pp('SL',k,'GR',k);
+ L.push("' --- 2) çiçek -> sağ tepsi, kalan toplar -> sağ tepsi ---");for(let k=0;k<9;k++)pp('GR',k,'SR',k);for(let k=9;k<12;k++)pp('SL',k,'SR',k);
+ L.push("' --- 3) sağ tepsi -> dalga ---");for(let k=0;k<SHOW.wN;k++)pp('SR',k,'WV',k);
+ L.push("' --- Final dansı ---",'SPD 100','MOV P0','MOV DN0','MOV DN1','MOV DN2','MOV DN3','MOV DN0','MOV DN4','MVC DN4,DN5,DN6','MVC DN6,DN1,DN4','MOV P0','MOV P1','MOV P0','MOV P1','MOV P0','END');return L.join('\n')}
+SCN.push({n:'Delta Robot: beyaz pinpon topu şovu',d:'Delta robot 12 beyaz pinpon topunu vakum başlıkla hızla taşır: sol tepsiden ortada çiçek, oradan sağ tepsiye, sonra dalga şeklinde dizer; sonunda dans eder.',robot:'delta',g:'S',m:['dsort'],show:1});
+window.DSCN2=SCN.length-1;SAMP[window.DSCN2]=showProgram();$('smp').add(new Option('Delta: pinpon topu şovu (vakum)',String(window.DSCN2)));
+
+// ---- Elma kasaları modülü ----
+const CRH=6,CRATES=[[-185,28,0xd93025,'RK'],[0,215,0xf4d21a,'YK'],[185,28,0x5cb83a,'GK']];
+const dcrG=new THREE.Group();sc.add(dcrG);dcrG.visible=false;
+CRATES.forEach(([cx,cy,col])=>{const g=new THREE.Group();g.position.set(cx*S,0,-cy*S);dcrG.add(g);const wood=M(0xa87a45,{roughness:.8}),dk=M(0x7a5530,{roughness:.8}),cm=M(col,{roughness:.4});
+ const bx=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
+ bx(2.2,.06,1.52,dk,0,.03,0);bx(2.2,.38,.06,wood,0,.19,.73);bx(2.2,.38,.06,wood,0,.19,-.73);bx(.06,.38,1.52,wood,1.07,.19,0);bx(.06,.38,1.52,wood,-1.07,.19,0);
+ bx(2.22,.05,.09,cm,0,.4,.73);bx(2.22,.05,.09,cm,0,.4,-.73);bx(.09,.05,1.54,cm,1.07,.4,0);bx(.09,.05,1.54,cm,-1.07,.4,0);
+ for(let i=-1;i<=1;i++)bx(.05,.2,.07,dk,i*.7,.19,.755)});
+MODS.dcrate={g:dcrG,n:'Elma kasaları (sol=kırmızı, orta=sarı, sağ=yeşil)'};DEFM.dcrate=[0,0];PRES.dcrate=0;
+function onCrate(q){if(!PRES.dcrate)return false;const d=modPos('dcrate');return CRATES.some(c=>Math.abs(q.x-d[0]-c[0])<100&&Math.abs(q.y-d[1]-c[1])<68)}
+const GAPMIN=.8,GAPVAR=.3;const AP='RGYGYRYRGGRYRYGYGR';function apShuffle(){const a=AP.split('');a.sort((x,y)=>x==y?0:Math.random()-.5);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}window.APL=a.join('')}apShuffle(),APC={R:0xd93025,G:0x5cb83a,Y:0xf4d21a};
+function aFeed(dt,bdir){if(!bdir||!PRES.belt||DF.i>=AP.length){DF.t=0;return}
+ DF.t+=dt;if(DF.t<(DF.gap||.4))return;DF.gap=GAPMIN+Math.random()*GAPVAR;const bs=beltStart();if(parts.some(q=>!q.held&&Math.hypot(q.x-bs[0],q.y-bs[1])<175))return;
+ const col=APC[window.APL[DF.i++]];DF.t=0;spawn(bs[0],bs[1],{shape:'apple',w:62,h:58,color:'#'+col.toString(16).padStart(6,'0')});parts[parts.length-1].col=col;parts[parts.length-1].flow=1}
+const AZ=125;function bestZ(x,y){for(let z=140;z>=118;z-=2){const j=IK(x,y,z,0);if(j&&!limErr(j))return z}return 125}
+function applePos(){const bp=modPos('belt'),d=PRES.dcrate?modPos('dcrate'):[0,0],H=n=>{POS[n].hid=1};
+ {const ba=MODS.belt.g.rotation.y,p1x=bp[0]-90*Math.cos(ba),p1y=bp[1]-90*Math.sin(ba);mkPos('P1',p1x,p1y,bestZ(p1x,p1y))}mkPos('P2',bp[0],bp[1],66);
+ CRATES.forEach(([cx,cy,col,pre])=>{for(let k=0;k<6;k++){const c=k%3,r=Math.floor(k/3),x=d[0]+cx+(c-1)*64,y=d[1]+cy+(r-.5)*64;mkPos(pre+k,x,y,65);mkPos(pre+'A'+k,x,y,bestZ(x,y));H(pre+k);H(pre+'A'+k)}});
+ [[-150,110,150],[150,110,150],[0,0,190]].forEach((p,i)=>{mkPos('DN'+i,p[0],p[1],p[2]);POS['DN'+i].hid=1})}
+function appleProgram(){return `' === DELTA ROBOT: KIRMIZI / SARI / YEŞİL ELMALARI KASALARA HIZLI DİZ ===
+' Bant 18 elmayı DURMADAN, rastgele renk ve aralıkta akıtır (kaçanlar bandı dolaşıp geri gelir).
+' Robot P2'de (bandın üstünde) bekler; elma altından geçerken (DI3) rengine göre tutar ve kasaya bırakır.
+' DI3 pick noktasında elma (renk sensörleri son elmayı hatırlar) | DI6 kırmızı | DI8 sarı | DI9 yeşil | vakum başlık: HCLOSE = tut, HOPEN = bırak
+' Sayaçlar: C0 = kırmızı kasa, C1 = sarı kasa, C2 = yeşil kasa. "@0" yerine C0 değeri yazılır
+' (örn: MVS RK@0 -> RK3). Kasa yuvaları RK0..5 / YK0..5 / GK0..5, yaklaşma noktaları RKA.., YKA.., GKA...
+SPD 100
+JOVRD 100
+ACC 100,100
+CLR 0
+CLR 1
+CLR 2
+OUT 2,1
+HOPEN
+MOV P0
+MOV P1
+MVS P2
+LBL DONGU
+WAIT 3,1
+HCLOSE
+IF 2,0 JMP DONGU
+IF 6,1 JMP KIRMIZI
+IF 8,1 JMP SARI
+IF 9,1 JMP YESIL
+JMP DONGU
+LBL KIRMIZI
+MVS P1
+MVS RKA@0
+HOPEN
+MVS P2
+INC 0
+JMP KONTROL
+LBL SARI
+MVS P1
+MVS YKA@1
+HOPEN
+MVS P2
+INC 1
+JMP KONTROL
+LBL YESIL
+MVS P1
+MVS GKA@2
+HOPEN
+MVS P2
+INC 2
+JMP KONTROL
+LBL KONTROL
+IFC 0,6 JMP K2
+JMP DONGU
+LBL K2
+IFC 1,6 JMP K3
+JMP DONGU
+LBL K3
+IFC 2,6 JMP BITTI
+JMP DONGU
+LBL BITTI
+OUT 2,0
+MOV DN0
+MOV DN1
+MOV DN2
+MOV P0
+END`}
+SCN.push({n:'Delta Robot: kırmızı/sarı/yeşil elmaları kasalara diz',d:'Delta robot (vakum başlık) bantla gelen kırmızı, sarı ve yeşil elmaları renk sensörleriyle (DI6 kırmızı, DI8 sarı, DI9 yeşil) tanıyıp 3 ayrı kasaya hızla dizer; her kasaya 6 elma.',robot:'delta',g:'S',m:['belt','dcrate'],apple:1});
+window.DSCN3=SCN.length-1;SAMP[window.DSCN3]=appleProgram();$('smp').add(new Option('Delta: elmaları kasalara diz (vakum / renk sensörü)',String(window.DSCN3)));
+
 
 setGrip('H');sc.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.ns;o.receiveShadow=true}});floor.castShadow=false;rs();parse();setJ(J);logM('Sistem hazır. SERVO ON → TEACH ile jog / PLAY ile program.');requestAnimationFrame(tick);
+
+// ======================= PLOTTER ROBOT (el yazısı + karakalem çizim) =======================
+const PL={L1:340,L2:340,X0:120,W:400,Y1:210,H:420,UP:9,CW:1024,CH:1024,MG:22,spd:220,last:null,pen:'blue',dirty:0};
+const PGL=`a=5j5e6f/5i3j1i0g1e3e5g
+b=0o0e/0h2j5i6g5e2e0f
+c=6i4j2j0h0g2e4e6f
+d=6i4j2j0h0g2e4e6f/6o6e
+e=0g6h6i4j2j0h0g2e4e6f
+f=6n4o2n2k2e/0j5j
+g=5j5c4b2b0c/5i3j1i0g1f3e5g
+h=0o0e/0g2i4j5i6g6e
+i=2j2e3f/2l2n
+j=3j3c2b0c/3l3n
+k=0o0e/5j0f/2g6e
+l=2o2f3e5f
+m=0j0e0h1j2j3h3e3h4j5j6h6e
+n=0j0e0h2j4j6h6e
+o=3j1i0g1e3e5e6g5i3j
+p=0j0b/0h2j5j6g5e2e0g
+q=6j6b/6h4j1j0g1e4e6g
+r=0j0e0h2j4j5i
+s=6i4j1j0i1h5g6f5e2e0f
+t=2m2f3e5f/0j5j
+u=0j0g1e3e5f6g6j6e
+v=0j3e6j
+w=0j2e3h4e6j
+x=0j6e/6j0e
+y=0j3e/6j2c1b0c
+z=0j6j0e6e
+ı=2j2e3f
+A=0e3n6e/1h5h
+B=0n0e/0n4n6l4j0j/4j6h6g4e0e
+C=6m4n2n0l0h2e4e6f
+D=0n0e/0n3n6l6g3e0e
+E=6n0n0e6e/0j4j
+F=6n0n0e/0j4j
+G=6m4n2n0l0h2e4e6g3g
+H=0n0e/6n6e/0j6j
+I=1n5n/3n3e/1e5e
+J=5n5g4e2e0g
+K=0n0e/6n0h/2i6e
+L=0n0e6e
+M=0e0n3h6n6e
+N=0e0n6e6n
+O=3n1m0k0h1f3e5f6h6k5m3n
+P=0e0n4n6l4i0i
+Q=3n1m0k0h1f3e5f6h6k5m3n/4g6c
+R=0e0n4n6l4j0j/3j6e
+S=6m4n2n0l2j4i6g4e2e0f
+T=0n6n/3n3e
+U=0n0g1e5e6g6n
+V=0n3e6n
+W=0n1e3i5e6n
+X=0n6e/6n0e
+Y=0n3j6n/3j3e
+Z=0n6n0e6e
+0=3n1m0k0h1f3e5f6h6k5m3n
+1=1l3n3e
+2=0m2n4n6l5j0e6e
+3=0m2n5n6l3j6g5e2e0f
+4=5n0g6g/5k5e
+5=6n1n0j4k6i6g4e1e0f
+6=5n2m0j0g1e4e6g5i2i0g
+7=0n6n2e
+8=3j1l1m3n5m5l3j1h1g3e5g5h3j
+9=6k5i2i0k1m3n5m6k6h4e1e
+.=2e2f
+,=2f2d1c
+!=3n3g/3f3e
+?=0m2n4n6l3i3g/3f3e
+-=1h5h
+:=3j3k/3e3f
+'=3n3l
+(=4o2l2f4c
+)=2o4l4f2c
+/=0e6n
++=3k3f/1h5h
+==1j5j/1g5g`;
+const PG={};PGL.split('\n').forEach(l=>{PG[l[0]]=l.slice(2).split('/').map(s=>{const p=[];for(let i=0;i<s.length;i+=2)p.push([+s[i],s.charCodeAt(i+1)-101]);return p})});
+const CED=[[3,0],[3,-2],[2,-3]],DOT=y=>[[[1,y],[1,y+.7]],[[5,y],[5,y+.7]]];
+const PAC={'ç':['c',[CED]],'ş':['s',[CED]],'Ç':['C',[CED]],'Ş':['S',[CED]],'ğ':['g',[[[1,8],[3,6.2],[5,8]]]],'Ğ':['G',[[[1,11.2],[3,10],[5,11.2]]]],'ö':['o',DOT(8)],'ü':['u',DOT(8)],'Ö':['O',DOT(11)],'Ü':['U',DOT(11)],'İ':['I',[[[3,11],[3,11.9]]]],'â':['a',[[[1,8],[3,9.4],[5,8]]]],'î':['ı',[[[1,8],[3,9.4],[5,8]]]],'û':['u',[[[1,8],[3,9.4],[5,8]]]],'ê':['e',[[[1,8],[3,9.4],[5,8]]]],'ô':['o',[[[1,8],[3,9.4],[5,8]]]],'Â':['A',[[[1,11],[3,12.4],[5,11]]]],'Î':['I',[[[1,11],[3,12.4],[5,11]]]],'Û':['U',[[[1,11],[3,12.4],[5,11]]]]};
+function chaikin(p,n){while(n--){const q=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}q.push(p[p.length-1]);p=q}return p}
+function plGlyph(ch){let st=PG[ch];if(!st&&PAC[ch]){const a=PAC[ch];st=PG[a[0]].concat(a[1])}if(!st)st=PG[ch.toLowerCase()]||PG[ch.toUpperCase()];if(!st)return null;let w=0;st.forEach(s=>s.forEach(p=>{if(p[0]>w)w=p[0]}));return{st,w}}
+// metin -> el yazısı kalem yolları (yerel mm: u sağa, v aşağı negatif; sol-üst = 0,0)
+function layoutText(txt,o){const k=o.size/9,sl=Math.tan(o.slant*Math.PI/180),j=o.jit,R=(a)=>(Math.random()*2-1)*a,pitch=o.size*1.75,out=[];
+ let row=o.row||0,u=o.u||0,ph=Math.random()*6,slope=R(.012)*j,over=false,n=0;const sp=3.4*k,rowBase=()=>-(o.size+row*pitch);
+ const adv=ch=>{const g=plGlyph(ch);return g?(g.w+2.5)*k:sp},wordW=w=>[...w].reduce((s,c)=>s+adv(c),0);
+ const newRow=()=>{row++;u=0;ph=Math.random()*6;slope=R(.012)*j;if(-(o.size+row*pitch)-o.size/3<-o.h)over=true};
+ const LN=txt.split('\n');for(let li=0;li<LN.length;li++){const line=LN[li];if(over)break;
+  for(const word of line.split(' ')){if(over)break;const ww=wordW(word);if(u>0&&u+ww>o.w)newRow();if(over)break;
+   for(const ch of word){const g=plGlyph(ch);if(!g){u+=sp;continue}
+    const rs=1+R(.07)*j,rot=R(3)*j*Math.PI/180,cr=Math.cos(rot),sr=Math.sin(rot),dy=R(.5)*j+Math.sin(u/90+ph)*.7*j+u*slope,dx=R(.35)*j;
+    for(const s of g.st){const pts=chaikin(s.map(p=>[p[0]*k*rs,p[1]*k*rs]),2).map(p=>{let x=p[0]+p[1]*sl,y=p[1];return[u+dx+x*cr-y*sr+R(.06)*j,rowBase()+dy+x*sr+y*cr+R(.06)*j]});out.push(pts)}
+    u+=adv(ch)*(1+R(.06)*j);n++}
+   u+=sp}
+  if(!over&&li<LN.length-1)newRow()}
+ return{strokes:out,chars:n,over,row,u}}
+// resim -> karakalem (kontur + taralı gölge); gray: 0..1 Float32Array
+function pencilStrokes(gray,W,H,dt,rnd){const N=W*H,bl=a=>{const o=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,c=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const xx=x+i,yy=y+j;if(xx>=0&&yy>=0&&xx<W&&yy<H){s+=a[yy*W+xx];c++}}o[y*W+x]=s/c}return o};
+ const g=bl(bl(gray)),sr=Float32Array.from(g).sort(),lo=sr[(N*.03)|0],hi=sr[(N*.97)|0],e=new Float32Array(N),d=new Float32Array(N);
+ for(let i=0;i<N;i++){e[i]=Math.min(1,Math.max(0,(g[i]-lo)/((hi-lo)||1)));d[i]=1-e[i]}
+ const st=[],mag=new Float32Array(N),dir=new Uint8Array(N),E=new Uint8Array(N),at=(x,y)=>e[Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const gx=at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1)-at(x-1,y-1)-2*at(x-1,y)-at(x-1,y+1),gy=at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1)-at(x-1,y-1)-2*at(x,y-1)-at(x+1,y-1);
+  mag[y*W+x]=Math.hypot(gx,gy)/4;let a=Math.atan2(gy,gx)*180/Math.PI;if(a<0)a+=180;dir[y*W+x]=a<22.5||a>=157.5?0:a<67.5?1:a<112.5?2:3}
+ const DX=[[1,0],[1,1],[0,1],[-1,1]];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,m=mag[i];if(m<.1)continue;const v=DX[dir[i]];if(m>=mag[(y+v[1])*W+x+v[0]]&&m>=mag[(y-v[1])*W+x-v[0]])E[i]=1}
+ const vis=new Uint8Array(N),nb=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+ const walk=(x,y)=>{const r=[];let px=0,py=0;for(;;){let b=null,bs=-9;for(const v of nb){const xx=x+v[0],yy=y+v[1];if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(!E[i]||vis[i])continue;const s=v[0]*px+v[1]*py-(v[0]&&v[1]?.1:0);if(s>bs){bs=s;b=[xx,yy,v]}}if(!b)break;vis[b[1]*W+b[0]]=1;x=b[0];y=b[1];px=b[2][0];py=b[2][1];r.push([x,y])}return r};
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!E[i]||vis[i])continue;vis[i]=1;const f=walk(x,y),b=walk(x,y),s=b.reverse().concat([[x,y]],f);if(s.length>=7){const q=s.filter((p,k)=>k%2==0||k==s.length-1);st.push(chaikin(q,1))}}
+ const sp=3.5-dt*.5,D=Math.hypot(W,H),layers=[[45,.3],[-45,.5],[0,.66],[90,.8]];
+ for(const[ag,th]of layers){const a=ag*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a),nx=-dy,ny=dx;
+  for(let o=-D/2;o<D/2;o+=sp*(.9+rnd()*.2)){const tj=(rnd()-.5)*.1,ph=rnd()*6,am=.12+rnd()*.12;let run=[],gap=0;const flush=()=>{if(run.length>=5)st.push(run);run=[]};
+   for(let t=-D/2;t<D/2;t+=.7){const w=Math.sin(t*.35+ph)*am,x=W/2+nx*(o+w)+dx*t,y=H/2+ny*(o+w)+dy*t;
+    if(x<0||y<0||x>=W-1||y>=H-1){if(run.length)flush();continue}
+    const v=d[(y|0)*W+(x|0)]+.04*Math.sin(t*.8+ph);
+    if(v>th+tj){run.push([x,y]);gap=0}else if(run.length&&++gap>2)flush()}
+   flush()}}
+ return st}
+function plOrder(st,sx,sy){const n=st.length,used=new Uint8Array(n),out=[];let cx=sx,cy=sy;for(let k=0;k<n;k++){let b=-1,bd=1e18,rv=0;for(let i=0;i<n;i++){if(used[i])continue;const s=st[i],a=s[0],z=s[s.length-1];let q=(a[0]-cx)**2+(a[1]-cy)**2;if(q<bd){bd=q;b=i;rv=0}q=(z[0]-cx)**2+(z[1]-cy)**2;if(q<bd){bd=q;b=i;rv=1}}used[b]=1;const s=rv?st[b].slice().reverse():st[b];out.push(s);const l=s[s.length-1];cx=l[0];cy=l[1]}return out}
+// ---- kinematik: 2 kollu paralelkenar (omuz q1, dirsek q2) + kalem Z ----
+function pIK(x,y,z){const c=(x*x+y*y-PL.L1*PL.L1-PL.L2*PL.L2)/(2*PL.L1*PL.L2);if(c>1||c<-1)return null;const q2=Math.acos(c),q1=Math.atan2(y,x)-Math.atan2(PL.L2*Math.sin(q2),PL.L1+PL.L2*c);return[q1/D,q2/D,z,0,0]}
+function pFK(j){const a=j[0]*D,b=(j[0]+j[1])*D;return[PL.L1*Math.cos(a)+PL.L2*Math.cos(b),PL.L1*Math.sin(a)+PL.L2*Math.sin(b),j[2]]}
+function pLim(j){if(Math.abs(j[3])>.01||Math.abs(j[4])>.01)return'Plotter: 3 eksen var (omuz, dirsek, kalem Z)';if(j[0]<-160||j[0]>90)return'Plotter: omuz limiti';if(j[1]<8||j[1]>165)return'Plotter: dirsek limiti ('+j[1].toFixed(0)+'°)';if(j[2]<-1.5||j[2]>60)return'Plotter: kalem Z limiti';return null}
+{const F0=FK,I0=IK,L0=limErr,A0=armHit,S0=setJ;
+ FK=function(j){return ROB.cur=='plot'?pFK(j):F0(j)};IK=function(x,y,z,t){return ROB.cur=='plot'?pIK(x,y,z):I0(x,y,z,t)};
+ limErr=function(j){return ROB.cur=='plot'?pLim(j):L0(j)};armHit=function(j){return ROB.cur=='plot'?null:A0(j)};setJ=function(j){if(ROB.cur=='plot')plotPose(j);else S0(j)}}
+// ---- 3B model ----
+const pG=new THREE.Group();pG.position.y=.05;sc.add(pG);pG.visible=false;
+const pWood=M(0xc9a36b,{roughness:.8,metalness:0}),pPen=M(0x16296b,{roughness:.4}),pTip=M(0x16296b,{roughness:.5});
+{const bd=dm(new THREE.BoxGeometry(7.8,.05,5.2),pWood,pG);bd.position.set(1.95,-.025,0);
+ const cv=document.createElement('canvas');cv.width=PL.CW;cv.height=PL.CH;PL.cv=cv;PL.cx=cv.getContext('2d');
+ PL.tex=new THREE.CanvasTexture(cv);PL.tex.anisotropy=8;PL.tex.minFilter=THREE.LinearFilter;if(THREE.sRGBEncoding)PL.tex.encoding=THREE.sRGBEncoding;
+ const pp=dm(new THREE.PlaneGeometry(PL.W*S,PL.H*S),new THREE.MeshStandardMaterial({map:PL.tex,emissive:0xffffff,emissiveMap:PL.tex,emissiveIntensity:.28,roughness:.92,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),pG);pp.rotation.x=-Math.PI/2;pp.position.set((PL.X0+PL.W/2)*S,.006,0);pp.castShadow=false;pp.renderOrder=2;pp.frustumCulled=false;
+ const roll=dm(new THREE.CylinderGeometry(.22,.22,4.2,32),M(0xf4f4f0,{roughness:.9}),pG);roll.rotation.z=Math.PI/2;roll.position.set((PL.X0+PL.W/2)*S,.28,-(PL.Y1+30)*S);
+ const bar=dm(new THREE.BoxGeometry(4.6,.08,.16),pWood,pG);bar.position.set((PL.X0+PL.W/2)*S,.5,-(PL.Y1+30)*S);
+ [-1,1].forEach(s=>{const c=dm(new THREE.BoxGeometry(.16,.06,.5),dMt,pG);c.position.set((PL.X0+PL.W/2+s*PL.W/2)*S,.04,-(PL.Y1-10)*S)});
+ const hs=dm(new THREE.BoxGeometry(2.3,.7,1.4),dWh,pG);hs.position.set(-.75,.35,0);
+ const mo=dm(new THREE.CylinderGeometry(.34,.34,.5,28),dMt,pG);mo.position.set(-1.2,.95,0);const mb=dm(new THREE.CylinderGeometry(.18,.18,.06,20),dBl,pG);mb.position.set(-1.2,1.22,0)}
+{const sp=new THREE.SpotLight(0xfff4e0,1.2,0,1.0,.55,1);sp.position.set(3.2,6,1.8);sp.target.position.set(3.2,0,0);pG.add(sp);pG.add(sp.target);const pl2=new THREE.PointLight(0xffffff,.6,14);pl2.position.set(3.2,3.5,0);pG.add(pl2);
+ const lb=dm(new THREE.BoxGeometry(3.4,.06,.18),M(0xffffff,{emissive:0xfff2cc,emissiveIntensity:1}),pG);lb.position.set(3.2,3.6,2.9);lb.castShadow=false}
+const pr=[0,1,2,3].map(()=>dcyl(6,dAl,pG,12)),pbar=[0,1,2,3].map(()=>dcyl(6,dAl,pG,12)),ppin=dcyl(9,dMt,pG,16),pCol=dcyl(26,dMt,pG,32),pPlate=dm(new THREE.BoxGeometry(76*S,6*S,76*S),dWh,pG),penB=dcyl(5.5,pPen,pG,14),penT=dcyl(1.6,pTip,pG,8),penC=dcyl(6.5,dMt,pG,14);
+function plotPose(j){const q1=j[0]*D,q2=(j[0]+j[1])*D,z=j[2],c1=Math.cos(q1),s1=Math.sin(q1),c2=Math.cos(q2),s2=Math.sin(q2),E=[PL.L1*c1,PL.L1*s1],T=[E[0]+PL.L2*c2,E[1]+PL.L2*s2],o=26,h1=72,h2=108,n1=[-s1,c1],n2=[-s2,c2],O=[0,0],a=(P,n,k,h)=>[P[0]+n[0]*k,P[1]+n[1]*k,h];
+ dplace(pr[0],a(O,n1,o,h1),a(E,n1,o,h1));dplace(pr[1],a(O,n1,-o,h1),a(E,n1,-o,h1));dplace(pr[2],a(E,n2,o,h2),a(T,n2,o,h2));dplace(pr[3],a(E,n2,-o,h2),a(T,n2,-o,h2));
+ dplace(pbar[0],a(O,n1,o,h1),a(O,n1,-o,h1));dplace(pbar[1],a(E,n1,o,h1),a(E,n1,-o,h1));dplace(pbar[2],a(E,n2,o,h2),a(E,n2,-o,h2));dplace(pbar[3],a(T,n2,o,h2),a(T,n2,-o,h2));
+ dplace(ppin,[E[0],E[1],h1],[E[0],E[1],h2]);dplace(pCol,[0,0,0],[0,0,h1+12]);pPlate.position.set(T[0]*S,(h2+4)*S,-T[1]*S);
+ dplace(penB,[T[0],T[1],z+14],[T[0],T[1],z+120]);dplace(penT,[T[0],T[1],z],[T[0],T[1],z+14]);dplace(penC,[T[0],T[1],z+120],[T[0],T[1],z+128])}
+// ---- kağıt / mürekkep ----
+const PCOL={blue:['#16296b',1.7,.95,0x16296b],black:['#15171a',2.2,.95,0x15171a],pencil:['#2b2b2e',1.5,.2,0x55585c]};
+function plClear(){const x=PL.cx;x.fillStyle='#f7f5ee';x.fillRect(0,0,PL.CW,PL.CH);for(let i=0;i<2500;i++){x.fillStyle='rgba(120,110,90,'+(Math.random()*.035)+')';x.fillRect(Math.random()*PL.CW,Math.random()*PL.CH,2,2)}PL.last=null;PL.cur={row:0,u:0};PL.tex.needsUpdate=true}
+plClear();
+function plPenSet(k){PL.pen=k;pPen.color.setHex(PCOL[k][3]);pTip.color.setHex(PCOL[k][3])}
+function plSeg(a,b){const x=PL.cx,c=PCOL[PL.pen],X=v=>(v-PL.X0)/PL.W*PL.CW,Y=v=>(PL.Y1-v)/PL.H*PL.CH;x.lineCap='round';x.lineJoin='round';
+ if(PL.pen=='pencil'){for(let k=0;k<2;k++){const ox=(Math.random()-.5)*.9,oy=(Math.random()-.5)*.9;x.strokeStyle='rgba(40,40,44,'+(k?.14:.26)+')';x.lineWidth=k?1:1.6;x.beginPath();x.moveTo(X(a[0])+ox,Y(a[1])+oy);x.lineTo(X(b[0])+ox,Y(b[1])+oy);x.stroke()}}
+ else{x.strokeStyle=c[0];x.globalAlpha=c[2];x.lineWidth=c[1]*(.92+Math.random()*.16);x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.stroke();x.globalAlpha=1}PL.dirty=1}
+// ---- iş motoru ----
+const PJ={st:null,i:0,k:0,ph:'up',x:0,y:0,z:PL.UP,paused:false,len:0,done:0,t0:0};
+function plEnsure(){if(ROB.cur!='plot')loadScene(window.PSCN);if(!servo)$('bServo').click();motion=null;running=false}
+function plRun(strokes,pen,label,append){plEnsure();plPenSet(pen);const ok=[];let len=0,cut=0;
+ strokes.forEach(s=>{let cur=[];const fl=()=>{if(cur.length>=2)ok.push(cur);else if(cur.length==1)ok.push([cur[0],[cur[0][0]+.05,cur[0][1]]]);cur=[]};
+  s.forEach(p=>{const j=pIK(p[0],p[1],0);if(j&&!pLim(j))cur.push(p);else{cut++;fl()}});fl()});
+ ok.forEach(s=>{for(let i=1;i<s.length;i++)len+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1])});
+ if(append&&PJ.st){PJ.st.push(...ok);PJ.len+=len;return}const t=FK(J);Object.assign(PJ,{st:ok,i:0,k:1,ph:'up',x:t[0],y:t[1],z:t[2],paused:false,len,done:0,t0:performance.now()});
+ logM('Plotter: '+label+' başladı · '+ok.length+' kalem yolu, '+Math.round(len/10)+' cm'+(cut?' ('+cut+' nokta erişim dışı atlandı)':''));PL.info=label}
+function plStep(dt){if(!PJ.st||PJ.paused||!servo)return;let b=PL.spd*dt*(PL.live?Math.min(3,1+(PJ.len-PJ.done)/800):1),bz=Math.max(300,PL.spd*3)*dt,g=0;
+ while(g++<60){const S=PJ.st[PJ.i];if(!S){PJ.st=null;PJ.z=PL.UP;if(!PL.live)logM('Plotter: çizim tamamlandı ('+((performance.now()-PJ.t0)/1000).toFixed(0)+' s)');break}
+  if(PJ.ph=='up'||PJ.ph=='dn'){const tz=PJ.ph=='up'?PL.UP:0,dz=tz-PJ.z;if(Math.abs(dz)<=bz){PJ.z=tz;bz-=Math.abs(dz);PJ.ph=PJ.ph=='up'?'trav':'draw';PJ.k=1}else{PJ.z+=Math.sign(dz)*bz;break}}
+  else if(PJ.ph=='trav'){const t=S[0],dx=t[0]-PJ.x,dy=t[1]-PJ.y,d=Math.hypot(dx,dy),m=b*2.4;if(d<=m){PJ.x=t[0];PJ.y=t[1];b-=d/2.4;PJ.ph='dn'}else{PJ.x+=dx/d*m;PJ.y+=dy/d*m;break}}
+  else{const t=S[PJ.k];if(!t){PJ.i++;PJ.ph='up';continue}const dx=t[0]-PJ.x,dy=t[1]-PJ.y,d=Math.hypot(dx,dy);const ox=PJ.x,oy=PJ.y;PJ.done+=Math.min(d,b);if(d<=b){PJ.x=t[0];PJ.y=t[1];b-=d;PJ.k++;plSeg([ox,oy],[PJ.x,PJ.y])}else{PJ.x+=dx/d*b;PJ.y+=dy/d*b;plSeg([ox,oy],[PJ.x,PJ.y]);break}}}
+ const j=pIK(PJ.x,PJ.y,PJ.z);if(j){J=j;safeJ=j.slice()}}
+let plLast=performance.now();(function plLoop(now){requestAnimationFrame(plLoop);const dt=Math.min(.05,(now-plLast)/1000);plLast=now;if(ROB.cur!='plot')return;plStep(dt);
+ const p=pFK(J),dn=p[2]<=.7&&!PJ.st;if(dn){if(PL.last)plSeg(PL.last,p);else plSeg(p,[p[0]+.05,p[1]])}PL.last=dn?[p[0],p[1]]:null;if(PL.dirty){PL.tex.needsUpdate=true;PL.dirty=0}})(plLast);
+setInterval(()=>{if(ROB.cur!='plot'||!$('plInfo'))return;$('plInfo').textContent=PJ.st?(PJ.paused?'⏸ Duraklatıldı · ':'')+PL.info+' · %'+Math.min(100,Math.round(PJ.done/Math.max(1,PJ.len)*100))+' · yol '+(PJ.i+1)+'/'+PJ.st.length:(PL.info?PL.info+' · bitti':'Hazır. Metin yaz veya resim seç.')},250);
+// ---- sahne kancaları ----
+{const R0=setRobot,LS0=loadScene2,DP0=defPos,cp={th:0,ph:.85,r:14,t:[2.1,0,0]};let camPlot=false;
+ setRobot=function(n){const was=ROB.cur;R0(n);pG.visible=n=='plot';
+  if(n=='plot'){RVVIS.forEach(m=>m.visible=false);[wRoot,wG1,wG2,wG3,wG4,wG5].forEach(g=>g.visible=false);dG.visible=false;if(was!='plot'){J=pIK(200,0,PL.UP+20);safeJ=J.slice()}PL.last=null;
+   const hb=document.querySelector('header b');if(hb)hb.textContent='Plotter Robot · El Yazısı & Karakalem · MELFA BASIC & Teach Pendant';const tm=document.querySelector('.tp-mid');if(tm)tm.innerHTML='PLOT-2R<br><small>TEACH PENDANT</small>';document.title='Plotter Robot Simülatörü';logM('Robot: plotter seçildi (2 kollu paralelkenar, TCP = kalem ucu, Z=0 kağıt yüzeyi)')}
+  else if(was=='plot'){J=[0,30,70,-100,0];safeJ=J.slice();PJ.st=null}};
+ defPos=function(){if(ROB.cur!='plot')return DP0();Object.keys(POS).forEach(k=>delete POS[k]);mkPos('P0',200,0,PL.UP+20);mkPos('P1',140,-180,PL.UP);mkPos('P2',140,-180,0);mkPos('P3',500,-180,0);mkPos('P4',500,180,0);mkPos('P5',140,180,0)};
+ loadScene2=function(i,s){LS0(i,s);if(s&&s.robot=='plot'){cs.t.set(...cp.t);cs.r=cp.r;cs.th=cp.th;cs.ph=cp.ph;camPlot=true;plClear();PJ.st=null;PL.info=''}else if(camPlot){cs.th=cs0.th;cs.ph=cs0.ph;cs.r=cs0.r;cs.t.set(cs0.t[0],cs0.t[1],cs0.t[2]);camPlot=false}}}
+function plotProgram(){return `' === PLOTTER: KAĞIDA DİKDÖRTGEN ÇİZ (kalem Z=0 kağıt, Z>0 havada) ===
+' El yazısı / karakalem için "✍ Plotter" sekmesini kullan.
+JOVRD 100
+SPD 40
+MOV P0
+MOV P1
+MOV P2
+MVS P3
+MVS P4
+MVS P5
+MVS P2
+MOV P1
+MOV P0
+END`}
+SCN.push({n:'Plotter: el yazısı + karakalem çizim robotu',d:'Kağıt rulosu üstünde 2 kollu paralelkenar plotter. Yazdığın metni insan el yazısıyla yazar, yüklediğin resmi karakalem (kontur + tarama) olarak çizer. ✍ Plotter sekmesi.',robot:'plot',m:[]});
+window.PSCN=SCN.length-1;SAMP[window.PSCN]=plotProgram();$('smp').add(new Option('Plotter: dikdörtgen çiz (kalem Z=0)',String(window.PSCN)));
+// ---- arayüz ----
+{const sv=()=>{PL.spd=+$('plSp').value;$('plSpv').textContent=PL.spd};$('plSp').oninput=sv;sv();
+ $('plPen').onchange=()=>plPenSet($('plPen').value);$('plSel').onclick=()=>{loadScene(window.PSCN);$('plInfo').textContent='Plotter hazır.'};
+ $('plWrite').onclick=()=>{const t=$('plTxt').value.trim();if(!t)return;const r=layoutText(t,{size:+$('plSz').value,slant:+$('plSl').value,jit:$('plJt').value/100,w:PL.W-2*PL.MG,h:PL.H-2*PL.MG});
+  if(r.over)logM('Plotter: metin sayfaya sığmadı, fazlası kesildi (yazıyı küçült)','w');PL.cur={row:r.row,u:r.u};
+  plRun(r.strokes.map(s=>s.map(p=>[PL.X0+PL.MG+p[0],PL.Y1-PL.MG+p[1]])),$('plPen').value=='pencil'?'black':$('plPen').value,'El yazısı ('+r.chars+' harf)')};
+ $('plImg').onchange=e=>{const f=e.target.files[0];if(f){PL.img=f;$('plInfo').textContent='Resim seçildi: '+f.name+' · "Karakalem çiz"e bas'}};
+ $('plDraw').onclick=()=>{if(!PL.img){$('plInfo').textContent='Önce bir resim seç.';return}const im=new Image();im.onload=()=>{const dt=+$('plDt').value,mx=130+dt*25,k=Math.min(mx/im.width,mx/im.height),W=Math.max(8,Math.round(im.width*k)),H=Math.max(8,Math.round(im.height*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
+   const dd=x.getImageData(0,0,W,H).data,gr=new Float32Array(W*H);for(let i=0;i<W*H;i++)gr[i]=(.299*dd[i*4]+.587*dd[i*4+1]+.114*dd[i*4+2])/255;
+   $('plInfo').textContent='Karakalem hesaplanıyor…';setTimeout(()=>{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,raw=pencilStrokes(gr,W,H,dt,rnd),m=18,sc2=Math.min((PL.W-2*m)/W,(PL.H-2*m)/H),ox=PL.X0+(PL.W-W*sc2)/2,oy=PL.Y1-(PL.H-H*sc2)/2,w=raw.map(s=>s.map(p=>[ox+p[0]*sc2,oy-p[1]*sc2])),o=plOrder(w,200,0);plRun(o,'pencil','Karakalem ('+W+'×'+H+' px)')},30);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(PL.img)};
+ $('plPause').onclick=()=>{PJ.paused=!PJ.paused;$('plPause').textContent=PJ.paused?'▶ Devam':'⏸ Duraklat'};
+ $('plStopB').onclick=()=>{if(PJ.st){PJ.st=null;J=pIK(PJ.x,PJ.y,PL.UP)||J;safeJ=J.slice();logM('Plotter: iş iptal edildi')}};
+ $('plClr').onclick=()=>{plClear();PL.info=''};
+ $('plPng').onclick=()=>{const a=document.createElement('a');a.download='plotter-cizim.png';a.href=PL.cv.toDataURL('image/png');a.click()}}
+
+// ---- konuşurken aynı anda yaz (Web Speech API) ----
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false,done=0;
+ const btn=()=>{$('plMic').textContent=on?'⏹ Dinlemeyi durdur':'🎤 Konuş, aynı anda yazsın';$('plMic').className=on?'r':'g'};
+ function stop(){on=false;PL.live=false;try{rec&&rec.stop()}catch(e){}btn()}
+ const lw=words=>{if(!words.length)return;const size=+$('plSz').value,k=size/9,c=PL.cur||{row:0,u:0},r=layoutText(words.join(' '),{size,slant:+$('plSl').value,jit:$('plJt').value/100,w:PL.W-2*PL.MG,h:PL.H-2*PL.MG,row:c.row,u:c.u>0?c.u+3.4*k:0});
+  PL.cur={row:r.row,u:r.u};plRun(r.strokes.map(s=>s.map(p=>[PL.X0+PL.MG+p[0],PL.Y1-PL.MG+p[1]])),$('plPen').value=='pencil'?'black':$('plPen').value,'Canlı yazı',true);
+  if(r.over){logM('Plotter: sayfa doldu, dinleme durdu. "Kağıdı yenile" ile devam et','w');stop()}};
+ $('plMic').onclick=()=>{if(on)return stop();if(!SR){$('plInfo').textContent='Bu tarayıcı konuşma tanımayı desteklemiyor (Chrome, Edge veya Safari kullan).';return}
+  plEnsure();rec=new SR();rec.lang=$('plLang').value;rec.continuous=true;rec.interimResults=true;done=0;
+  rec.onresult=e=>{let fin='',itm='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else itm+=t+' '}
+   const W=q=>q.trim().split(/\s+/).filter(Boolean);
+   if(fin){lw(W(fin).slice(done));done=0}
+   if(itm){const w=W(itm);if(w.length-1>done){lw(w.slice(done,w.length-1));done=w.length-1}}
+   if(on)$('plInfo').textContent='🎤 '+(itm||fin)};
+  rec.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){$('plInfo').textContent='Mikrofon izni verilmedi.';stop()}};
+  rec.onend=()=>{if(on){try{rec.start()}catch(e){}}};
+  on=true;PL.live=true;btn();try{rec.start()}catch(e){}}}
 </script></body></html>
