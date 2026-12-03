@@ -2348,7 +2348,7 @@ function pLim(j){if(Math.abs(j[3])>.01||Math.abs(j[4])>.01)return'Plotter: 3 eks
  limErr=function(j){return ROB.cur=='plot'?pLim(j):L0(j)};armHit=function(j){return ROB.cur=='plot'?null:A0(j)};setJ=function(j){if(ROB.cur=='plot')plotPose(j);else S0(j)}}
 // ---- 3B model ----
 const pG=new THREE.Group();pG.position.y=.05;sc.add(pG);pG.visible=false;
-const pWood=M(0xc9a36b,{roughness:.8,metalness:0}),pPen=M(0x16296b,{roughness:.4}),pTip=M(0x16296b,{roughness:.5});
+const pWood=M(0x39414a,{roughness:.5,metalness:.6}),pPen=M(0x16296b,{roughness:.4}),pTip=M(0x16296b,{roughness:.5});
 {const bd=dm(new THREE.BoxGeometry(7.8,.05,5.2),pWood,pG);bd.position.set(1.95,-.025,0);
  const cv=document.createElement('canvas');cv.width=PL.CW;cv.height=PL.CH;PL.cv=cv;PL.cx=cv.getContext('2d');
  PL.tex=new THREE.CanvasTexture(cv);PL.tex.anisotropy=8;PL.tex.minFilter=THREE.LinearFilter;if(THREE.sRGBEncoding)PL.tex.encoding=THREE.sRGBEncoding;
@@ -2356,16 +2356,38 @@ const pWood=M(0xc9a36b,{roughness:.8,metalness:0}),pPen=M(0x16296b,{roughness:.4
  const roll=dm(new THREE.CylinderGeometry(.22,.22,4.2,32),M(0xf4f4f0,{roughness:.9}),pG);roll.rotation.z=Math.PI/2;roll.position.set((PL.X0+PL.W/2)*S,.28,-(PL.Y1+30)*S);
  const bar=dm(new THREE.BoxGeometry(4.6,.08,.16),pWood,pG);bar.position.set((PL.X0+PL.W/2)*S,.5,-(PL.Y1+30)*S);
  [-1,1].forEach(s=>{const c=dm(new THREE.BoxGeometry(.16,.06,.5),dMt,pG);c.position.set((PL.X0+PL.W/2+s*PL.W/2)*S,.04,-(PL.Y1-10)*S)});
- const hs=dm(new THREE.BoxGeometry(2.3,.7,1.4),dWh,pG);hs.position.set(-.75,.35,0);
- const mo=dm(new THREE.CylinderGeometry(.34,.34,.5,28),dMt,pG);mo.position.set(-1.2,.95,0);const mb=dm(new THREE.CylinderGeometry(.18,.18,.06,20),dBl,pG);mb.position.set(-1.2,1.22,0)}
+ }
 {const sp=new THREE.SpotLight(0xfff4e0,1.2,0,1.0,.55,1);sp.position.set(3.2,6,1.8);sp.target.position.set(3.2,0,0);pG.add(sp);pG.add(sp.target);const pl2=new THREE.PointLight(0xffffff,.6,14);pl2.position.set(3.2,3.5,0);pG.add(pl2);
  const lb=dm(new THREE.BoxGeometry(3.4,.06,.18),M(0xffffff,{emissive:0xfff2cc,emissiveIntensity:1}),pG);lb.position.set(3.2,3.6,2.9);lb.castShadow=false}
-const pr=[0,1,2,3].map(()=>dcyl(6,dAl,pG,12)),pbar=[0,1,2,3].map(()=>dcyl(6,dAl,pG,12)),ppin=dcyl(9,dMt,pG,16),pCol=dcyl(26,dMt,pG,32),pPlate=dm(new THREE.BoxGeometry(76*S,6*S,76*S),dWh,pG),penB=dcyl(5.5,pPen,pG,14),penT=dcyl(1.6,pTip,pG,8),penC=dcyl(6.5,dMt,pG,14);
-function plotPose(j){const q1=j[0]*D,q2=(j[0]+j[1])*D,z=j[2],c1=Math.cos(q1),s1=Math.sin(q1),c2=Math.cos(q2),s2=Math.sin(q2),E=[PL.L1*c1,PL.L1*s1],T=[E[0]+PL.L2*c2,E[1]+PL.L2*s2],o=26,h1=72,h2=108,n1=[-s1,c1],n2=[-s2,c2],O=[0,0],a=(P,n,k,h)=>[P[0]+n[0]*k,P[1]+n[1]*k,h];
- dplace(pr[0],a(O,n1,o,h1),a(E,n1,o,h1));dplace(pr[1],a(O,n1,-o,h1),a(E,n1,-o,h1));dplace(pr[2],a(E,n2,o,h2),a(T,n2,o,h2));dplace(pr[3],a(E,n2,-o,h2),a(T,n2,-o,h2));
- dplace(pbar[0],a(O,n1,o,h1),a(O,n1,-o,h1));dplace(pbar[1],a(E,n1,o,h1),a(E,n1,-o,h1));dplace(pbar[2],a(E,n2,o,h2),a(E,n2,-o,h2));dplace(pbar[3],a(T,n2,o,h2),a(T,n2,-o,h2));
- dplace(ppin,[E[0],E[1],h1],[E[0],E[1],h2]);dplace(pCol,[0,0,0],[0,0,h1+12]);pPlate.position.set(T[0]*S,(h2+4)*S,-T[1]*S);
- dplace(penB,[T[0],T[1],z+14],[T[0],T[1],z+120]);dplace(penT,[T[0],T[1],z],[T[0],T[1],z+14]);dplace(penC,[T[0],T[1],z+120],[T[0],T[1],z+128])}
+const pAl=M(0xc3c9cf,{metalness:.9,roughness:.25}),pDk=M(0x1c2025,{metalness:.55,roughness:.45}),pSt=M(0x7d868f,{metalness:.8,roughness:.4}),pYel=M(0xf2b705,{roughness:.5}),pOr=M(0xe85d04,{roughness:.4}),pBl=M(0x1b5fb4,{metalness:.55,roughness:.35}),pRd=M(0xd62828,{roughness:.4}),pGn=M(0x22e06b,{emissive:0x22e06b,emissiveIntensity:.9});
+function pbeam(m,A,B){const a=w3(A),b=w3(B),d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length()||1e-6;d.divideScalar(l);const x=new THREE.Vector3(0,1,0).cross(d);if(x.lengthSq()<1e-6)x.set(1,0,0);x.normalize();const z=new THREE.Vector3().crossVectors(x,d);
+ m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.scale.set(1,l,1);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,d,z))}
+const pbm=(w,h,mat,par)=>dm(new THREE.BoxGeometry(w*S,1,h*S),mat,par||pG);
+// sabit gövde: taban plakası, döküm gövde, servo motorlar, acil stop, etiket
+{const bx=(w,h,d,mat,x,y,z)=>{const m=dm(new THREE.BoxGeometry(w*S,h*S,d*S),mat,pG);m.position.set(x*S,z*S,-y*S);return m},cl=(r,h,mat,x,y,z,seg)=>{const m=dm(new THREE.CylinderGeometry(r*S,r*S,h*S,seg||24),mat,pG);m.position.set(x*S,z*S,-y*S);return m};
+ bx(330,14,236,pSt,-60,0,7);bx(210,16,156,pYel,-85,0,22);bx(200,44,150,pDk,-85,0,52);bx(204,5,154,pSt,-85,0,76.5);
+ [[-205,-108],[85,-108],[-205,108],[85,108]].forEach(c=>{cl(8,6,pAl,c[0],c[1],17,6)});
+ cl(42,70,pSt,0,0,49);cl(30,10,pAl,0,0,86);
+ [-38,38].forEach(y=>{cl(26,46,pDk,-135,y,102);cl(27,6,pOr,-135,y,81);cl(15,6,pAl,-135,y,128)});
+ cl(22,8,pYel,-150,0,81);cl(14,12,pRd,-150,0,89);cl(5,4,pGn,-40,-55,80);
+ const c=document.createElement('canvas');c.width=512;c.height=160;const x=c.getContext('2d');x.fillStyle='#1c2025';x.fillRect(0,0,512,160);
+ x.fillStyle='#f2b705';x.fillRect(0,118,512,42);x.fillStyle='#111';for(let i=-4;i<20;i++){x.beginPath();x.moveTo(i*34,160);x.lineTo(i*34+17,160);x.lineTo(i*34+51,118);x.lineTo(i*34+34,118);x.fill()}
+ x.fillStyle='#fff';x.font='bold 54px Arial';x.textAlign='center';x.fillText('S.H.N L.A.B.S',256,58);x.fillStyle='#f2b705';x.font='bold 26px Arial';x.fillText('PLOT-2R · INDUSTRIAL PLOTTER',256,98);
+ const lt=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)lt.encoding=THREE.sRGBEncoding;const lp=dm(new THREE.PlaneGeometry(190*S,59*S),new THREE.MeshStandardMaterial({map:lt,roughness:.5}),pG);lp.position.set(-85*S,52*S,76*S)}
+const pL1=[pbm(26,16,pAl),pbm(26,16,pAl)],pL2=[pbm(26,16,pAl),pbm(26,16,pAl)],pX=[0,1,2,3].map(()=>pbm(16,16,pDk)),pCh=[pbm(18,12,pDk),pbm(18,12,pDk)],
+ pHub=[dcyl(34,pSt,pG,28),dcyl(30,pSt,pG,28),dcyl(30,pSt,pG,28),dcyl(22,pSt,pG,24)],pPin=dcyl(13,pAl,pG,16),pEM=dcyl(24,pDk,pG,24),pEMr=dcyl(25,pBl,pG,24),pEMc=dcyl(14,pAl,pG,16);
+const pCar=new THREE.Group();pG.add(pCar);
+{const cb=(w,h,d,mat,x,y,z)=>{const m=dm(new THREE.BoxGeometry(w*S,h*S,d*S),mat,pCar);m.position.set(x*S,z*S,-y*S)},cc=(r,h,mat,x,y,z,seg)=>{const m=dm(new THREE.CylinderGeometry(r*S,r*S,h*S,seg||20),mat,pCar);m.position.set(x*S,z*S,-y*S)};
+ cb(96,14,72,pAl,0,0,146);[[-38,-27],[38,-27],[-38,27],[38,27]].forEach(c=>cc(4.5,5,pDk,c[0],c[1],155,8));cc(9,34,pAl,0,0,170);cc(15,50,pBl,36,0,178);cc(15.5,5,pOr,36,0,196);cc(8,8,pAl,36,0,206,12)}
+const pPenB=dcyl(5.5,pPen,pCar,14),pPenT=dcyl(1.6,pTip,pCar,8),pPenC=dcyl(6.5,pDk,pCar,14),pClamp=dcyl(10,pDk,pCar,16),pLRod=dcyl(3,pAl,pCar,8),pArm=pbm(12,10,pDk,pCar);
+function plotPose(j){const q1=j[0]*D,q2=(j[0]+j[1])*D,z=j[2],c1=Math.cos(q1),s1=Math.sin(q1),c2=Math.cos(q2),s2=Math.sin(q2),E=[PL.L1*c1,PL.L1*s1],T=[E[0]+PL.L2*c2,E[1]+PL.L2*s2],o=30,h1=96,h2=128,n1=[-s1,c1],n2=[-s2,c2],O=[0,0],a=(P,n,k,h)=>[P[0]+n[0]*k,P[1]+n[1]*k,h];
+ pbeam(pL1[0],a(O,n1,o,h1),a(E,n1,o,h1));pbeam(pL1[1],a(O,n1,-o,h1),a(E,n1,-o,h1));pbeam(pL2[0],a(E,n2,o,h2),a(T,n2,o,h2));pbeam(pL2[1],a(E,n2,-o,h2),a(T,n2,-o,h2));
+ pbeam(pX[0],a(O,n1,o,h1),a(O,n1,-o,h1));pbeam(pX[1],a(E,n1,o,h1),a(E,n1,-o,h1));pbeam(pX[2],a(E,n2,o,h2),a(E,n2,-o,h2));pbeam(pX[3],a(T,n2,o,h2),a(T,n2,-o,h2));
+ pbeam(pCh[0],a(O,n1,-o-26,h1+2),a(E,n1,-o-26,h1+2));pbeam(pCh[1],a(E,n2,o+26,h2+2),a(T,n2,o+26,h2+2));
+ dplace(pHub[0],[0,0,h1-11],[0,0,h1+11]);dplace(pHub[1],[E[0],E[1],h1-11],[E[0],E[1],h1+11]);dplace(pHub[2],[E[0],E[1],h2-11],[E[0],E[1],h2+11]);dplace(pHub[3],[T[0],T[1],h2-9],[T[0],T[1],h2+9]);
+ dplace(pPin,[E[0],E[1],h1],[E[0],E[1],h2]);dplace(pEM,[E[0],E[1],h2+11],[E[0],E[1],h2+51]);dplace(pEMr,[E[0],E[1],h2+11],[E[0],E[1],h2+17]);dplace(pEMc,[E[0],E[1],h2+51],[E[0],E[1],h2+57]);
+ pCar.position.set(T[0]*S,0,-T[1]*S);
+ dplace(pPenB,[0,0,z+12],[0,0,z+112]);dplace(pPenT,[0,0,z],[0,0,z+12]);dplace(pPenC,[0,0,z+112],[0,0,z+122]);dplace(pClamp,[0,0,z+50],[0,0,z+82]);dplace(pLRod,[36,0,z+66],[36,0,160]);pbeam(pArm,[0,0,z+66],[36,0,z+66])}
 // ---- kağıt / mürekkep ----
 const PCOL={blue:['#16296b',1.7,.95,0x16296b],black:['#15171a',2.2,.95,0x15171a],pencil:['#2b2b2e',1.5,.2,0x55585c]};
 function plClear(){const x=PL.cx;x.fillStyle='#f7f5ee';x.fillRect(0,0,PL.CW,PL.CH);for(let i=0;i<2500;i++){x.fillStyle='rgba(120,110,90,'+(Math.random()*.035)+')';x.fillRect(Math.random()*PL.CW,Math.random()*PL.CH,2,2)}PL.last=null;PL.cur={row:0,u:0};PL.tex.needsUpdate=true}
