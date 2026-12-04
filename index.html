@@ -1889,9 +1889,9 @@ function wGenProgram(){const L=["' === ATÖLYE: kendi parçaların için otomati
 Object.defineProperty(SAMP,11,{get:()=>wGenProgram(),configurable:true,enumerable:true});
 $('smp').add(new Option('Atölye: kendi parçalarım + dikişlerim','11'));
 // ---- arayüz ----
-{const tabs=document.querySelector('.tabs'),tb=document.createElement('button');tb.dataset.p='6';tb.textContent='🛠 Atölye';tb.style.display='none';tabs.appendChild(tb);window.wTabBtn=tb;
- tb.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==tb));document.querySelectorAll('.pg').forEach((pp,i)=>pp.classList.toggle('on',i==6))};
- const pg=document.createElement('div');pg.className='pg';pg.id='pg6';
+{const tabs=document.querySelector('.tabs'),tb=document.createElement('button');tb.dataset.p='7';tb.textContent='🛠 Atölye';tb.style.display='none';tabs.appendChild(tb);window.wTabBtn=tb;
+ tb.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==tb));document.querySelectorAll('.pg').forEach((pp,i)=>pp.classList.toggle('on',i==7))};
+ const pg=document.createElement('div');pg.className='pg';pg.id='pg7';
  pg.innerHTML=`<div class="card"><b>🛠 Atölye — kendi parçanı oluştur, kaynat</b><div style="font-size:12px;opacity:.8;margin:3px 0">Parça ekle, X/Y (mm, masa merkezine göre), yükseklik (Z), açı ve boyutları yaz. Sonra iki parçanın birleştiği kenara dikiş ekle; program noktaları otomatik çıkar.</div>
 <div class="row"><select id="wpT">${Object.keys(WTYPE).map(k=>`<option value="${k}">${WTYPE[k].n}</option>`).join('')}</select><button id="wpAdd">+ Parça ekle</button><button id="wpEx1">Örnek: alın</button><button id="wpEx2">Örnek: T / köşe</button><button id="wpClr">Hepsini sil</button></div>
 <div id="wpList"></div>
