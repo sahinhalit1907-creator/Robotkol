@@ -1021,7 +1021,7 @@ END`];
 SAMP.splice(6,0,boardProgram());SAMP[7]=dartProgram();
 function defPos(){if(ROB.cur=='delta'){Object.keys(POS).forEach(k=>delete POS[k]);deltaPos();return}mkPos('P0',300,0,250);mkPos('P1',250,-150,100);mkPos('P2',250,-150,15);mkPos('P3',250,150,100);mkPos('P4',250,150,15);
  mkPos('P11',350,-5,120);mkPos('P12',395,40,120);mkPos('P13',350,85,120);mkPos('P14',350,40,150);mkPos('P5',250,285,100);mkPos('P6',250,285,15);mkPos('P7',350,150,100);mkPos('P8',350,150,15);mkPos('P9',380,60,130,jaw(380,60));mkPos('P10',380,60,15,jaw(380,60));mkPos('P17',380,60,45,jaw(380,60));mkPos('P18',380,60,75,jaw(380,60));mkPos('P15',380,-20,130,jaw(380,-20));mkPos('P16',380,-20,15,jaw(380,-20));mkPos('P19',380,-20,45,jaw(380,-20));mkPos('P20',380,-20,75,jaw(380,-20));retarget(false)}
-defPos();$('src').value="' Boş tezgâh. \"Sahne Ekle\" ile bir örnek sahne aç; modüller ve program otomatik yüklenir.";$('smp').value='3';
+window._bare=true;drawPT();$('src').value="' Boş tezgâh. \"Sahne Ekle\" ile bir örnek sahne aç; modüller ve program otomatik yüklenir.";$('smp').value='3';
 $('bLoad').onclick=()=>loadScene(+$('smp').value);
 $('bSave').onclick=()=>{try{localStorage.setItem('rvprog',$('src').value);localStorage.setItem('rvpos',JSON.stringify(POS));logM('Kaydedildi')}catch(e){logM('Kayıt başarısız','w')}};
 $('bRest').onclick=()=>{try{const s=localStorage.getItem('rvprog');if(s){$('src').value=s;Object.assign(POS,JSON.parse(localStorage.getItem('rvpos')||'{}'));drawPT();logM('Yüklendi')}}catch(e){}};
@@ -1050,7 +1050,7 @@ $('pClr').onclick=()=>{for(let i=parts.length-1;i>=0;i--)if(!parts[i].held&&!par
 function pickPt(){const f=modPos('pist'),th=pistG.rotation.y;return[f[0]-Math.sin(th)*PICK_S,f[1]+Math.cos(th)*PICK_S]}
 function jaw(x,y,rot=0){let r=90+rot-Math.atan2(y,x)/D;return((r+90)%180+180)%180-90}
 function retarget(warn=true){if(ROB.cur=='delta')return;window._lockSkip=0;const f=pickPt(),n=modPos('n1'),b=modPos('belt'),hz=PS.h/2,hn=Math.max(hz,19),bj=jaw(b[0],b[1],beltG.rotation.y/D);
- mkPos('P1',f[0],f[1],100);mkPos('P2',f[0],f[1],hz);mkPos('P3',n[0],n[1],100);mkPos('P4',n[0],n[1],hn);mkPos('P5',b[0],b[1],100,bj);mkPos('P6',b[0],b[1],hz,bj);{const n2=modPos('n2');mkPos('P7',n2[0],n2[1],100);mkPos('P8',n2[0],n2[1],hn)}if(PRES.board){const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th);BPLAN.pts.forEach(p=>mkPos(p.n,b[0]+p.u*c-p.v*n,b[1]+p.u*n+p.v*c,p.z))}
+ if(!window._bare||['feed','pist','n1','n2','belt'].some(k=>PRES[k])){mkPos('P1',f[0],f[1],100);mkPos('P2',f[0],f[1],hz);mkPos('P3',n[0],n[1],100);mkPos('P4',n[0],n[1],hn);mkPos('P5',b[0],b[1],100,bj);mkPos('P6',b[0],b[1],hz,bj);{const n2=modPos('n2');mkPos('P7',n2[0],n2[1],100);mkPos('P8',n2[0],n2[1],hn)}}if(PRES.board){const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th);BPLAN.pts.forEach(p=>mkPos(p.n,b[0]+p.u*c-p.v*n,b[1]+p.u*n+p.v*c,p.z))}
  if(PRES.flag){const fl=modPos('flag');mkPos('P21',fl[0],fl[1],200);mkPos('P22',fl[0],fl[1],110);mkPos('P23',fl[0],fl[1],260);mkPos('P24',fl[0],fl[1]-110,280,-30);mkPos('P25',fl[0],fl[1]+110,280,30)}
  if(PRES.dboard)planDart();if(PRES.dstand)planStand();if(DBLK)planBlocks();if(PRES.wtab)planWeld();drawPT();if(window._lockSkip&&warn)logM('Korumalı (🔒) '+window._lockSkip+' nokta modül hesabıyla değiştirilmedi','i');
  if(warn)[['pist',f],['n1',n],['belt',b]].forEach(([k,q])=>{if(!PRES[k])return;const r=Math.hypot(q[0],q[1]);if(r<reach[0]||r>reach[1])logM(`Uyarı: ${MODS[k].n} erişim dışı (r=${r.toFixed(0)} mm, erişim ${reach[0].toFixed(0)}–${reach[1].toFixed(0)} mm)`,'w')})}
@@ -2730,7 +2730,7 @@ spawn=function(){const n=parts.length,r=_spawn.apply(this,arguments);
  if(arguments.length&&!running&&!motion&&parts.length>n){const q=parts[parts.length-1];if(!q.chess){if(BASE)BASE.parts.push(ent(q));else snap0()}}return r};
 spawn.n=_spawn.n;
 // sahne yüklenince yeni başlangıç kaydı
-const _l2=loadScene2;loadScene2=function(){const r=_l2.apply(this,arguments);snap0();return r};
+const _l2=loadScene2;loadScene2=function(){window._bare=false;const r=_l2.apply(this,arguments);snap0();return r};
 // kayıt hiç yoksa ilk çalıştırmadan hemen önce al
 const _start=start;start=function(){if(!BASE&&mode!='TEACH')snap0();return _start.apply(this,arguments)};
 // kullanıcı silmeleri başlangıç kaydından da düşsün
