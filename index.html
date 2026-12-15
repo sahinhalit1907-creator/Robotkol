@@ -86,7 +86,7 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 </style></head><body>
 <header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v22 · Kaynak + Atölye + Delta + Plotter · ŞOV-4</small>
 <span>Çevrim: <b id="cyc" style="flex:none">0.0</b> s</span>
-<button class="g" id="bScene2">➕ Sahne Ekle</button><button class="g" id="bStart">START</button><button class="y" id="bStop">STOP</button><button class="r" id="bEs">ACİL STOP</button></header>
+<button class="g" id="bScene2">➕ Sahne Ekle</button><button class="y" id="bSceneRst" title="Parçalar ve robot ilk haline döner; noktalar ve program kalır">↺ SAHNEYİ RESETLE</button><button class="g" id="bStart">START</button><button class="y" id="bStop">STOP</button><button class="r" id="bEs">ACİL STOP</button></header>
 <div class="wrap"><div>
 <div id="cv"><div id="dhud" style="display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.72);color:#fff;border-radius:8px;padding:4px 8px;font:12px system-ui;text-align:right;pointer-events:none"><b id="dtxt">🎯 Dart — Toplam 0 · Atış 0</b><br><span id="dlast">Son atış: –</span><br><button id="dreset" style="padding:2px 8px;font-size:11px;pointer-events:auto">Sıfırla</button></div><div id="chud" style="display:none;position:absolute;right:8px;top:8px;z-index:6;background:rgba(15,20,26,.75);color:#fff;border-radius:8px;padding:4px 8px;font:12px system-ui;text-align:right;pointer-events:none;max-width:58%"></div><div id="cams"><button data-c="0" title="Genel İstasyon" aria-label="Genel İstasyon">🏭</button><button data-c="1" title="Robot &amp; Gripper" aria-label="Robot &amp; Gripper">🤖</button><button data-c="2" title="Sıfırla" aria-label="Sıfırla">⟲</button><button id="bFs" title="Tam ekran" aria-label="Tam ekran">⛶</button></div><div id="hud"><div class="lcd" id="lcd"></div><div class="io">DO <span id="dos"></span> DI <span id="dis"></span></div></div></div>
 </div><div>
@@ -106,6 +106,7 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 </div></div>
 <div class="jogc" id="jog"></div></div>
 <div class="fn"><button id="bHome">HOME</button><button id="bRec">POS RECORD</button><button id="bMod">MODIFY POS</button><button id="bDel">SİL</button><button id="bDelAll" class="r">TÜMÜNÜ SİL</button><button id="bGo">P→ GİT</button><button id="bStepGo">ADIM ▶</button></div>
+<div class="fn"><input id="pnm" maxlength="30" placeholder="Seçili noktaya ad ver (örn. Orta Nokta)" style="flex:1;min-width:0"><button id="bNm" class="g">✎ AD VER</button></div>
 <div class="fn io"><button id="bOpen">HOPEN</button><button id="bClose">HCLOSE</button><button id="bG1" class="on">Tutucu 1</button><button id="bG2">Tutucu 2</button><button id="bDo1">DO1 İtici</button><button id="bDo2">DO2 Konveyör ▶</button><button id="bDo3">DO3 Ters ◀</button><button id="bAdd">Parça Ekle</button><button id="bLines">〰 Çizgiler: Açık</button><button id="bSnd">🔊 Ses: Açık</button></div>
 </div></div>
 <div class="pg" id="pg1"><div class="card">
@@ -554,7 +555,7 @@ new ResizeObserver(rs).observe(cv);
 let J=[0,30,70,-100,0],servo=false,mode='TEACH',coord='JOINT',jov=30,spd=40,acc=[50,50],jog=null,motion=null,dly=0,waitIO=null;
 let DO=[0,0,0,0],DI=[0,0,0,0,0,0,0,0],C=[0,0,0,0],running=false,pc=0,prog=[],labels={},fors=[],cyc=0,selPos=null,stepReq=false,alarm=false;
 let POS={};var DB=[0,0],CTX={},CUR='',ACT='';
-function mkPos(n,x,y,z,r=0){if(POS[n]&&POS[n].u){window._lockSkip=(window._lockSkip||0)+1;return}const j=IK(x,y,z,r);POS[n]={x,y,z,j}}
+function mkPos(n,x,y,z,r=0){if(POS[n]&&POS[n].u){window._lockSkip=(window._lockSkip||0)+1;return}const j=IK(x,y,z,r),nm=POS[n]&&POS[n].nm;POS[n]={x,y,z,j};if(nm)POS[n].nm=nm}
 function logM(t,c='i'){const d=document.createElement('div');d.className=c;d.textContent=`[${cyc.toFixed(1)}${window.CURT||''}] ${t}`;
  [$('log'),$('log2')].forEach((l,i)=>{const e=i?d.cloneNode(true):d;l.appendChild(e);l.scrollTop=1e9;if(l.children.length>120)l.removeChild(l.firstChild)})}
 function err(t){logM('ALARM: '+t,'e');alarm=true;running=false;motion=null;beep(880,.25,'square',.12);setTimeout(()=>beep(660,.3,'square',.12),260)}
@@ -650,8 +651,9 @@ $('jovrd').oninput=e=>{jov=+e.target.value;$('jv').textContent=jov};
 $('bServo').onclick=()=>{servo=!servo;alarm=false;const b=$('bServo');b.textContent=servo?'SERVO ON':'SERVO OFF';b.className=(servo?'g':'r')+' c servo';logM(servo?'SERVO ON':'SERVO OFF');beep(servo?660:330,.15)};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==b));logM('Mod: '+mode);if(mode=='PLAY'){alarm=false;if(running)return;if(pc>=prog.length)pc=0;start()}else if(mode!='STEP'){running=false}});
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.p==4){mParts();mFill()}document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.pg').forEach((p,i)=>p.classList.toggle('on',i==b.dataset.p))});
-function recPos(over){const p=FK(J);let n=over;if(!n){let k=1;while(POS['P'+k])k++;n='P'+k}POS[n]={x:p[0],y:p[1],z:p[2],j:J.slice(),u:1};selPos=n;logM(`${n} kaydedildi (korumalı)`);drawPT()}
-$('bRec').onclick=()=>recPos();$('bMod').onclick=()=>selPos?recPos(selPos):logM('Poz seçili değil','w');
+function recPos(over){const p=FK(J);let n=over;if(!n){let k=1;while(POS['P'+k])k++;n='P'+k}const nm0=POS[n]&&POS[n].nm;POS[n]={x:p[0],y:p[1],z:p[2],j:J.slice(),u:1};if(nm0)POS[n].nm=nm0;selPos=n;logM(`${n} kaydedildi (korumalı)`);drawPT()}
+function setPN(){if(!selPos||!POS[selPos])return logM('Önce tablodan bir nokta seç','w');const v=$('pnm').value.trim();if(v)POS[selPos].nm=v;else delete POS[selPos].nm;drawPT();logM(v?`${selPos} adı: ${v}`:`${selPos} adı silindi`)}
+$('bNm').onclick=setPN;$('pnm').onkeydown=e=>{if(e.key=='Enter')setPN()};$('bRec').onclick=()=>recPos();$('bMod').onclick=()=>selPos?recPos(selPos):logM('Poz seçili değil','w');
 $('bDelAll').onclick=()=>{const n=Object.keys(POS).length;if(!n)return logM('Silinecek pozisyon yok','w');$('cfmT').textContent=n+' pozisyonun TAMAMI silinsin mi?';$('cfm').style.display='flex'};
 $('cfmN').onclick=()=>$('cfm').style.display='none';
 $('cfmY').onclick=()=>{const n=Object.keys(POS).length;Object.keys(POS).forEach(k=>delete POS[k]);selPos=null;drawPT();$('cfm').style.display='none';logM(n+' pozisyon silindi')};
@@ -661,8 +663,8 @@ $('bHome').onclick=()=>{if(servo&&!motion)startPTP([0,30,70,-100,0])};
 $('bOpen').onclick=()=>{gripTo(1);DO[0]=0;release()};$('bClose').onclick=()=>{gripTo(0);DO[0]=1;if(!tryGrab())logM('Parça yok','w')};
 $('bDo1').onclick=()=>DO[1]^=1;
 function drawPT(){const t=$('pt');t.innerHTML='';Object.keys(POS).sort((a,b)=>a.slice(1)-b.slice(1)).forEach(n=>{const p=POS[n];if(p.hid)return;const tr=document.createElement('tr');if(n==selPos)tr.className='sel';
- tr.innerHTML=`<td>${n}${p.u?' 🔒':''}</td><td>${p.x.toFixed(0)}</td><td>${p.y.toFixed(0)}</td><td>${p.z.toFixed(0)}</td><td>${p.j?p.j[4].toFixed(0):'✖'}</td><td>${(-90).toFixed(0)}</td><td>${p.j?p.j[0].toFixed(0):'erişilemez'}</td>`;
- tr.onclick=()=>{selPos=n;drawPT()};t.appendChild(tr)})}
+ tr.innerHTML=`<td>${n}${p.u?' 🔒':''}${p.nm?'<br><small style="color:#7fd0ff">'+String(p.nm).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</small>':''}</td><td>${p.x.toFixed(0)}</td><td>${p.y.toFixed(0)}</td><td>${p.z.toFixed(0)}</td><td>${p.j?p.j[4].toFixed(0):'✖'}</td><td>${(-90).toFixed(0)}</td><td>${p.j?p.j[0].toFixed(0):'erişilemez'}</td>`;
+ tr.onclick=()=>{selPos=n;$('pnm').value=p.nm||'';drawPT()};tr.ondblclick=()=>{$('pnm').focus();$('pnm').select()};t.appendChild(tr)})}
 const SAMP=[`' Pick & Place (çarpışmasız): piston parçayı tüpten çıkarır, robot BOŞ nest'e koyar
 ' DI0 alım noktasında parça | DI1 nest1 dolu | DI2 tutucuda parça | DI4 nest2 dolu | DI5 tüpte parça
 SPD 60
@@ -1074,7 +1076,7 @@ function partAt(e){const r=R.domElement.getBoundingClientRect();rc.setFromCamera
  const hits=rc.intersectObjects(parts.filter(q=>q.m).map(q=>q.m),true);if(!hits.length)return null;let o=hits[0].object;while(o){const q=parts.find(p=>p.m===o);if(q)return q;o=o.parent}return null}
 function delPart(q){if(q.held){logM('Tutucudaki parça silinemez; önce bırak (OPEN)','w');return}
  if(q.chess){logM('Satranç taşları oyun tarafından yönetilir; silmek için "Yeni oyun" kullan','w');return}
- const k=parts.indexOf(q);if(k<0)return;sc.remove(q.m);try{q.m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}catch(x){}parts.splice(k,1);
+ const k=parts.indexOf(q);if(k<0)return;sc.remove(q.m);try{q.m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}catch(x){}parts.splice(k,1);window._baseDrop&&window._baseDrop([q]);
  if(typeof selPart!=='undefined'&&selPart===q)selPart=null;mSig='';try{mParts();mFill()}catch(x){}logM('Parça #'+q.id+' silindi')}
 cv.addEventListener('contextmenu',e=>{const q=partAt(e);if(q){e.preventDefault();e.stopPropagation();delPart(q)}},true);
 {let lp=null;const clr=()=>{if(lp){clearTimeout(lp.t);lp=null}};
@@ -2714,4 +2716,47 @@ window.PSCN=SCN.length-1;SAMP[window.PSCN]=plotProgram();$('smp').add(new Option
   rec.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){$('plInfo').textContent='Mikrofon izni verilmedi.';stop()}};
   rec.onend=()=>{if(on){try{rec.start()}catch(e){}}};
   on=true;PL.live=true;btn();try{rec.start()}catch(e){}}}
+
+// ---------- Sahneyi resetle (parçalar + robot ilk hal; noktalar ve program kalır) ----------
+(function(){
+let BASE=null;
+const cp=q=>{const o={};for(const k in q){if(k=='m')continue;const v=q[k];o[k]=Array.isArray(v)?v.slice():v}return o};
+const ent=q=>({q,st:cp(q),pos:q.m.position.clone(),quat:q.m.quaternion.clone(),scl:q.m.scale.clone(),vis:q.m.visible});
+function snap0(){BASE={parts:parts.filter(q=>!q.chess).map(ent),J:J.slice()}}
+window._baseDrop=list=>{if(BASE)BASE.parts=BASE.parts.filter(e=>!list.includes(e.q))};
+// kullanıcı/sahne parça eklediğinde başlangıç kaydına ekle (besleyicinin otomatik ürettikleri hariç)
+const _spawn=spawn;
+spawn=function(){const n=parts.length,r=_spawn.apply(this,arguments);
+ if(arguments.length&&!running&&!motion&&parts.length>n){const q=parts[parts.length-1];if(!q.chess){if(BASE)BASE.parts.push(ent(q));else snap0()}}return r};
+spawn.n=_spawn.n;
+// sahne yüklenince yeni başlangıç kaydı
+const _l2=loadScene2;loadScene2=function(){const r=_l2.apply(this,arguments);snap0();return r};
+// kayıt hiç yoksa ilk çalıştırmadan hemen önce al
+const _start=start;start=function(){if(!BASE&&mode!='TEACH')snap0();return _start.apply(this,arguments)};
+// kullanıcı silmeleri başlangıç kaydından da düşsün
+function wrapDel(id){const f=$(id).onclick;$(id).onclick=function(){const before=parts.slice();const r=f.apply(this,arguments);window._baseDrop(before.filter(q=>!parts.includes(q)));return r}}
+wrapDel('pClr');wrapDel('mDelB');
+function runReset(ids){running=false;motion=null;pc=0;fors=[];cyc=0;alarm=false;waitIO=null;dly=0;jog=null;stepReq=false;
+ const p=POS.P0&&POS.P0.j&&!limErr(POS.P0.j)?POS.P0.j:(!ids&&BASE?BASE.J:null);if(p)J=p.slice()}
+function doReset(){
+ const ids=window.DUAL&&window.DIDS?window.DIDS.slice():null,keep=ACT||CUR;
+ if(ids){ids.forEach(id=>{useCtx(id);runReset(ids)});useCtx(keep)}else runReset(null);
+ gTarget=1;DO.fill(0);DI.fill(0);C.fill(0);beltDir=1;spawnT=0;prevTip=null;if(typeof tipV!=='undefined'){tipV[0]=tipV[1]=tipV[2]=0}
+ let n=0;
+ if(BASE){
+  const keepSet=new Set(BASE.parts.map(e=>e.q));
+  for(let k=parts.length-1;k>=0;k--){const q=parts[k];if(q.chess||keepSet.has(q))continue;sc.remove(q.m);try{q.m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}catch(x){}parts.splice(k,1)}
+  BASE.parts.forEach(e=>{const q=e.q;for(const k in q)if(k!='m'&&!(k in e.st))delete q[k];Object.assign(q,cp(e.st));
+   if(q.m.parent!==sc)sc.add(q.m);q.m.position.copy(e.pos);q.m.quaternion.copy(e.quat);q.m.scale.copy(e.scl);q.m.visible=e.vis;if(!parts.includes(q))parts.push(q);n++})}
+ try{trail.geometry.setDrawRange(0,0);tc=0}catch(e){}
+ try{if(ROB.cur=='weld')weldReset()}catch(e){}
+ try{if(ROB.cur=='plot'){plClear();if(typeof PJ!=='undefined')PJ.st=null}}catch(e){}
+ try{if(PRES.board)inkClear()}catch(e){}
+ try{if(PRES.dboard){DS.total=0;DS.n=0;DS.last='–';dartHud()}}catch(e){}
+ try{if(CH.on)chNew()}catch(e){}
+ {const b=document.querySelector('[data-m="TEACH"]');if(b&&mode!='TEACH')b.click()}
+ mSig='';try{mParts();mFill()}catch(e){}try{drawPT();ghostUpd()}catch(e){}
+ logM('Sahne resetlendi: robot ve '+n+' parça ilk haline döndü'+(BASE?'':' (parça başlangıç kaydı yok)')+' · noktalar ve program korundu · AUTO\'ya basınca program ilk adımdan çalışır')}
+$('bSceneRst').onclick=doReset;
+})();
 </script></body></html>
