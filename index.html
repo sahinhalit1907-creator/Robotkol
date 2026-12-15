@@ -84,7 +84,7 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 #chB .c[data-rk]::before{content:attr(data-rk);position:absolute;left:2px;top:1px;font:700 9px system-ui;opacity:.65;color:#222}#chB .c[data-fl]::after{content:attr(data-fl);position:absolute;right:2px;bottom:0;font:700 9px system-ui;opacity:.65;color:#222}
 #chHist{white-space:pre-wrap;font-size:11px;margin-top:6px}
 </style></head><body>
-<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v19 · Kaynak + Atölye + Delta + Plotter</small>
+<header><b>Mitsubishi RV-2AJ · Robot Programlama &amp; Teach Pendant</b> <small style="opacity:.75;font-weight:600">v22 · Kaynak + Atölye + Delta + Plotter · ŞOV-4</small>
 <span>Çevrim: <b id="cyc" style="flex:none">0.0</b> s</span>
 <button class="g" id="bScene2">➕ Sahne Ekle</button><button class="g" id="bStart">START</button><button class="y" id="bStop">STOP</button><button class="r" id="bEs">ACİL STOP</button></header>
 <div class="wrap"><div>
@@ -221,6 +221,7 @@ sc.add(new THREE.HemisphereLight(0xffffff,0x778899,.9));const dl=new THREE.Direc
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.2},o));
 let cur=sc;function box(w,h,d,m,x=0,y=0,z=0,p=cur){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);if(p===cur&&cur!==sc)b.position.sub(cur.position);p.add(b);return b}
 function cyl(r,h,m,x=0,y=0,z=0,p=cur,rz=0){const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),m);b.position.set(x,y,z);if(p===cur&&cur!==sc)b.position.sub(cur.position);b.rotation.x=rz;p.add(b);return b}
+var TX0=-600,TX1=1000,BLX=1;
 const floor=box(60,.2,60,M(0xdfe3e7),0,-8.1,0);
 const alu=M(0xb9c0c8,{metalness:.7}),dk=M(0x2b3138),wh=M(0xf1f3f5);
 box(16,.3,8,M(0x9aa3ad,{metalness:.6}),2,-.15,0);
@@ -309,7 +310,7 @@ function setMod(k,x,y){x=Math.max(-500,Math.min(950,x));y=Math.max(-380,Math.min
 function getRot(k){const q=partOf(k);return q?Math.round((q.rot||0)/D):MODS[k]?Math.round(MODS[k].g.rotation.y/D):0}
 function setRot(k,deg){const q=partOf(k);if(q){q.rot=deg*D;q.m.rotation.y=q.rot}else if(MODS[k]){MODS[k].g.rotation.y=deg*D;if(k=='chess'&&typeof CH!=='undefined')chessMoved()}}
 var beltDir=1;// +1: ileri (DO2), -1: geri (DO3)
-function beltStart(){const b=modPos('belt'),a=MODS.belt.g.rotation.y,d=350*beltDir;return[b[0]+d*Math.cos(a),b[1]+d*Math.sin(a)]}
+function beltStart(){const b=modPos('belt'),a=MODS.belt.g.rotation.y,d=350*BLX*beltDir;return[b[0]+d*Math.cos(a),b[1]+d*Math.sin(a)]}
 let reach=[0,400],ring=null,RINGY=.09;
 function reachMap(z){let a=1e9,b=-1;for(let r=0;r<=480;r+=3){const j=IK(r,0,z,0);if(j&&!limErr(j)){a=Math.min(a,r);b=Math.max(b,r)}}reach=[a,b];
  if(ring){sc.remove(ring);ring.geometry.dispose()}
@@ -553,21 +554,24 @@ new ResizeObserver(rs).observe(cv);
 let J=[0,30,70,-100,0],servo=false,mode='TEACH',coord='JOINT',jov=30,spd=40,acc=[50,50],jog=null,motion=null,dly=0,waitIO=null;
 let DO=[0,0,0,0],DI=[0,0,0,0,0,0,0,0],C=[0,0,0,0],running=false,pc=0,prog=[],labels={},fors=[],cyc=0,selPos=null,stepReq=false,alarm=false;
 let POS={};var DB=[0,0],CTX={},CUR='',ACT='';
-function mkPos(n,x,y,z,r=0){const j=IK(x,y,z,r);POS[n]={x,y,z,j}}
+function mkPos(n,x,y,z,r=0){if(POS[n]&&POS[n].u){window._lockSkip=(window._lockSkip||0)+1;return}const j=IK(x,y,z,r);POS[n]={x,y,z,j}}
 function logM(t,c='i'){const d=document.createElement('div');d.className=c;d.textContent=`[${cyc.toFixed(1)}${window.CURT||''}] ${t}`;
  [$('log'),$('log2')].forEach((l,i)=>{const e=i?d.cloneNode(true):d;l.appendChild(e);l.scrollTop=1e9;if(l.children.length>120)l.removeChild(l.firstChild)})}
 function err(t){logM('ALARM: '+t,'e');alarm=true;running=false;motion=null;beep(880,.25,'square',.12);setTimeout(()=>beep(660,.3,'square',.12),260)}
 // ---------- Hareket ----------
+// ŞOV HIZI: delta elma sahnelerinde (DSHOW2) robot ve bant hızlanır
+function apF(){return window.DSHOW2?(window.APFAST||2):1}
+function apB(){return window.DSHOW2?(window.APBELT||1.3):1}
 function startPTP(jt){const d=Math.max(...jt.map((v,i)=>Math.abs(v-J[i])));const e=limErr(jt);if(e)return err(e);
  {const jj=J.slice();for(let i=1;i<20;i++){const e2=limErr(jj.map((v,k)=>v+(jt[k]-v)*i/20));if(e2)return err('Yol üzerinde: '+e2)}}
- const j0=J.slice(),sp=(ROB.cur=='delta'?340:180)*(acc[0]/100*.5+.5);motion={dur:Math.max(.05,d/sp),t:0,fn:t=>j0.map((v,i)=>v+(jt[i]-v)*t)};
+ const j0=J.slice(),sp=(ROB.cur=='delta'?340:180)*(acc[0]/100*.5+.5)*apF();motion={dur:Math.max(.05,d/sp),t:0,fn:t=>j0.map((v,i)=>v+(jt[i]-v)*t)};
  const a=FK(j0),b=FK(jt);showPrev([a,b])}
 function startLin(pt,j5){const p0=FK(J),j50=J[4];const dist=Math.hypot(pt[0]-p0[0],pt[1]-p0[1],pt[2]-p0[2]);
  const f=t=>[p0[0]+(pt[0]-p0[0])*t,p0[1]+(pt[1]-p0[1])*t,p0[2]+(pt[2]-p0[2])*t];
  startPath(f,Math.max(dist,1),j50,j5)}
 function startPath(f,len,j50,j5){const pts=[];for(let i=0;i<=40;i++)pts.push(f(i/40));showPrev(pts);
  for(let i=0;i<=40;i+=4){const p=f(i/40),j=IK(p[0],p[1],p[2],0);if(!j)return err('Yörünge çalışma alanı dışında');const e=limErr(j);if(e)return err(e)}
- motion={len:len,dur:Math.max(.05,len/(1000*spd/100)),t:0,fn:t=>{let p=f(t);p=weaveAdj(p,f,t,len);const j=IK(p[0],p[1],p[2],j50+(j5-j50)*t);return j}}}
+ motion={len:len,dur:Math.max(.035,len/(1000*spd/100*apF())),t:0,fn:t=>{let p=f(t);p=weaveAdj(p,f,t,len);const j=IK(p[0],p[1],p[2],j50+(j5-j50)*t);return j}}}
 function circ(a,b,c){ // 3 noktadan çember: merkez, yarıçap, düzlem tabanı
  const sub=(u,v)=>u.map((x,i)=>x-v[i]),dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
  const ab=sub(b,a),ac=sub(c,a),n=cr(ab,ac),n2=dot(n,n);if(n2<1e-6)return null;
@@ -593,8 +597,8 @@ function exec(){if(pc>=prog.length){running=false;logM('Program sonu');return}
  case'MVS':{const p=getP(pn[0]);if(p)startLin([p.x,p.y,p.z],p.j[4]);return 1}
  case'MVR':case'MVC':{const q=pn.map(getP);if(q.includes(null)||q.length<3)return err('Üç nokta gerekli');
   startArc([q[0].x,q[0].y,q[0].z],[q[1].x,q[1].y,q[1].z],[q[2].x,q[2].y,q[2].z],cmd=='MVC',q[2].j[4]);return 1}
- case'HOPEN':gripTo(1);DO[0]=0;release();dly=ROB.cur=='delta'?.07:.3;return 1;
- case'HCLOSE':gripTo(0);DO[0]=1;dly=ROB.cur=='delta'?.1:.4;{const id=window.CUR;setTimeout(()=>{const f=()=>{if(!tryGrab())logM('HCLOSE: parça yakalanamadı','w')};if(window.DUAL&&id&&id!==CUR){const keep=CUR;useCtx(id);f();useCtx(keep)}else f()},0)}return 1;
+ case'HOPEN':gripTo(1);DO[0]=0;release();dly=(ROB.cur=='delta'?.07:.3)/apF();return 1;
+ case'HCLOSE':gripTo(0);DO[0]=1;dly=(ROB.cur=='delta'?.1:.4)/apF();{const id=window.CUR;setTimeout(()=>{const f=()=>{if(!tryGrab())logM('HCLOSE: parça yakalanamadı','w')};if(window.DUAL&&id&&id!==CUR){const keep=CUR;useCtx(id);f();useCtx(keep)}else f()},0)}return 1;
  case'JOVRD':jov=nums(a)[0];$('jovrd').value=jov;$('jv').textContent=jov;return;
  case'SPD':spd=Math.min(100,Math.max(.1,nums(a)[0]));return;
  case'ACC':{const q=nums(a);acc=[q[0]||50,q[1]||50];return}
@@ -634,9 +638,9 @@ function pneu(v){if(!AC||!snd)return;const T=AC.currentTime,sr=AC.sampleRate;
  const e=nz(.28,x=>Math.pow(1-x,2)),ef=AC.createBiquadFilter(),eg=AC.createGain();ef.type='highpass';ef.frequency.value=3000;env(eg,t1,.22,.01,.27);e.connect(ef);ef.connect(eg);eg.connect(AC.destination);e.start(t1)}
 var ROB=ROB||{cur:'rv'},wTorchShow=function(){};function setGrip(t){if(parts.some(q=>q.held&&(!window.DUAL||q.own===window.CUR))){logM('Tutucuda parça varken tutucu değiştirilemez','w');return false}if(ROB.cur=='delta'&&t!='D'&&t!='S'){logM('Delta robotta tutucu: paralel (TOOL 3) veya vakum (TOOL 4)','w');return false}if(ROB.cur!='delta'&&(t=='D'||t=='S'))return false;if(ROB.cur=='weld'&&t!='W'){logM('Kaynak robotunda tutucu yok (torç takılı)','w');return false}if(t==gtype)return true;gtype=t;gV.visible=fl1.visible=fl2.visible=(t=='V'&&ROB.cur=='rv');gH.visible=t=='H';wTorchShow(t=='W');gTarget=1;gr=1;TL=t=='H'?135:t=='W'?180:170;reachMap(PS.h/2);Object.keys(POS).forEach(n=>{const q=POS[n];if(!q.j)q.j=IK(q.x,q.y,q.z,0)});retarget(false);$('bG1').classList.toggle('on',t=='H');$('bG2').classList.toggle('on',t=='V');logM(t=='S'?'Pnömatik vakum başlık takıldı (Ø40 vantuz, parçayı üstten emer)':t=='D'?'Pnömatik paralel tutucu (delta): açıklık 8–50 mm':t=='H'?'Tutucu 1 takıldı (yatay paralel, 15–65 mm)':t=='W'?'Kaynak torcu takıldı (MIG/MAG, TCP = tel ucu)':'Tutucu 2 takıldı (dikey, 26–84 mm)');return true}
 function gripTo(v){if(gTarget!=v)pneu(v);gTarget=v}let gTarget=1;
-function tryGrab(){const p=FK(J);for(const q of parts.slice().sort((A,B)=>Math.hypot(A.x-p[0],A.y-p[1],A.z-p[2])-Math.hypot(B.x-p[0],B.y-p[1],B.z-p[2]))){if(!q.held&&Math.hypot(q.x-p[0],q.y-p[1],q.z-p[2])<Math.max(25,q.h/2+10,q.flow?54:0)){if(q.w>gripMax()){logM(`Parça çok geniş (${q.w} mm > ${gripMax()} mm tutucu açıklığı)${gtype=='V'?' – Tutucu 1 için TOOL 1 yaz':''}`,'w');return false}
- q.held=true;q.own=window.CUR;q.fix=false;q.dx=0;q.dy=0;q.dz=q.z-p[2];gTarget=gripTarget(q.w);DI[2]=1;logM(`Parça yakalandı (${q.w}×${q.h} mm)`);return true}}return false}
-function release(){parts.forEach(q=>{if(q.held&&(!window.DUAL||q.own===window.CUR)){q.held=false;q.vz=0;q.rest=false;q.touch=0;if(q.dart)dartLaunch(q);setTimeout(()=>beep(140,.09,'triangle',.25),260)}});DI[2]=0}
+function tryGrab(){const p=FK(J);for(const q of parts.slice().sort((A,B)=>Math.hypot(A.x-p[0],A.y-p[1],A.z-p[2])-Math.hypot(B.x-p[0],B.y-p[1],B.z-p[2]))){if(!q.held&&Math.hypot(q.x-p[0],q.y-p[1],q.z-p[2])<Math.max(25,q.h/2+10,q.flow?54+(apB()-1)*80:0)){if(q.w>gripMax()){logM(`Parça çok geniş (${q.w} mm > ${gripMax()} mm tutucu açıklığı)${gtype=='V'?' – Tutucu 1 için TOOL 1 yaz':''}`,'w');return false}
+ q.held=true;q.own=window.CUR;q.fix=false;q.dx=0;q.dy=0;q.dz=q.z-p[2];gTarget=gripTarget(q.w);DI[2]=1;if(q.flow&&window.DSHOW2&&!window.DUALN)window.DLOCK=q.col;logM(`Parça yakalandı (${q.w}×${q.h} mm)`);return true}}return false}
+function release(){parts.forEach(q=>{if(q.held&&(!window.DUAL||q.own===window.CUR)){if(q.flow&&window.DSHOW2){const p=FK(J);q.x=p[0]+q.dx;q.y=p[1]+q.dy;q.z=p[2]+q.dz}q.held=false;q.vz=0;q.rest=false;q.touch=0;if(q.dart)dartLaunch(q);setTimeout(()=>beep(140,.09,'triangle',.25),260)}});DI[2]=0;window.DLOCK=null}
 // ---------- Arayüz ----------
 const jg=$('jog');function mkJog(){jg.innerHTML='';const L=coord=='JOINT'?(ROB.cur=='delta'?['M1','M2','M3','–','θ']:ROB.cur=='plot'?['Q1','Q2','Z','–','–']:['J1','J2','J3','J4','J5']):['X','Y','Z'];
  for(let i=0;i<6;i++){const r=document.createElement('div');r.className='jr'+(i<L.length?'':' off');const lb=document.createElement('label');lb.textContent=L[i]||'';r.appendChild(lb);
@@ -646,7 +650,7 @@ $('jovrd').oninput=e=>{jov=+e.target.value;$('jv').textContent=jov};
 $('bServo').onclick=()=>{servo=!servo;alarm=false;const b=$('bServo');b.textContent=servo?'SERVO ON':'SERVO OFF';b.className=(servo?'g':'r')+' c servo';logM(servo?'SERVO ON':'SERVO OFF');beep(servo?660:330,.15)};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==b));logM('Mod: '+mode);if(mode=='PLAY'){alarm=false;if(running)return;if(pc>=prog.length)pc=0;start()}else if(mode!='STEP'){running=false}});
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.p==4){mParts();mFill()}document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.pg').forEach((p,i)=>p.classList.toggle('on',i==b.dataset.p))});
-function recPos(over){const p=FK(J);let n=over;if(!n){let k=1;while(POS['P'+k])k++;n='P'+k}POS[n]={x:p[0],y:p[1],z:p[2],j:J.slice()};selPos=n;logM(`${n} kaydedildi`);drawPT()}
+function recPos(over){const p=FK(J);let n=over;if(!n){let k=1;while(POS['P'+k])k++;n='P'+k}POS[n]={x:p[0],y:p[1],z:p[2],j:J.slice(),u:1};selPos=n;logM(`${n} kaydedildi (korumalı)`);drawPT()}
 $('bRec').onclick=()=>recPos();$('bMod').onclick=()=>selPos?recPos(selPos):logM('Poz seçili değil','w');
 $('bDelAll').onclick=()=>{const n=Object.keys(POS).length;if(!n)return logM('Silinecek pozisyon yok','w');$('cfmT').textContent=n+' pozisyonun TAMAMI silinsin mi?';$('cfm').style.display='flex'};
 $('cfmN').onclick=()=>$('cfm').style.display='none';
@@ -657,7 +661,7 @@ $('bHome').onclick=()=>{if(servo&&!motion)startPTP([0,30,70,-100,0])};
 $('bOpen').onclick=()=>{gripTo(1);DO[0]=0;release()};$('bClose').onclick=()=>{gripTo(0);DO[0]=1;if(!tryGrab())logM('Parça yok','w')};
 $('bDo1').onclick=()=>DO[1]^=1;
 function drawPT(){const t=$('pt');t.innerHTML='';Object.keys(POS).sort((a,b)=>a.slice(1)-b.slice(1)).forEach(n=>{const p=POS[n];if(p.hid)return;const tr=document.createElement('tr');if(n==selPos)tr.className='sel';
- tr.innerHTML=`<td>${n}</td><td>${p.x.toFixed(0)}</td><td>${p.y.toFixed(0)}</td><td>${p.z.toFixed(0)}</td><td>${p.j?p.j[4].toFixed(0):'✖'}</td><td>${(-90).toFixed(0)}</td><td>${p.j?p.j[0].toFixed(0):'erişilemez'}</td>`;
+ tr.innerHTML=`<td>${n}${p.u?' 🔒':''}</td><td>${p.x.toFixed(0)}</td><td>${p.y.toFixed(0)}</td><td>${p.z.toFixed(0)}</td><td>${p.j?p.j[4].toFixed(0):'✖'}</td><td>${(-90).toFixed(0)}</td><td>${p.j?p.j[0].toFixed(0):'erişilemez'}</td>`;
  tr.onclick=()=>{selPos=n;drawPT()};t.appendChild(tr)})}
 const SAMP=[`' Pick & Place (çarpışmasız): piston parçayı tüpten çıkarır, robot BOŞ nest'e koyar
 ' DI0 alım noktasında parça | DI1 nest1 dolu | DI2 tutucuda parça | DI4 nest2 dolu | DI5 tüpte parça
@@ -1043,10 +1047,10 @@ $('pAdd').onclick=()=>{const l=$('ploc').value;const [x,y]=l=='feed'?modPos('fee
 $('pClr').onclick=()=>{for(let i=parts.length-1;i>=0;i--)if(!parts[i].held&&!parts[i].chess){sc.remove(parts[i].m);parts[i].m.geometry.dispose();parts.splice(i,1)}logM('Serbest parçalar silindi')};
 function pickPt(){const f=modPos('pist'),th=pistG.rotation.y;return[f[0]-Math.sin(th)*PICK_S,f[1]+Math.cos(th)*PICK_S]}
 function jaw(x,y,rot=0){let r=90+rot-Math.atan2(y,x)/D;return((r+90)%180+180)%180-90}
-function retarget(warn=true){if(ROB.cur=='delta')return;const f=pickPt(),n=modPos('n1'),b=modPos('belt'),hz=PS.h/2,hn=Math.max(hz,19),bj=jaw(b[0],b[1],beltG.rotation.y/D);
+function retarget(warn=true){if(ROB.cur=='delta')return;window._lockSkip=0;const f=pickPt(),n=modPos('n1'),b=modPos('belt'),hz=PS.h/2,hn=Math.max(hz,19),bj=jaw(b[0],b[1],beltG.rotation.y/D);
  mkPos('P1',f[0],f[1],100);mkPos('P2',f[0],f[1],hz);mkPos('P3',n[0],n[1],100);mkPos('P4',n[0],n[1],hn);mkPos('P5',b[0],b[1],100,bj);mkPos('P6',b[0],b[1],hz,bj);{const n2=modPos('n2');mkPos('P7',n2[0],n2[1],100);mkPos('P8',n2[0],n2[1],hn)}if(PRES.board){const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th);BPLAN.pts.forEach(p=>mkPos(p.n,b[0]+p.u*c-p.v*n,b[1]+p.u*n+p.v*c,p.z))}
  if(PRES.flag){const fl=modPos('flag');mkPos('P21',fl[0],fl[1],200);mkPos('P22',fl[0],fl[1],110);mkPos('P23',fl[0],fl[1],260);mkPos('P24',fl[0],fl[1]-110,280,-30);mkPos('P25',fl[0],fl[1]+110,280,30)}
- if(PRES.dboard)planDart();if(PRES.dstand)planStand();if(DBLK)planBlocks();if(PRES.wtab)planWeld();drawPT();
+ if(PRES.dboard)planDart();if(PRES.dstand)planStand();if(DBLK)planBlocks();if(PRES.wtab)planWeld();drawPT();if(window._lockSkip&&warn)logM('Korumalı (🔒) '+window._lockSkip+' nokta modül hesabıyla değiştirilmedi','i');
  if(warn)[['pist',f],['n1',n],['belt',b]].forEach(([k,q])=>{if(!PRES[k])return;const r=Math.hypot(q[0],q[1]);if(r<reach[0]||r>reach[1])logM(`Uyarı: ${MODS[k].n} erişim dışı (r=${r.toFixed(0)} mm, erişim ${reach[0].toFixed(0)}–${reach[1].toFixed(0)} mm)`,'w')})}
 var mSig='';function mParts(){const g=$('mparts'),sig=parts.map(q=>q.id).join(),sel=$('msel').value;if(sig===mSig)return;mSig=sig;g.innerHTML='';parts.forEach(q=>{if(q.chess)return;const o=document.createElement('option');o.value='#'+q.id;o.textContent=`Parça #${q.id} (${q.w}×${q.h})`;g.appendChild(o)});if(sel[0]=='#'&&!partOf(sel))$('msel').value='feed';else $('msel').value=sel}
 function msel(){mParts();return $('msel').value}
@@ -1065,6 +1069,19 @@ function ground(e){const r=R.domElement.getBoundingClientRect();rc.setFromCamera
 cv.addEventListener('pointerdown',e=>{if(e.target.tagName=='BUTTON')return;if($('mdrag').checked){dragging=true;e.stopPropagation();try{cv.setPointerCapture(e.pointerId)}catch(x){}}},true);
 cv.addEventListener('pointermove',e=>{if(!dragging)return;e.stopPropagation();const v=ground(e);if(v){setMod(msel(),Math.round(v.x/S/5)*5,Math.round(-v.z/S/5)*5);mFill()}},true);
 cv.addEventListener('pointerup',e=>{if(dragging){dragging=false;e.stopPropagation();if(['feed','pist','n1','belt','flag','board','dstand','dboard'].includes(msel()))retarget(true);mFill()}},true);
+// ---------- Parçaya sağ tık (dokunmatikte uzun bas) ile sil ----------
+function partAt(e){const r=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
+ const hits=rc.intersectObjects(parts.filter(q=>q.m).map(q=>q.m),true);if(!hits.length)return null;let o=hits[0].object;while(o){const q=parts.find(p=>p.m===o);if(q)return q;o=o.parent}return null}
+function delPart(q){if(q.held){logM('Tutucudaki parça silinemez; önce bırak (OPEN)','w');return}
+ if(q.chess){logM('Satranç taşları oyun tarafından yönetilir; silmek için "Yeni oyun" kullan','w');return}
+ const k=parts.indexOf(q);if(k<0)return;sc.remove(q.m);try{q.m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}catch(x){}parts.splice(k,1);
+ if(typeof selPart!=='undefined'&&selPart===q)selPart=null;mSig='';try{mParts();mFill()}catch(x){}logM('Parça #'+q.id+' silindi')}
+cv.addEventListener('contextmenu',e=>{const q=partAt(e);if(q){e.preventDefault();e.stopPropagation();delPart(q)}},true);
+{let lp=null;const clr=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ cv.addEventListener('pointerdown',e=>{clr();if(e.pointerType=='mouse'||e.target.tagName=='BUTTON')return;const x=e.clientX,y=e.clientY;
+  lp={x,y,t:setTimeout(()=>{const q=partAt({clientX:x,clientY:y});lp=null;if(q){dragging=false;delPart(q)}},700)}},true);
+ cv.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)clr()},true);
+ ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,clr,true))}
 mMods();
 // ---------- Sahneler / modül ekle-kaldır ----------
 function spawnMarker(){if(!PRES.board)return logM('Önce Çizim tahtası ekle (Montaj → Modül ekle)','w');if(parts.some(q=>q.m.userData.pen))return logM('Kalem zaten sahnede','w');
@@ -1098,7 +1115,7 @@ function loadScene2(i,s){
  if(s.g)setGrip(s.g);
  gTarget=1;DO.fill(0);DI.fill(0);C.fill(0);beltDir=1;spawnT=0;
  Object.keys(MODS).forEach(k=>{setMod(k,DEFM[k][0],DEFM[k][1]);setRot(k,0);PRES[k]=s.m.includes(k)?1:0;MODS[k].g.visible=!!PRES[k]});
- defPos();
+ Object.keys(POS).forEach(k=>delete POS[k]);defPos();
  if(POS.P0&&POS.P0.j&&!limErr(POS.P0.j)){J=POS.P0.j.slice()}
  prevTip=null;if(typeof tipV!=='undefined'){tipV[0]=tipV[1]=tipV[2]=0}
  if(PRES.flag)spawnFlag();if(PRES.board){inkClear();spawnMarker()}
@@ -1143,7 +1160,7 @@ $('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent=snd?'🔊 Ses: Açık':'�
 let last=performance.now(),tipP=[0,0,0];
 let safeJ=J.slice();
 function toolHit(p){const[x,y,z]=p;if(z<-1)return'ÇARPIŞMA: tutucu tezgaha çarptı';if(window.PRES&&PRES.dtr&&ROB.cur!='delta'&&z<dtrH({x,y})-1)return'ÇARPIŞMA: tutucu tepsiye/platforma girdi';
- const hq=parts.find(q=>q.held&&(!window.DUAL||q.own===window.CUR));if(hq){const cx=x+hq.dx,cy=y+hq.dy,cz=z+hq.dz;if(parts.some(o=>o!==hq&&!o.held&&Math.abs(cz-o.z)<(hq.h+o.h)/2-3&&Math.hypot(cx-o.x,cy-o.y)<(hq.w+o.w)/2-3))return'ÇARPIŞMA: tutulan parça başka parçaya çarptı'}
+ const hq=parts.find(q=>q.held&&(!window.DUAL||q.own===window.CUR));if(hq){const cx=x+hq.dx,cy=y+hq.dy,cz=z+hq.dz;if(parts.some(o=>o!==hq&&!o.held&&!(hq.flow&&o.flow&&(!onCrate(o)||o.z>o.h/2+12))&&Math.abs(cz-o.z)<(hq.h+o.h)/2-3&&Math.hypot(cx-o.x,cy-o.y)<(hq.w+o.w)/2-3))return'ÇARPIŞMA: tutulan parça başka parçaya çarptı'}
  if(PRES.board&&hq&&hq.m.userData.pen){const bq=boardLoc(x+hq.dx,y+hq.dy);if(Math.abs(bq[0])<BW/2&&Math.abs(bq[1])<BHt/2&&z+hq.dz-hq.h/2<BTOP-1.5)return'ÇARPIŞMA: kalem tahtaya gömüldü (çok aşağı indi)'}
  const FD=modPos('feed'),rx=x-FD[0],ry=y-FD[1],d=Math.hypot(rx,ry);
  if(PRES.feed&&z<TUBE.top&&d>TUBE.ri-RG&&d<TUBE.ro+RG)return'ÇARPIŞMA: tutucu besleyici tüpüne çarptı';
@@ -1170,18 +1187,18 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  if(running||motion){const i=(tc%trailN)*3,p=P2S(...tip);tp[i]=p.x;tp[i+1]=p.y;tp[i+2]=p.z;tc++;trail.geometry.setDrawRange(0,Math.min(tc,trailN));trail.geometry.attributes.position.needsUpdate=true}
  // parçalar
  const BP=modPos('belt'),ba=beltG.rotation.y,bc=Math.cos(ba),bs=Math.sin(ba),bu=q=>(q.x-BP[0])*bc+(q.y-BP[1])*bs,bv=q=>-(q.x-BP[0])*bs+(q.y-BP[1])*bc;
- const onBelt=q=>!q.held&&Math.abs(bv(q))<30&&bu(q)>-425&&bu(q)<420;
-  const FLP=modPos('flag');const surf=q=>(q.x<-600||q.x>1000||Math.abs(q.y)>400)?-800:(PRES.flag&&Math.hypot(q.x-FLP[0],q.y-FLP[1])<75?12:PRES.chess&&onChess(q)?CTOP:PRES.board&&onBoard(q)?BTOP:PRES.dsort&&onTray(q)?TRH:PRES.dcrate&&onCrate(q)?CRH:PRES.dtr&&dtrH(q)?dtrH(q):PRES.belt&&onBelt(q)?7:0);
+ const onBelt=q=>!q.held&&Math.abs(bv(q))<30&&bu(q)>-425*BLX&&bu(q)<420*BLX;
+  const FLP=modPos('flag');const surf=q=>(q.x<TX0||q.x>TX1||Math.abs(q.y)>400)?-800:(PRES.flag&&Math.hypot(q.x-FLP[0],q.y-FLP[1])<75?12:PRES.chess&&onChess(q)?CTOP:PRES.board&&onBoard(q)?BTOP:PRES.dsort&&onTray(q)?TRH:PRES.dcrate&&onCrate(q)?CRH:PRES.dtr&&dtrH(q)?dtrH(q):PRES.belt&&onBelt(q)?7:0);
  const bdir=!PRES.belt?0:DO[2]&&!DO[3]?1:DO[3]&&!DO[2]?-1:0;if(bdir)beltDir=bdir;stopF.visible=beltDir>0;stopR.visible=beltDir<0;
  const BSPD=ROB.cur=='delta'?260:60;
- parts.forEach(q=>{if(bdir&&!q.flow&&onBelt(q)&&q.z<=q.h/2+8){const u0=bu(q);let du=0;const near=o=>o!==q&&(onBelt(o)||(o.held&&Math.abs(bv(o))<30&&bu(o)>-425&&bu(o)<420&&o.z-o.h/2<q.z+q.h/2+2))&&Math.abs(bv(o)-bv(q))<(q.w+o.w)/2;
+ parts.forEach(q=>{if(bdir&&!q.flow&&onBelt(q)&&q.z<=q.h/2+8){const u0=bu(q);let du=0;const near=o=>o!==q&&(onBelt(o)||(o.held&&Math.abs(bv(o))<30&&bu(o)>-425*BLX&&bu(o)<420*BLX&&o.z-o.h/2<q.z+q.h/2+2))&&Math.abs(bv(o)-bv(q))<(q.w+o.w)/2;
   if(bdir>0&&u0>0){let n=Math.max(0,u0-BSPD*dt);parts.forEach(o=>{if(near(o)){const uo=bu(o);if(uo<=u0)n=Math.max(n,Math.min(u0,uo+(q.w+o.w)/2+(q.sp||0)))}});du=n-u0}
   else if(bdir<0&&u0<0){let n=Math.min(0,u0+BSPD*dt);parts.forEach(o=>{if(near(o)){const uo=bu(o);if(uo>=u0)n=Math.min(n,Math.max(u0,uo-(q.w+o.w)/2-(q.sp||0)))}});du=n-u0}
   q.x+=du*bc;q.y+=du*bs}});
- if(window.DSHOW2&&bdir)parts.forEach(q=>{if(!q.flow||q.held||q.z>q.h/2+8||Math.abs(bv(q))>40||Math.abs(bu(q))>600)return;let u=bu(q),n=u-bdir*300*dt;if(bdir>0&&n<-415||bdir<0&&n>415){const bs0=beltStart();if(parts.some(o=>o!==q&&!o.held&&Math.hypot(o.x-bs0[0],o.y-bs0[1])<175))n=bdir>0?-414:414;else{q.x+=(bdir>0?350:-350)*bc-u*bc;q.y+=(bdir>0?350:-350)*bs-u*bs;return}}q.x+=(n-u)*bc;q.y+=(n-u)*bs});
+ if(window.DSHOW2&&bdir)parts.forEach(q=>{if(!q.flow||q.held||q.z>q.h/2+8||Math.abs(bv(q))>40||Math.abs(bu(q))>600*BLX)return;let u=bu(q),n=u-bdir*300*apB()*dt;if(bdir>0)parts.forEach(o=>{if(o!==q&&o.flow&&!o.held&&o.z<=o.h/2+8&&!onCrate(o)&&Math.abs(bv(o))<40){const uo=bu(o);if(uo<u&&uo+66>n)n=uo+66}});if(bdir>0&&n<-415*BLX||bdir<0&&n>415*BLX){const bs0=beltStart();if(parts.some(o=>o!==q&&!o.held&&!onCrate(o)&&Math.hypot(o.x-bs0[0],o.y-bs0[1])<175))n=bdir>0?-414*BLX:414*BLX;else{q.x+=(bdir>0?350*BLX:-350*BLX)*bc-u*bc;q.y+=(bdir>0?350*BLX:-350*BLX)*bs-u*bs;return}}q.x+=(n-u)*bc;q.y+=(n-u)*bs});
  if(ROB.cur=='delta')dFeed(dt,bdir);else if(bdir&&!parts.some(onBelt)){bt+=dt;if(bt>1){bt=0;spawn(...beltStart())}}else bt=0;
- beltOff=(beltOff-bdir*dt*(ROB.cur=='delta'?2.6:.6))%.5;stripes.forEach((s,i)=>{s.position.x=-4.2+((i*.5-beltOff)%8.5+8.5)%8.5});
- DI[3]=PRES.belt&&parts.some(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<(window.DSHOW2?26:14))?1:0;{const pk=PRES.belt?parts.find(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<(window.DSHOW2?26:14)):null;if(pk||!window.DSHOW2){DI[6]=pk&&pk.col==0xd93025?1:0;DI[7]=pk&&pk.col==0x2a6fdb?1:0;DI[8]=pk&&pk.col==0xf4d21a?1:0;DI[9]=pk&&pk.col==0x5cb83a?1:0}}if(window.DUAL)dualSense();
+ beltOff=(beltOff-bdir*dt*(ROB.cur=='delta'?2.6*apB():.6))%.5;stripes.forEach((s,i)=>{s.position.x=-4.2+((i*.5-beltOff)%8.5+8.5)%8.5});
+ DI[3]=PRES.belt&&parts.some(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<(window.DSHOW2?26:14))?1:0;{const pk=PRES.belt?parts.find(q=>!q.held&&Math.abs(bv(q))<14&&Math.abs(bu(q))<(window.DSHOW2?26:14)):null;{const pk2=window.DLOCK!=null?{col:window.DLOCK}:pk;if(pk2||!window.DSHOW2){DI[6]=pk2&&pk2.col==0xd93025?1:0;DI[7]=pk2&&pk2.col==0x2a6fdb?1:0;DI[8]=pk2&&pk2.col==0xf4d21a?1:0;DI[9]=pk2&&pk2.col==0x5cb83a?1:0}}}if(window.DUAL&&!window.DUALN)dualSense();
  if(AC&&snd){const sp=J.reduce((a,v,i)=>a+Math.abs(v-prevJ[i]),0)/Math.max(dt,.001);const m=Math.min(1,sp/120),T=AC.currentTime,on=servo&&sp>.5?1:0;
  humG.gain.setTargetAtTime(smpS?0:on*(.012+.035*m),T,.06);hum.frequency.setTargetAtTime(320+m*700,T,.08);hum2.frequency.setTargetAtTime((320+m*700)*2.02,T,.08);
  nzG.gain.setTargetAtTime(smpS?0:on*(.01+.05*m),T,.06);nzF.frequency.setTargetAtTime(1800+m*2500,T,.08);
@@ -1382,7 +1399,7 @@ function chClear(){for(let k=parts.length-1;k>=0;k--)if(parts[k].chess){const q=
 function chBuild(){chClear();for(let i=0;i<64;i++){const p=CH.s.b[i];if(p){const xy=chSq(i);CH.pm[i]=chSpawn(Math.abs(p),p>0?1:-1,xy[0],xy[1])}}
  CH.gyN={'1':0,'-1':0};CH.gyRec.forEach(g=>{const k=g.c>0?'1':'-1',xy=chGy(g.c,CH.gyN[k]++);chSpawn(g.t,g.c,xy[0],xy[1])})}
 function chOff(){CH.on=false;chClear();running=CH.phase=='robotrun'?false:running;CH.phase='idle';RINGY=.09;reachMap(PS.h/2);chSt('');$('chud').style.display='none'}
-function chNew(){CH.hc=+$('chCol').value||1;chPaintTex(CH.hc<0);CH.on=true;CH.s=CE.init();CH.hist=[];CH.last=null;CH.gyRec=[];CH.over=null;CH.sel=-1;CH.legal=[];CH.keys={};CH.errShown=0;
+function chNew(){if(!PRES.chess){setMod('chess',DEFM.chess[0],DEFM.chess[1]);setRot('chess',0);setPres('chess',1);try{retarget(false)}catch(e){}logM('Satranç masası + tahta otomatik eklendi')}CH.hc=+$('chCol').value||1;chPaintTex(CH.hc<0);CH.on=true;CH.s=CE.init();CH.hist=[];CH.last=null;CH.gyRec=[];CH.over=null;CH.sel=-1;CH.legal=[];CH.keys={};CH.errShown=0;
  if(CH.phase=='robotrun'){running=false;motion=null}
  RINGY=CTOP*S+.04;reachMap(CZG);
  {const h=chW(-10,0);mkPos('P0',h[0],h[1],CTOP+160,jaw(h[0],h[1],90));if(POS.P0.j&&!limErr(POS.P0.j))J=POS.P0.j.slice()}
@@ -1711,6 +1728,10 @@ $('whClr').onclick=()=>{BN=0;HN=0;warmFrom=0;beads.count=0;bglow.count=0;haz.cou
 // robot seçici
 {const lb=document.createElement('label');lb.style.cssText='font-size:12px;display:inline-flex;gap:4px;align-items:center;margin:0 6px';lb.innerHTML='Robot <select id="robSel" style="font-size:12px"><option value="rv">Mitsubishi RV-2AJ</option><option value="weld">Kaynak Robotu (ARC)</option><option value="delta">Delta Robot (Pick&amp;Place)</option><option value="plot">Plotter (El yazısı / Karakalem)</option></select>';
  const hd=document.querySelector('header');hd.insertBefore(lb,hd.querySelector('span'));$('robSel').onchange=()=>{{const v=$('robSel').value;if(v=='weld')loadScene(9);else if(v=='delta')loadScene(window.DSCN);else if(v=='plot')loadScene(window.PSCN);else loadScene(-1)}}}
+{const ap=document.createElement('label');ap.id='apSpd';ap.style.cssText='font-size:12px;display:none;gap:4px;align-items:center;margin:0 6px';ap.innerHTML='⚡ Şov hızı <input type="range" id="apR" min="1" max="2" step="0.1" value="2" style="width:90px"> <b id="apV">2.0×</b>';
+ const lb2=document.getElementById('robSel').parentNode;lb2.after(ap);
+ const setAP=()=>{const k=+document.getElementById('apR').value;window.APFAST=k;window.APBELT=1+(k-1)*.3;document.getElementById('apV').textContent=k.toFixed(1)+'×'};setAP();document.getElementById('apR').oninput=setAP;
+ setInterval(()=>{ap.style.display=window.DSHOW2?'inline-flex':'none'},400)}
 // sahne + örnek program
 function weldProgram(){return `' === KAYNAK: punta + alın birleştirme (düz dikiş) + flanş etrafı daire dikişi ===
 ' Robot: kaynak robotu (ARC). Torç dik, TCP = tel ucu. Noktalar (P101-P114) sahneye göre otomatik hesaplanır.
@@ -1958,15 +1979,15 @@ function dPts(c,th){const a=th*D,ca=Math.cos(a),sa=Math.sin(a),out=[];
   else{const [,cx,cy,hx,hy,z0,z1]=sh,nx=Math.max(1,Math.ceil(hx*2/10)),ny=Math.max(1,Math.ceil(hy*2/10)),nz=Math.max(1,Math.ceil((z1-z0)/10));
    for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++)for(let k=0;k<=nz;k++)add(cx-hx+2*hx*i/nx,cy-hy+2*hy*j/ny,z0+(z1-z0)*k/nz)}});return out}
 function dSolid(x,y,z,nm){ // (x,y,z) noktası katı bir cisimin içinde mi? → cisim adı | null
- if(x>-600&&x<1000&&Math.abs(y)<400&&z<4.5)return'masaya';
+ if(x>TX0&&x<TX1&&Math.abs(y)<400&&z<4.5)return'masaya';
  if(PRES.belt){const BP=modPos('belt'),ba=beltG.rotation.y,bc=Math.cos(ba),bs=Math.sin(ba),u=(x-BP[0])*bc+(y-BP[1])*bs,v=-(x-BP[0])*bs+(y-BP[1])*bc,av=Math.abs(v);
-  if(u>-430&&u<430){if(av<46&&z<7.2)return'banda';if(av>=44&&av<=56&&z<34)return'bant kenar korkuluğuna'}}
+  if(u>-430*BLX&&u<430*BLX){if(av<46&&z<7.2)return'banda';if(av>=44&&av<=56&&z<34)return'bant kenar korkuluğuna'}}
  if(PRES.dsort){const d=modPos('dsort');[-1,1].forEach(sx=>{});
   for(const sx of[-1,1]){const cx=d[0]+sx*215,dx=x-cx,dy=y-d[1];if(Math.abs(dx)<134&&Math.abs(dy)<104){if(z<11.5)return'tepsiye';if(z<18&&(Math.abs(Math.abs(dx)-130)<4.5||Math.abs(Math.abs(dy)-100)<4.5))return'tepsi kenarına'}}}
  [[400,330],[-400,330],[400,-330],[-400,-330]].forEach(()=>{});
  if(PRES.dtr){const h=dtrH({x,y});if(h&&z<h-.5)return h==8?'platforma':'tepsiye';for(const t of DTR.trays){const dx=x-t[0],dy=y-t[1];if(Math.abs(dx)<134&&Math.abs(dy)<104&&z<18&&(Math.abs(Math.abs(dx)-130)<4.5||Math.abs(Math.abs(dy)-100)<4.5))return'tepsi kenarına'}}
  if(PRES.dcrate){const d=modPos('dcrate');for(const c of CRATES){const dx=x-d[0]-c[0],dy=y-d[1]-c[1];if(Math.abs(dx)<110&&Math.abs(dy)<76){if(z<CRH)return'kasa tabanına';if(z<38&&(Math.abs(dx)>101||Math.abs(dy)>67))return'kasa kenarına'}}}
- for(const p of[[400,330],[-400,330],[400,-330],[-400,-330]])if(Math.abs(x-DB[0]-p[0])<27&&Math.abs(y-DB[1]-p[1])<27&&z<DP.Zb+90)return'çerçeve direğine';
+ if(!window.DUALN)for(const p of[[400,330],[-400,330],[400,-330],[-400,-330]])if(Math.abs(x-DB[0]-p[0])<27&&Math.abs(y-DB[1]-p[1])<27&&z<DP.Zb+90)return'çerçeve direğine';
  for(const q of parts){if(q.held)continue;const top=q.z+q.h/2,bot=q.z-q.h/2;if(z>top-1.5||z<bot)continue;
   const rr=q.w/2-(nm=='parmak'?4:2),inside=q.shape=='cyl'||!q.shape?Math.hypot(x-q.x,y-q.y)<rr:(Math.abs(x-q.x)<rr&&Math.abs(y-q.y)<rr);
   if(inside&&(nm=='parmak'||nm=='vantuz'||nm=='vantuz borusu'||nm=='vakum gövdesi'||nm=='tutucu gövdesi'||nm=='tutucu'))return'parçaya'}
@@ -1979,7 +2000,7 @@ limErr=function(j){return ROB.cur=='delta'?dLimE(j):_limErr(j)};
 armHit=function(j){return ROB.cur=='delta'?null:_armHit(j)};
 setJ=function(j){if(ROB.cur=='delta')deltaPose(j);else _setJ(j)};
 // ---- 3B model ----
-const dG=new THREE.Group();sc.add(dG);dG.visible=false;
+let dG,dArm,dBar,dRod,dEb,dPb,dLug,dPlat,dSh1,dSh2,dSj1,dSj2,dGrip,dGp,dGs,dFL,dFR;
 const dAl=M(0xaeb7bf,{metalness:.85,roughness:.3}),dWh=M(0xe9edf0,{roughness:.35,metalness:.15}),dCf=M(0x1a1d21,{roughness:.5,metalness:.35}),dMt=M(0x2a2f36,{roughness:.45,metalness:.5}),dBl=M(0x1b86d6,{roughness:.4}),dRub=M(0x151515,{roughness:.95}),dFr=M(0x8d98a3,{metalness:.7,roughness:.4});
 const dm=(geo,mat,p)=>{const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;(p||dG).add(m);return m};
 const dcyl=(r,mat,p,seg)=>dm(new THREE.CylinderGeometry(r*S,r*S,1,seg||16),mat,p);
@@ -1989,12 +2010,13 @@ function dplace(m,A,B){const a=w3(A),b=w3(B),dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a
  m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.scale.y=l;
  let qx=nz,qy=0,qz=-nx,qw=1+ny;if(qw<1e-6){qx=1;qy=0;qz=0;qw=0}const n=Math.hypot(qx,qy,qz,qw);m.quaternion.set(qx/n,qy/n,qz/n,qw/n)}
 const dpos=(m,p)=>{const a=w3(p);m.position.set(a[0],a[1],a[2])};
+function mkDM(fx,fy){dG=new THREE.Group();sc.add(dG);dG.visible=false;
 { // çerçeve
  const Zt=DP.Zb+65,H=DP.Zb+90;
- [[-400,-330],[400,-330],[-400,330],[400,330]].forEach(q=>{const m=dm(new THREE.BoxGeometry(.5,H*S,.5),dFr);m.position.set(q[0]*S,H*S/2,-q[1]*S);
+ (fx?[[-fx,-fy],[fx,-fy],[-fx,fy],[fx,fy]]:[]).forEach(q=>{const m=dm(new THREE.BoxGeometry(.5,H*S,.5),dFr);m.position.set(q[0]*S,H*S/2,-q[1]*S);
   const f=dm(new THREE.BoxGeometry(.9,.06,.9),dMt);f.position.set(q[0]*S,.03,-q[1]*S)});
- [-330,0,330].forEach(y=>{const m=dm(new THREE.BoxGeometry(8.5,.5,.5),dFr);m.position.set(0,Zt*S,-y*S)});
- [-400,400].forEach(x=>{const m=dm(new THREE.BoxGeometry(.5,.5,6.8),dFr);m.position.set(x*S,Zt*S,0)});
+ (fx?[-fy,0,fy]:[]).forEach(y=>{const m=dm(new THREE.BoxGeometry(2*fx*S+.5,.5,.5),dFr);m.position.set(0,Zt*S,-y*S)});
+ (fx?[-fx,fx]:[]).forEach(x=>{const m=dm(new THREE.BoxGeometry(.5,.5,2*fy*S+.2),dFr);m.position.set(x*S,Zt*S,0)});
  // motor plakası + motorlar
  const pl=dm(new THREE.CylinderGeometry(2.05,2.05,.24,48),dWh);pl.position.set(0,(DP.Zb+28)*S,0);
  const ring=dm(new THREE.TorusGeometry(2.05,.03,8,48),dAl);ring.rotation.x=Math.PI/2;ring.position.set(0,(DP.Zb+16)*S,0);
@@ -2003,17 +2025,17 @@ const dpos=(m,p)=>{const a=w3(p);m.position.set(a[0],a[1],a[2])};
   const br=dm(new THREE.BoxGeometry(.8,.62,1.05),dWh);br.position.set((DP.Rb+10)*rx*S,(DP.Zb-10)*S,-(DP.Rb+10)*ry*S);br.rotation.y=f;
   const hs=dcyl(40,dMt,null,24),C=[(DP.Rb+28)*rx,(DP.Rb+28)*ry,DP.Zb];dplace(hs,[C[0]-tx*54,C[1]-ty*54,C[2]],[C[0]+tx*54,C[1]+ty*54,C[2]]);
   const cp=dcyl(26,dBl,null,20);dplace(cp,[C[0]+tx*54,C[1]+ty*54,C[2]],[C[0]+tx*66,C[1]+ty*66,C[2]])})}
-const dArm=[],dBar=[],dRod=[],dEb=[],dPb=[],dLug=[];
+dArm=[];dBar=[];dRod=[];dEb=[];dPb=[];dLug=[];
 for(let i=0;i<3;i++){dArm.push(dcyl(14,dWh,null,18));dBar.push(dcyl(8,dAl));dLug.push(dcyl(6,dAl));dRod.push([dcyl(5.5,dCf,null,10),dcyl(5.5,dCf,null,10)]);dEb.push([dsph(9,dAl),dsph(9,dAl)]);dPb.push([dsph(9,dAl),dsph(9,dAl)])}
-const dPlat=dm(new THREE.CylinderGeometry(.56,.56,.14,32),dWh);
-const dSh1=dcyl(14,dMt,null,16),dSh2=dcyl(8,dAl,null,12),dSj1=dsph(16,dMt),dSj2=dsph(12,dAl);
-const dGrip=new THREE.Group();dG.add(dGrip);const dGp=new THREE.Group(),dGs=new THREE.Group();dGrip.add(dGp);dGrip.add(dGs);
+dPlat=dm(new THREE.CylinderGeometry(.56,.56,.14,32),dWh);
+dSh1=dcyl(14,dMt,null,16);dSh2=dcyl(8,dAl,null,12);dSj1=dsph(16,dMt);dSj2=dsph(12,dAl);
+dGrip=new THREE.Group();dG.add(dGrip);dGp=new THREE.Group();dGs=new THREE.Group();dGrip.add(dGp);dGrip.add(dGs);
 {const g=dGp,mk=(w,h,d,mat,x,y,z)=>{const m=dm(new THREE.BoxGeometry(w*S,h*S,d*S),mat,g);m.position.set(x*S,y*S,z*S);return m};
  const fl=dm(new THREE.CylinderGeometry(.3,.3,.1,24),dMt,g);fl.position.set(0,-.12,0);
  mk(66,36,30,dBl,0,-33,0);mk(70,5,34,dMt,0,-50,0);mk(78,9,24,dAl,0,-56,0);mk(8,8,32,dMt,0,-15,0);
  [-1,1].forEach(s=>{const fi=dcyl(4,dAl,g);fi.position.set(s*16*S,-.44,0);fi.scale.y=.1;
   const tb=dm(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(s*.16,-.46,.1),new THREE.Vector3(s*.3,-.3,.18),new THREE.Vector3(s*.42,-.1,.2),new THREE.Vector3(s*.4,.1,.12)]),16,.025,6),dBl,g)})}
-const dFL=new THREE.Group(),dFR=new THREE.Group();dGp.add(dFL);dGp.add(dFR);
+dFL=new THREE.Group();dFR=new THREE.Group();dGp.add(dFL);dGp.add(dFR);
 [dFL,dFR].forEach((f,k)=>{const s=k?1:-1,mk=(w,h,d,mat,x,y,z)=>{const m=dm(new THREE.BoxGeometry(w*S,h*S,d*S),mat,f);m.position.set(x*S,y*S,z*S);return m};
  mk(14,10,22,dAl,0,-55,0);mk(7,34,16,dAl,0,-75,0);mk(2.6,20,14,dRub,-s*3.4,-82,0)});
 // vakum başlık: flanş, ejektör gövdesi, körüklü vantuz (uç z=-92)
@@ -2027,6 +2049,11 @@ const dFL=new THREE.Group(),dFR=new THREE.Group();dGp.add(dFL);dGp.add(dFR);
  const fi=dm(new THREE.CylinderGeometry(.05,.05,.12,10),dAl,g);fi.position.set(.2,-.2,0);
  dm(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.2,-.17,0),new THREE.Vector3(.4,0,.1),new THREE.Vector3(.45,.1,.15),new THREE.Vector3(.4,.2,.1)]),16,.03,6),dBl,g)}
 dGs.visible=false;
+return snapDM()}
+function snapDM(){return{dG,dArm,dBar,dRod,dEb,dPb,dLug,dPlat,dSh1,dSh2,dSj1,dSj2,dGrip,dGp,dGs,dFL,dFR}}
+function bindDM(o){({dG,dArm,dBar,dRod,dEb,dPb,dLug,dPlat,dSh1,dSh2,dSj1,dSj2,dGrip,dGp,dGs,dFL,dFR}=o)}
+function mkDMs(fx,fy){const k=snapDM(),o=mkDM(fx,fy);bindDM(k);DMcur=k;return o}
+const DMS={def:mkDM(400,330)};let DMcur=DMS.def;bindDM(DMS.def);
 // tepsiler
 const dsortG=new THREE.Group();sc.add(dsortG);dsortG.visible=false;
 [-1,1].forEach(sx=>{const cx=sx*215*S,col=sx<0?0xd93025:0x2a6fdb;
@@ -2035,7 +2062,7 @@ const dsortG=new THREE.Group();sc.add(dsortG);dsortG.visible=false;
  for(let k=0;k<12;k++){const c=k%4,r=Math.floor(k/4),s=dm(new THREE.CylinderGeometry(.2,.2,.006,24),M(0x20252a,{roughness:.9}),dsortG);s.position.set(cx+(c-1.5)*.56,.123,(r-1)*.67)}});
 MODS.dsort={g:dsortG,n:'Delta sıralama tepsileri (sol=kırmızı, sağ=mavi)'};DEFM.dsort=[0,0];PRES.dsort=0;
 const TRH=12;function onTray(q){if(!PRES.dsort)return false;const d=modPos('dsort');return Math.abs(Math.abs(q.x-d[0])-215)<132&&Math.abs(q.y-d[1])<102}
-function deltaPose(j){const r=dFKc(j);if(!r)return;const c=r.c;
+function deltaPose(j){{const _m=window.DMFORCE||(window.DUALN&&window.DMI&&DMI[window.CUR])||DMS.def;if(DMcur!==_m){bindDM(_m);DMcur=_m}}const r=dFKc(j);if(!r)return;const c=r.c;
  dpos(dPlat,c);dpos(dGrip,c);dGp.visible=gtype!='S';dGs.visible=gtype=='S';dGrip.rotation.y=j[4]*D;
  const hg=4+21*(gtype=='S'?1:gr);dFL.position.x=-(hg+3.5)*S;dFR.position.x=(hg+3.5)*S;
  for(let i=0;i<3;i++){const f=DP.ph[i]*D,cf=Math.cos(f),sf=Math.sin(f),t=[-sf,cf,0],S0=[DP.Rb*cf,DP.Rb*sf,DP.Zb],E=r.E[i],P=[c[0]+DP.Rp*cf,c[1]+DP.Rp*sf,c[2]];
@@ -2060,10 +2087,10 @@ setRobot=function(n){const was=ROB.cur;_setRobot(n);dG.visible=n=='delta';
  if(n=='delta'&&was!='delta'){J=dIK(0,0,200,0);safeJ=J.slice()}else if(was=='delta'&&n!='delta'){J=[0,30,70,-100,0];safeJ=J.slice()}
  if(n!=was)mkJog();
  if(n=='delta'){const hb=document.querySelector('header b');if(hb)hb.textContent='Delta Robot (FlexPicker tipi) · Pick&Place · MELFA BASIC & Teach Pendant';const tm=document.querySelector('.tp-mid');if(tm)tm.innerHTML='DELTA-P3<br><small>TEACH PENDANT</small>';document.title='Delta Robot Simülatörü';logM('Robot: delta (paralel kollu) seçildi · pnömatik paralel tutucu, TCP = parmak ucu')}};
-loadScene2=function(i,s){if(window.DUAL)dualOff();window.DSHOW=!!(s&&s.show);window.DSHOW2=!!(s&&s.apple);if(window.DSHOW2){apShuffle();DF.gap=0;DF.after=0;DF.tg=9;DF.hh=false}_loadScene2(i,s);
+loadScene2=function(i,s){if(window.DUAL)dualOff();setCrates(s&&s.d3?d3Crates():CRDEF);window.DSHOW=!!(s&&s.show);window.DSHOW2=!!(s&&s.apple);if(window.DSHOW2){apShuffle();DF.gap=0;DF.after=0;DF.tg=9;DF.hh=false}_loadScene2(i,s);
  if(s&&s.show&&s.robot=='delta'){const d=modPos('dsort');for(let k=0;k<12;k++){spawn(d[0]-215+(k%4-1.5)*56,d[1]+(Math.floor(k/4)-1)*67,{shape:'ball',w:40,h:40,color:'#fbfbf6',metal:false});const q=parts[parts.length-1];q.col=0xfbfbf6}}
  if(s.robot=='delta'){cs.t.set(0,3.6,0);cs.r=24;cs.th=.75;cs.ph=1.12;camDelta=true}else if(camDelta){cs.th=cs0.th;cs.ph=cs0.ph;cs.r=cs0.r;cs.t.set(cs0.t[0],cs0.t[1],cs0.t[2]);camDelta=false}
- if(s&&s.dual)dualSetup(s);
+ if(s&&s.dual)dualSetup(s);if(s&&s.d3)d3Setup(s);
  if(s&&(s.dual||s.robot=='delta')){const tk=window.__atk=(window.__atk||0)+1;setTimeout(()=>{if(tk!==window.__atk||running)return;if(window.DUAL)$('bStart').onclick();else document.querySelector('[data-m="PLAY"]').click()},900)}};
 function deltaProgram(){return `' === DELTA ROBOT: BANTTAN GELEN KAPAKLARI RENGE GÖRE SOL / SAĞ TEPSİYE DİZ ===
 ' Kırmızı -> SOL tepsi (L0..L11)   Mavi -> SAĞ tepsi (R0..R11)
@@ -2152,11 +2179,11 @@ MODS.dcrate={g:dcrG,n:'Elma kasaları (sol=kırmızı, orta=sarı, sağ=yeşil)'
 function onCrate(q){if(!PRES.dcrate)return false;const d=modPos('dcrate');return CRATES.some(c=>Math.abs(q.x-d[0]-c[0])<100&&Math.abs(q.y-d[1]-c[1])<68)}
 const GAPMIN=.8,GAPVAR=.3;const AP='RGYGYRYRGGRYRYGYGR';function apShuffle(){const a=AP.split('');a.sort((x,y)=>x==y?0:Math.random()-.5);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}window.APL=a.join('')}apShuffle(),APC={R:0xd93025,G:0x5cb83a,Y:0xf4d21a};
 function aFeed(dt,bdir){if(!bdir||!PRES.belt||DF.i>=AP.length){DF.t=0;return}
- DF.t+=dt;if(DF.t<(DF.gap||.4))return;DF.gap=GAPMIN+Math.random()*GAPVAR;const bs=beltStart();if(parts.some(q=>!q.held&&Math.hypot(q.x-bs[0],q.y-bs[1])<175))return;
+ DF.t+=dt;if(DF.t<(DF.gap||.4))return;DF.gap=(GAPMIN+Math.random()*GAPVAR)/apB();const bs=beltStart();if(parts.some(q=>!q.held&&!onCrate(q)&&Math.hypot(q.x-bs[0],q.y-bs[1])<175))return;
  const col=APC[window.APL[DF.i++]];DF.t=0;spawn(bs[0],bs[1],{shape:'apple',w:62,h:58,color:'#'+col.toString(16).padStart(6,'0')});parts[parts.length-1].col=col;parts[parts.length-1].flow=1}
 const AZ=125;function bestZ(x,y){for(let z=140;z>=118;z-=2){const j=IK(x,y,z,0);if(j&&!limErr(j))return z}return 125}
 function applePos(){const bp=modPos('belt'),d=PRES.dcrate?modPos('dcrate'):[0,0],H=n=>{POS[n].hid=1};
- {const ba=MODS.belt.g.rotation.y,p1x=bp[0]-90*Math.cos(ba),p1y=bp[1]-90*Math.sin(ba);mkPos('P1',p1x,p1y,bestZ(p1x,p1y))}mkPos('P2',bp[0],bp[1],66);
+ {const ba=MODS.belt.g.rotation.y,p1x=bp[0]-90*Math.cos(ba),p1y=bp[1]-90*Math.sin(ba);mkPos('P1',p1x,p1y,bestZ(p1x,p1y))}mkPos('P2',bp[0],bp[1],66);mkPos('P3',bp[0],bp[1],bestZ(bp[0],bp[1]));
  CRATES.forEach(([cx,cy,col,pre])=>{for(let k=0;k<6;k++){const c=k%3,r=Math.floor(k/3),x=d[0]+cx+(c-1)*64,y=d[1]+cy+(r-.5)*64;mkPos(pre+k,x,y,65);mkPos(pre+'A'+k,x,y,bestZ(x,y));H(pre+k);H(pre+'A'+k)}});
  [[-150,110,150],[150,110,150],[0,0,190]].forEach((p,i)=>{mkPos('DN'+i,p[0],p[1],p[2]);POS['DN'+i].hid=1})}
 function appleProgram(){return `' === DELTA ROBOT: KIRMIZI / SARI / YEŞİL ELMALARI KASALARA HIZLI DİZ ===
@@ -2185,23 +2212,26 @@ IF 8,1 JMP SARI
 IF 9,1 JMP YESIL
 JMP DONGU
 LBL KIRMIZI
-MVS P1
+MVS P3
 MVS RKA@0
 HOPEN
+MVS P3
 MVS P2
 INC 0
 JMP KONTROL
 LBL SARI
-MVS P1
+MVS P3
 MVS YKA@1
 HOPEN
+MVS P3
 MVS P2
 INC 1
 JMP KONTROL
 LBL YESIL
-MVS P1
+MVS P3
 MVS GKA@2
 HOPEN
+MVS P3
 MVS P2
 INC 2
 JMP KONTROL
@@ -2219,9 +2249,15 @@ OUT 2,0
 MOV DN0
 MOV DN1
 MOV DN2
+MOV DN0
+MOV DN1
+MOV DN2
+MOV DN0
+MOV DN1
+MOV DN2
 MOV P0
 END`}
-SCN.push({n:'Delta Robot: kırmızı/sarı/yeşil elmaları kasalara diz',d:'Delta robot (vakum başlık) bantla gelen kırmızı, sarı ve yeşil elmaları renk sensörleriyle (DI6 kırmızı, DI8 sarı, DI9 yeşil) tanıyıp 3 ayrı kasaya hızla dizer; her kasaya 6 elma.',robot:'delta',g:'S',m:['belt','dcrate'],apple:1});
+SCN.push({n:'Delta Robot: kırmızı/sarı/yeşil elmaları kasalara diz',d:'Delta robot (vakum başlık) bantla gelen kırmızı, sarı ve yeşil elmaları renk sensörleriyle (DI6 kırmızı, DI8 sarı, DI9 yeşil) tanıyıp 3 ayrı kasaya ŞOV HIZINDA (üst çubuktaki kaydırıcıyla ayarlanır) dizer; her kasaya 6 elma.',robot:'delta',g:'S',m:['belt','dcrate'],apple:1});
 window.DSCN3=SCN.length-1;SAMP[window.DSCN3]=appleProgram();$('smp').add(new Option('Delta: elmaları kasalara diz (vakum / renk sensörü)',String(window.DSCN3)));
 
 // ================= ÇİFT ROBOT: RV-2AJ (A) + DELTA (B) birlikte =================
@@ -2240,26 +2276,26 @@ MODS.dtr={g:dtrG,n:'Çift robot masası (tepsiler + teslim platformu)'};DEFM.dtr
 const CTXN=['J','servo','mode','coord','jov','spd','acc','jog','motion','dly','waitIO','C','running','pc','prog','labels','fors','cyc','selPos','stepReq','alarm','gr','gTarget','gtype','TL','safeJ','prevJ','tipP','POS','DB'];
 function ctxCap(){const o={};CTXN.forEach(n=>o[n]=eval(n));o.rob=ROB.cur;o.di2=DI[2];return o}
 function ctxApply(o){CTXN.forEach(n=>{window.__v=o[n];eval(n+'=window.__v')});ROB.cur=o.rob;DI[2]=o.di2}
-function useCtx(id){if(CUR===id)return;if(CUR&&CTX[CUR])CTX[CUR].s=ctxCap();ctxApply(CTX[id].s);CUR=id;window.CURT=window.DUAL?(id=='A'?' A':' B'):''}
-function dualCtl(dt,now){const keep=ACT;let ret;['A','B'].forEach(id=>{useCtx(id);const t=robotCtl(dt,now);CTX[id].tipL=t;CTX[id].jyaw=J[4];if(id===keep)ret=t});useCtx(keep);return ret}
+function useCtx(id){if(CUR===id)return;if(CUR&&CTX[CUR])CTX[CUR].s=ctxCap();ctxApply(CTX[id].s);CUR=id;window.CURT=window.DUAL?' '+id:''}
+function dualCtl(dt,now){const keep=ACT;let ret;(window.DIDS||['A','B']).forEach(id=>{useCtx(id);if(window.DSENSE)DSENSE(id);const t=robotCtl(dt,now);CTX[id].tipL=t;CTX[id].jyaw=J[4];if(id===keep)ret=t});useCtx(keep);return ret}
 function dualSense(){const a=CTX.A&&CTX.A.tipL,b=CTX.B&&CTX.B.tipL,p=DU.pad;
  DI[3]=parts.some(q=>!q.held&&Math.hypot(q.x-p[0],q.y-p[1])<28&&q.z<62)?1:0;
  DI[8]=a&&Math.hypot(a[0]-p[0],a[1]-p[1])<DU.zone?1:0;DI[9]=b&&Math.hypot(b[0]-p[0],b[1]-p[1])<DU.zone?1:0}
-function dualOff(){window.DUAL=false;CUR='';ACT='';CTX={};window.CURT='';DB=[0,0];dG.position.set(0,0,0);RVVIS.forEach(m=>m.visible=true);const sw=$('dualSw');if(sw)sw.style.display='none'}
+function dualOff(){window.DUAL=false;window.DUALN=false;BLX=1;TX1=1000;beltG.scale.x=1;if(typeof d3G!=='undefined')d3G.visible=false;window.DIDS=null;window.DMFORCE=null;if(window.DMI)Object.values(DMI).forEach(m=>m.dG.visible=false);bindDM(DMS.def);DMcur=DMS.def;CUR='';ACT='';CTX={};window.CURT='';DB=[0,0];dG.position.set(0,0,0);RVVIS.forEach(m=>m.visible=true);const sw=$('dualSw');if(sw)sw.style.display='none'}
 function dualSync(){mkJog();drawPT();const b=$('bServo');b.textContent=servo?'SERVO ON':'SERVO OFF';b.className=(servo?'g':'r')+' c servo';
  document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==mode));$('jovrd').value=jov;$('jv').textContent=jov;
- const tm=document.querySelector('.tp-mid');if(tm)tm.innerHTML=(ACT=='A'?'RV-2AJ · ROBOT A':'DELTA · ROBOT B')+'<br><small>TEACH PENDANT</small>';
- const bA=$('bRA'),bB=$('bRB');if(bA){bA.className=ACT=='A'?'g':'';bB.className=ACT=='B'?'g':''}}
+ const tm=document.querySelector('.tp-mid');if(tm)tm.innerHTML=(window.DUALN?'DELTA · ROBOT '+ACT:ACT=='A'?'RV-2AJ · ROBOT A':'DELTA · ROBOT B')+'<br><small>TEACH PENDANT</small>';
+ const bA=$('bRA'),bB=$('bRB'),bC=$('bRC');if(bA){bA.className=ACT=='A'?'g':'';bB.className=ACT=='B'?'g':'';bC.className=ACT=='C'?'g':''}}
 function dualSwitch(id){if(!window.DUAL||id===ACT)return;CTX[ACT].src=$('src').value;useCtx(id);ACT=id;$('src').value=CTX[id].src;dualSync()}
 {const hd=document.querySelector('header'),sw=document.createElement('span');sw.id='dualSw';sw.style.cssText='display:none;margin-left:8px;white-space:nowrap';
- sw.innerHTML='<button id="bRA">A · RV-2AJ</button> <button id="bRB">B · Delta</button>';const es=$('bEs');es.parentNode.insertBefore(sw,es.nextSibling);
- $('bRA').onclick=()=>dualSwitch('A');$('bRB').onclick=()=>dualSwitch('B')}
+ sw.innerHTML='<button id="bRA">A · RV-2AJ</button> <button id="bRB">B · Delta</button> <button id="bRC" style="display:none">C · Delta</button>';const es=$('bEs');es.parentNode.insertBefore(sw,es.nextSibling);
+ $('bRA').onclick=()=>dualSwitch('A');$('bRB').onclick=()=>dualSwitch('B');$('bRC').onclick=()=>dualSwitch('C')}
 {const _st=$('bStart').onclick,_sp=$('bStop').onclick,_es=$('bEs').onclick;
- $('bStart').onclick=()=>{if(!window.DUAL)return _st();CTX[ACT].src=$('src').value;const keep=ACT,ord=['A','B'].filter(x=>x!==keep).concat(keep);
+ $('bStart').onclick=()=>{if(!window.DUAL)return _st();CTX[ACT].src=$('src').value;const keep=ACT,ord=(window.DIDS||['A','B']).filter(x=>x!==keep).concat(keep);
   ord.forEach(id=>{useCtx(id);$('src').value=CTX[id].src;mode='PLAY';servo=true;alarm=false;parse();pc=0;fors=[];cyc=0;motion=null;dly=0;waitIO=null;running=true});
-  ACT=keep;$('src').value=CTX[keep].src;dualSync();logM('İki robot birlikte başladı (A + B)')};
- $('bStop').onclick=()=>{if(!window.DUAL)return _sp();const keep=ACT;['A','B'].forEach(id=>{useCtx(id);running=false});useCtx(keep);logM('STOP (iki robot)')};
- $('bEs').onclick=()=>{if(!window.DUAL)return _es();const keep=ACT;['A','B'].forEach(id=>{useCtx(id);running=false;motion=null;servo=false;alarm=true});useCtx(keep);dualSync();logM('ACİL STOP! (iki robot)','e');beep(200,.4,'sawtooth',.2)}}
+  ACT=keep;$('src').value=CTX[keep].src;dualSync();logM(window.DUALN?'Üç robot birlikte başladı (A + B + C)':'İki robot birlikte başladı (A + B)')};
+ $('bStop').onclick=()=>{if(!window.DUAL)return _sp();const keep=ACT;(window.DIDS||['A','B']).forEach(id=>{useCtx(id);running=false});useCtx(keep);logM('STOP (tüm robotlar)')};
+ $('bEs').onclick=()=>{if(!window.DUAL)return _es();const keep=ACT;(window.DIDS||['A','B']).forEach(id=>{useCtx(id);running=false;motion=null;servo=false;alarm=true});useCtx(keep);dualSync();logM('ACİL STOP! (iki robot)','e');beep(200,.4,'sawtooth',.2)}}
 const SLOT=(t,k)=>[t[0]+(k%4-1.5)*56,t[1]+(Math.floor(k/4)-1)*67];
 function dualPosA(){const AZ=130,P=DU.pad;mkPos('P0',250,0,150);mkPos('AWAY',250,0,150);
  for(let k=0;k<12;k++){const [x,y]=SLOT(DU.trA,k);mkPos('AT'+k,x,y,52);mkPos('ATA'+k,x,y,AZ);POS['AT'+k].hid=POS['ATA'+k].hid=1}
@@ -2297,11 +2333,135 @@ function dualSetup(s){
  gV.visible=fl1.visible=fl2.visible=true;gH.visible=false;
  for(let k=0;k<12;k++){const [x,y]=SLOT(DU.trA,k);spawn(x,y,{shape:'ball',w:40,h:40,color:'#fbfbf6',metal:false});const q=parts[parts.length-1];q.col=0xfbfbf6}
  cs.t.set(3.4,1,-.2);cs.r=33;cs.th=.85;cs.ph=1.1;camDelta=true;
- window.DUAL=true;$('dualSw').style.display='inline-block';dualSync();
+ window.DUAL=true;$('dualSw').style.display='inline-block';$('bRC').style.display='none';$('bRA').textContent='A · RV-2AJ';$('bRB').textContent='B · Delta';dualSync();
  const hb=document.querySelector('header b');if(hb)hb.textContent='Çift Robot · RV-2AJ (A) + Delta (B)';
  logM('Çift robot sahnesi: iki robot aynı anda çalışır. Üstteki A / B düğmeleriyle robot seç; program ve pozisyon tablosu robota özeldir. START ikisini birlikte başlatır.')}
 SCN.push({n:'Çift robot: RV-2AJ + Delta pinpon topu şovu',d:'Robot kol (A) ve delta robot (B) aynı masada birlikte çalışır: A topları orta platforma verir, B alır ve kendi tepsisine dizer; sonra geri verir, A çiçek şeklinde dizer. İkisi de MELFA BASIC ile ayrı ayrı programlanır (A/B düğmesi).',robot:'rv',g:'V',m:['dtr'],dual:1});
 window.DSCN4=SCN.length-1;SAMP[window.DSCN4]=progA();$('smp').add(new Option('Çift robot: RV-2AJ + Delta pinpon şovu',String(window.DSCN4)));
+
+// ================= ÜÇ DELTA ROBOT: DÜZ HATTA ELMA AYIKLAMA (uzun stand + uzun bant) =================
+const D3={N:54,need:{},BY:-190,i:0,t:0,gap:.2,sp:240,R:[{id:'A',b:[-300,0]},{id:'B',b:[300,0]},{id:'C',b:[900,0]}]};
+const CRDEF=CRATES.map(c=>c.slice());
+function d3Crates(){const l=[];D3.R.forEach(r=>{const [x,y]=r.b;l.push([x-185,y+28,0xd93025,'RK'],[x,y+215,0xf4d21a,'YK'],[x+185,y+28,0x5cb83a,'GK'])});return l}
+function mkCrate(g0,col){const g=new THREE.Group();dcrG.add(g);const wood=M(0xa87a45,{roughness:.8}),dk=M(0x7a5530,{roughness:.8}),cm=M(col,{roughness:.4});
+ const bx=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
+ bx(2.2,.06,1.52,dk,0,.03,0);bx(2.2,.38,.06,wood,0,.19,.73);bx(2.2,.38,.06,wood,0,.19,-.73);bx(.06,.38,1.52,wood,1.07,.19,0);bx(.06,.38,1.52,wood,-1.07,.19,0);
+ bx(2.22,.05,.09,cm,0,.4,.73);bx(2.22,.05,.09,cm,0,.4,-.73);bx(.09,.05,1.54,cm,1.07,.4,0);bx(.09,.05,1.54,cm,-1.07,.4,0);
+ for(let i=-1;i<=1;i++)bx(.05,.2,.07,dk,i*.7,.19,.755);g.visible=false;return g}
+{const cl=[0xd93025,0xf4d21a,0x5cb83a];for(let k=3;k<9;k++)mkCrate(null,cl[k%3])}
+function setCrates(l){CRATES.length=0;l.forEach(c=>CRATES.push(c.slice()));dcrG.children.forEach((g,i)=>{g.visible=i<l.length;if(i<l.length)g.position.set(l[i][0]*S,0,-l[i][1]*S)})}
+// uzun ortak stand + masa uzantısı
+const d3G=new THREE.Group();sc.add(d3G);d3G.visible=false;
+{const slab=new THREE.Mesh(new THREE.BoxGeometry(3,.3,8),M(0x9aa3ad,{metalness:.6}));slab.position.set(11.5,-.15,0);slab.receiveShadow=true;d3G.add(slab);
+ for(let i=-3;i<=3;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(3,.05,.12),dk);l.position.set(11.5,.02,i*1.1);d3G.add(l)}
+ [[12.6,3.6],[12.6,-3.6]].forEach(p=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.4,8,.4),alu);l.position.set(p[0],-4.3,p[1]);d3G.add(l)});
+ const bm=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;d3G.add(b);return b};
+ const Zt=(DP.Zb+65)*S,H=(DP.Zb+90)*S,XS=[-600,0,600,1200];
+ XS.forEach(x=>{[-330,330].forEach(y=>{bm(.5,H,.5,dFr,x*S,H/2,-y*S);bm(.9,.06,.9,dMt,x*S,.03,-y*S)});bm(.5,.5,6.8,dFr,x*S,Zt,0)});
+ [-330,0,330].forEach(y=>bm(18.5,.5,.5,dFr,300*S,Zt,-y*S))}
+function d3Pos(r){const [bx,by]=r.b,px=bx,py=D3.BY;
+ mkPos('P0',bx,by,200);mkPos('P1',px-90,py,bestZ(px-90,py));mkPos('P2',px,py,66);mkPos('P3',px,py,bestZ(px,py));
+ const ci=D3.R.indexOf(r)*3;[['RK',0],['YK',1],['GK',2]].forEach(([pre,q])=>{const cc=CRATES[ci+q];
+  for(let k=0;k<6;k++){const c=k%3,rw=Math.floor(k/3),x=cc[0]+(c-1)*64,y=cc[1]+(rw-.5)*64;mkPos(pre+k,x,y,65);mkPos(pre+'A'+k,x,y,bestZ(x,y));POS[pre+k].hid=POS[pre+'A'+k].hid=1}});
+ [[-100,60,150],[100,60,150],[0,0,190]].forEach((p,i)=>{mkPos('DN'+i,bx+p[0],by+p[1],p[2]);POS['DN'+i].hid=1})}
+function d3Prog(r){return `' === DELTA ROBOT ${r.id}: DÜZ HATTA ELMA AYIKLAMA (kırmızı / sarı / yeşil -> kendi kasaları) ===
+' Üç delta robot uzun bir standa yan yana monte, aynı bandı kullanır. Her robot bandın üstünde bekler (P2), kendi önüne gelen
+' elmayı rengine göre kendi 3 kasasına dizer. Bant, boşta robot varken elma bırakır: elma kaçmaz (kaçan olursa bantta döner).
+' DI3 pick noktasında elma | DI6 kırmızı | DI8 sarı | DI9 yeşil | DI2 tutucu dolu | DI7 tüm elmalar bitti
+' C0 = kırmızı kasa, C1 = sarı kasa, C2 = yeşil kasa sayacı. Yuvalar RK0..5, YK0..5, GK0..5 ("@0" yerine C0 yazılır)
+SPD 100
+JOVRD 100
+ACC 100,100
+CLR 0
+CLR 1
+CLR 2
+OUT 2,1
+HOPEN
+MOV P0
+MOV P1
+MVS P2
+LBL DONGU
+IF 7,1 JMP BITTI
+IF 3,1 JMP AL
+JMP DONGU
+LBL AL
+HCLOSE
+IF 2,0 JMP DONGU
+IF 6,1 JMP KIRMIZI
+IF 8,1 JMP SARI
+IF 9,1 JMP YESIL
+JMP DONGU
+LBL KIRMIZI
+MVS P3
+MVS RKA@0
+HOPEN
+MVS P3
+MVS P2
+INC 0
+JMP DONGU
+LBL SARI
+MVS P3
+MVS YKA@1
+HOPEN
+MVS P3
+MVS P2
+INC 1
+JMP DONGU
+LBL YESIL
+MVS P3
+MVS GKA@2
+HOPEN
+MVS P3
+MVS P2
+INC 2
+JMP DONGU
+LBL BITTI
+MOV DN0
+MOV DN1
+MOV DN2
+MOV DN0
+MOV DN1
+MOV DN2
+MOV DN0
+MOV DN1
+MOV DN2
+MOV P0
+END`}
+const d3Out=q=>q.flow&&!onCrate(q);
+window.DSENSE=function(id){const r=D3.R.find(x=>x.id==id);if(!r||!window.DUALN)return;const px=r.b[0],py=D3.BY;let f=null;
+ for(const q of parts){if(q.held||!q.flow||q.z>q.h/2+12)continue;if(q.tg===id&&Math.abs(q.y-py)<14&&Math.abs(q.x-px)<26){f=q;break}}
+ if(f)r.last=f.col;DI[3]=f?1:0;DI[6]=r.last==0xd93025?1:0;DI[8]=r.last==0xf4d21a?1:0;DI[9]=r.last==0x5cb83a?1:0;
+ DI[7]=D3.i>=D3.N&&!parts.some(d3Out)?1:0};
+function d3Ready(r){const c=CTX[r.id];if(!c||!c.tipL)return false;const t=c.tipL;return Math.hypot(t[0]-r.b[0],t[1]-D3.BY)<30&&t[2]<100&&!parts.some(q=>q.held&&q.own===r.id)}
+const _aFeed0=aFeed;
+aFeed=function(dt,bdir){if(!window.DUALN)return _aFeed0(dt,bdir);
+ if(D3.i>=D3.N&&!parts.some(d3Out)&&DO[2]){DO[2]=0;logM('Tüm elmalar kasalarda: bant durdu')}
+ if(!bdir||!PRES.belt||D3.i>=D3.N){D3.t=0;return}
+ D3.t+=dt;if(D3.t<D3.gap)return;
+ const bs=beltStart();if(parts.some(q=>!onCrate(q)&&Math.abs(q.y-bs[1])<70&&Math.hypot(q.x-bs[0],q.y-bs[1])<D3.sp))return;
+ const el=D3.R.filter(r=>D3.need[r.id].R+D3.need[r.id].Y+D3.need[r.id].G>0&&d3Ready(r)&&parts.filter(q=>q.flow&&q.tg===r.id&&!q.held&&!onCrate(q)).length<2);
+ if(!el.length)return;const tg=el[Math.floor(Math.random()*el.length)].id,nd=D3.need[tg],cs3=['R','Y','G'].filter(k=>nd[k]>0),ck=cs3[Math.floor(Math.random()*cs3.length)];nd[ck]--;
+ const col=APC[ck];D3.i++;D3.t=0;D3.gap=(.05+Math.random()*.3)/apB();D3.sp=(230+Math.random()*150)/(apB()*1.4);
+ spawn(bs[0],bs[1],{shape:'apple',w:62,h:58,color:'#'+col.toString(16).padStart(6,'0')});const q=parts[parts.length-1];q.col=col;q.flow=1;q.tg=tg};
+function d3Setup(s){
+ window.DIDS=['A','B','C'];window.DUALN=true;window.DMI=window.DMI||{};D3.i=0;D3.t=0;D3.gap=.2;D3.R.forEach(r=>D3.need[r.id]={R:6,Y:6,G:6});
+ BLX=2;TX1=1300;beltG.scale.x=BLX;d3G.visible=true;setMod('belt',300,D3.BY);setRot('belt',0);
+ const rst=()=>{servo=false;mode='TEACH';coord='JOINT';motion=null;dly=0;waitIO=null;jog=null;running=false;pc=0;fors=[];cyc=0;alarm=false;selPos=null;stepReq=false;C=[0,0,0,0];gr=1;gTarget=1;DI[2]=0};
+ DMS.def.dG.visible=false;
+ D3.R.forEach(r=>{if(!DMI[r.id])DMI[r.id]=mkDMs(0,0);const m=DMI[r.id];window.DMFORCE=m;bindDM(m);DMcur=m;
+  DB=[r.b[0],r.b[1]];m.dG.position.set(DB[0]*S,0,-DB[1]*S);m.dG.visible=true;
+  setRobot('delta');setGrip('S');
+  POS={};d3Pos(r);J=POS.P0.j.slice();safeJ=J.slice();prevJ=J.slice();rst();const pg=d3Prog(r);$('src').value=pg;parse();CTX[r.id]={s:ctxCap(),src:pg}});
+ window.DMFORCE=null;
+ ctxApply(CTX.A.s);CUR='A';ACT='A';window.CURT=' A';$('src').value=CTX.A.src;
+ cs.t.set(3,1,0);cs.r=42;cs.th=.85;cs.ph=1.1;camDelta=true;
+ window.DUAL=true;const sw=$('dualSw');sw.style.display='inline-block';
+ $('bRA').textContent='A · Delta 1';$('bRB').textContent='B · Delta 2';$('bRC').textContent='C · Delta 3';$('bRC').style.display='';
+ dualSync();
+ const hb=document.querySelector('header b');if(hb)hb.textContent='3 Delta Robot · Düz hatta elma ayıklama';
+ logM('Üç delta robot sahnesi: robotlar uzun bir standa yan yana monte. A/B/C düğmeleriyle robot seç; her robotun programı ve pozisyon tablosu ayrı. START üçünü birlikte başlatır.')}
+SCN.push({n:'3 Delta robot: düz hatta elma ayıklama (uzun stand)',d:'Üç delta robot uzun bir standa yan yana monte edilir ve aynı bandı kullanır. Toplam 54 elma bantta rastgele ve hızlı akar; 9 kasanın hepsi 6 elmayla dolar; her robot önüne gelen elmayı rengine göre kendi 3 kasasına (kırmızı/sarı/yeşil) ayırır. Boşta robot varken elma bırakıldığı için hiçbiri kaçmaz. Her robot ayrı programlanır.',robot:'delta',g:'S',m:['belt','dcrate'],apple:1,d3:1});
+window.DSCN5=SCN.length-1;SAMP[window.DSCN5]=d3Prog(D3.R[0]);$('smp').add(new Option('3 Delta robot: düz hatta elma ayıklama',String(window.DSCN5)));
 
 
 setGrip('H');sc.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.ns;o.receiveShadow=true}});floor.castShadow=false;rs();parse();setJ(J);logM('Sistem hazır. SERVO ON → TEACH ile jog / PLAY ile program.');requestAnimationFrame(tick);
