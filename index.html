@@ -572,7 +572,7 @@ function startLin(pt,j5){const p0=FK(J),j50=J[4];const dist=Math.hypot(pt[0]-p0[
  startPath(f,Math.max(dist,1),j50,j5)}
 function startPath(f,len,j50,j5){const pts=[];for(let i=0;i<=40;i++)pts.push(f(i/40));showPrev(pts);
  for(let i=0;i<=40;i+=4){const p=f(i/40),j=IK(p[0],p[1],p[2],0);if(!j)return err('Yörünge çalışma alanı dışında');const e=limErr(j);if(e)return err(e)}
- motion={len:len,dur:Math.max(.035,len/(1000*spd/100*apF())),t:0,fn:t=>{let p=f(t);p=weaveAdj(p,f,t,len);const j=IK(p[0],p[1],p[2],j50+(j5-j50)*t);return j}}}
+ motion={len:len,pos:f,dur:Math.max(.035,len/(1000*spd/100*apF())),t:0,fn:t=>{let p=f(t);p=weaveAdj(p,f,t,len);const j=IK(p[0],p[1],p[2],j50+(j5-j50)*t);return j}}}
 function circ(a,b,c){ // 3 noktadan çember: merkez, yarıçap, düzlem tabanı
  const sub=(u,v)=>u.map((x,i)=>x-v[i]),dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
  const ab=sub(b,a),ac=sub(c,a),n=cr(ab,ac),n2=dot(n,n);if(n2<1e-6)return null;
@@ -615,6 +615,8 @@ function exec(){if(pc>=prog.length){running=false;logM('Program sonu');return}
  case'WEAVE':{const q=nums(a);ARC.wA=q[0]||0;ARC.wP=Math.max(1,q[1]||4);logM(ARC.wA?`Weaving: genlik ±${ARC.wA} mm, adım ${ARC.wP} mm`:'Weaving kapalı');return}
  case'THROW':{const p=getP(a.trim());if(p){startLin([p.x,p.y,p.z],p.j[4]);if(motion){motion.lin=1;motion.rel=.75}}return 1}
  case'LBL':return;
+ case'PEN':return window.imgPen(a);
+ case'BROW':return window.imgRow(a);
  case'IF':{const m=a.match(/^(\d+)\s*,\s*(\d+)\s+JMP\s+(\w+)/);if(!m)return err('IF sözdizimi: IF n,v JMP ETIKET (satır '+n+')');if(labels[m[3]]==null)return err('Etiket yok: '+m[3]);if((DI[+m[1]]|0)==+m[2])pc=labels[m[3]];return}
  case'IFC':{const m=a.match(/^(\d+)\s*,\s*(\d+)\s+JMP\s+(\w+)/);if(!m)return err('IFC sözdizimi: IFC n,v JMP ETIKET (satır '+n+')');if(labels[m[3]]==null)return err('Etiket yok: '+m[3]);if(C[+m[1]]>=+m[2])pc=labels[m[3]];return}
  case'INC':{const q=nums(a);C[q[0]]=(C[q[0]]||0)+1;logM(`Sayaç ${q[0]} = ${C[q[0]]}`);return}
@@ -1239,11 +1241,11 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
   parts.forEach(wall)}
  DI[1]=PRES.n1&&parts.some(q=>!q.held&&Math.hypot(q.x-N1[0],q.y-N1[1])<25)?1:0;
  {const mk=parts.find(q=>q.held&&q.m.userData.pen);inkLast=mk&&PRES.board?inkLast:null;
-  if(mk&&PRES.board){const bq=boardLoc(tip[0]+mk.dx,tip[1]+mk.dy),pz=tip[2]+mk.dz-mk.h/2;
+  if(mk&&PRES.board&&motion&&motion.inkc&&motion.pos){window.inkPath(mk)}else if(mk&&PRES.board){const bq=boardLoc(tip[0]+mk.dx,tip[1]+mk.dy),pz=tip[2]+mk.dz-mk.h/2;
    if(Math.abs(bq[0])<BW/2&&Math.abs(bq[1])<BHt/2&&pz<=BTOP+.8){const cx=(bq[0]+BW/2)/BW*inkC.width,cy=(BHt/2-bq[1])/BHt*inkC.height;
-    inkX.strokeStyle=inkX.fillStyle='#0a2a9a';inkX.lineWidth=3.6*inkC.width/BW;inkX.lineCap=inkX.lineJoin='round';
-    if(inkLast){inkX.beginPath();inkX.moveTo(inkLast[0],inkLast[1]);inkX.lineTo(cx,cy);inkX.stroke()}else{inkX.beginPath();inkX.arc(cx,cy,inkX.lineWidth/2,0,7);inkX.fill()}
-    inkLast=[cx,cy];inkT.needsUpdate=true}else inkLast=null}}
+    let col=window.PENCOL||'#0a2a9a';if(window.PENMODE=='AUTO'&&motion&&motion.inkc){const c0=motion.inkc(Math.min(1,motion.t));if(c0)col=c0}inkX.strokeStyle=inkX.fillStyle=col;inkX.lineWidth=(window.PENW||3.6)*inkC.width/BW;inkX.lineCap=inkX.lineJoin='round';
+    if(inkLast&&window.PENMODE=='AUTO'&&motion&&motion.inkc&&inkLast[2]!=null){const t1=Math.min(1,motion.t),t0=inkLast[2],dpx=Math.hypot(cx-inkLast[0],cy-inkLast[1]),nn=Math.max(1,Math.ceil(dpx/(1.2*inkC.width/BW)));for(let q=0;q<nn;q++){const a0=q/nn,a1=(q+1)/nn,c0=motion.inkc(t0+(t1-t0)*(q+.5)/nn)||col;inkX.strokeStyle=inkX.fillStyle=c0;inkX.beginPath();inkX.moveTo(inkLast[0]+(cx-inkLast[0])*a0,inkLast[1]+(cy-inkLast[1])*a0);inkX.lineTo(inkLast[0]+(cx-inkLast[0])*a1,inkLast[1]+(cy-inkLast[1])*a1);inkX.stroke()}}else if(inkLast){inkX.beginPath();inkX.moveTo(inkLast[0],inkLast[1]);inkX.lineTo(cx,cy);inkX.stroke()}else{inkX.beginPath();inkX.arc(cx,cy,inkX.lineWidth/2,0,7);inkX.fill()}
+    inkLast=[cx,cy,motion?Math.min(1,motion.t):null];inkT.needsUpdate=true}else inkLast=null}}
  if(prevTip){const k=Math.min(1,dt*20);for(let i=0;i<3;i++)tipV[i]+=((tip[i]-prevTip[i])/Math.max(dt,.001)-tipV[i])*k}prevTip=tip.slice();
  {const dv=PRES.dboard?'block':'none',he=$('dhud');if(he.style.display!==dv)he.style.display=dv}
  chessTick(dt,now);parts.forEach(q=>{if(q.held){q.rest=false;if(q.ez){const ek=Math.min(1,dt*9);q.dx-=q.dx*ek;q.dy-=q.dy*ek;if(Math.hypot(q.dx,q.dy)<.05){q.dx=q.dy=0;q.ez=0}}const oc=window.DUAL&&q.own&&CTX[q.own],T0=oc&&oc.tipL?oc.tipL:tip;let xx=T0[0]+q.dx,yy=T0[1]+q.dy,zz=T0[2]+q.dz;parts.forEach(o=>{if(o!=q&&!o.held&&!o.dart&&Math.hypot(o.x-xx,o.y-yy)<(q.w+o.w)/2*.8&&o.z<zz-1&&zz<o.z+o.h/2+q.h/2){zz=o.z+o.h/2+q.h/2;if(!q.touch){q.touch=1;logM('Parça yığına temas etti (üstüne yerleşiyor)')}}});q.x=xx;q.y=yy;q.z=zz;q.m.rotation.y=(oc&&oc.jyaw!=null?oc.jyaw:J[4])*D;
@@ -2809,7 +2811,7 @@ function collect(){
  const mods={};Object.keys(MODS).forEach(k=>{const p=modPos(k);mods[k]={x:p[0],y:p[1],r:MODS[k].g.rotation.y,p:PRES[k]?1:0}});
  return{format:FMT,version:VER,saved:new Date().toISOString(),program:$('src').value,pos:JSON.parse(JSON.stringify(POS)),mods,
   parts:parts.filter(q=>!q.chess&&q.spec&&q.spec.shape!='chess').map(partData),
-  robot:ROB.cur,grip:gtype,joints:J.slice(),bare:!!window._bare,dblk:typeof DBLK!='undefined'?(DBLK?1:0):0,wv:typeof WZ!='undefined'?WZ.v:1}}
+  robot:ROB.cur,grip:gtype,img:window.IMGPLAN||null,joints:J.slice(),bare:!!window._bare,dblk:typeof DBLK!='undefined'?(DBLK?1:0):0,wv:typeof WZ!='undefined'?WZ.v:1}}
 function apply(d,quiet){
  if(!d||d.format!=FMT)throw new Error('Geçersiz dosya: bu simülatörün kayıt dosyası değil');
  running=false;motion=null;pc=0;fors=[];cyc=0;alarm=false;waitIO=null;dly=0;jog=null;stepReq=false;
@@ -2844,7 +2846,7 @@ function apply(d,quiet){
  try{if(PRES.dboard){DS.total=0;DS.n=0;DS.last='–';dartHud()}}catch(e){}
  try{trail.geometry.setDrawRange(0,0);tc=0}catch(e){}
  prevTip=null;if(typeof tipV!=='undefined'){tipV[0]=tipV[1]=tipV[2]=0}
- window._bare=!!d.bare;
+ window._bare=!!d.bare;window.IMGPLAN=d.img||null;window.penDefault();
  mSig='';try{mMods();mParts()}catch(e){}try{drawPT();ghostUpd()}catch(e){}
  try{window._rebase()}catch(e){}
  {const b=document.querySelector('[data-m="TEACH"]');if(b&&mode!='TEACH')b.click()}
@@ -2926,8 +2928,182 @@ const BPLAN2=(function(){const pts=[],L=[];let n=200,first=true;const ZD=BTOP+PE
  {const cu=-2,cv=-46,R=33,v=[0,1,2,3,4].map(k=>pol(cu,cv,R,90+72*k)),o=[0,2,4,1,3,0].map(k=>v[k]);L.push("' --- 5) YILDIZ ---");stroke(o)}
  L.push("' --- bitiş: kalemi kaldır, güvenli noktaya dön ---","SPD 60","MOV P0","END");
  return{pts,prog:L.join('\n')}})();
-{const _l2=loadScene2;loadScene2=function(i,s){window.BPX=s&&s.bplan?BPLAN2:BPLAN;return _l2.apply(this,arguments)};
+{const _l2=loadScene2;loadScene2=function(i,s){window.BPX=s&&s.bplan==1?BPLAN2:s&&s.bplan==3?{pts:[]}:BPLAN;window.penDefault();window.IMGPLAN=null;return _l2.apply(this,arguments)};
  SCN.push({n:'Çizim: Daire, üçgen, 6gen, ay ve yıldız',d:'Zemine konan tahta + tahta kalemi. Robot kalemi tutup tahtaya daire (MVC), üçgen, altıgen, ay (iki MVR yayı) ve beş köşeli yıldız çizer.',g:'H',m:['board','frl','ctl'],bplan:1});
  const i=SCN.length-1;SAMP[i]=BPLAN2.prog;$('smp').add(new Option('Çizim: Daire, üçgen, 6gen, ay, yıldız',String(i)))}
 
+// ---------- Resim çizimi: yüklenen resmi tahtaya renkli (tek kalem, renk değişir) ya da tek renk çizer ----------
+window.PENMODE='FIX';window.PENCOL='#0a2a9a';window.PENW=3.6;window.IMGPLAN=null;
+window.penDefault=function(){window.PENMODE='FIX';window.PENCOL='#0a2a9a';window.PENW=3.6};
+// PEN AUTO[,kalınlık]  → renk resimden otomatik (kalem değişmez) | PEN #RRGGBB[,kalınlık] → tek renk
+window.imgPen=function(a){const m=a.trim().match(/^(AUTO|#[0-9A-F]{6})(?:\s*,\s*([\d.]+))?$/i);
+ if(!m)return err('PEN sözdizimi: PEN AUTO  |  PEN #RRGGBB  (isteğe bağlı ,kalınlık mm)');
+ if(m[1].toUpperCase()=='AUTO')window.PENMODE='AUTO';else{window.PENMODE='FIX';window.PENCOL=m[1].toLowerCase()}
+ if(m[2])window.PENW=Math.min(10,Math.max(1,+m[2]))};
+// BROW n → resmin n. satırını çiz: kalem üstten satır başına gider, iner, çizer (renk değişimleri dahil), kalkar
+window.imgRow=function(a){const P=window.IMGPLAN;
+ if(!P||!P.rows)return err('BROW: önce Parça sekmesinde "Resim çizimi" bölümünden resim yükleyip programı oluştur');
+ if(!PRES.board)return err('BROW: tahta yok (Montaj → Tahta)');
+ const k=Math.round(nums(a)[0]),row=P.rows[k-1];if(!row)return err('BROW: '+k+'. satır yok (1–'+P.rows.length+')');
+ if(!row.runs.length)return;
+ const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th),ZD=BTOP+PENL,ZU=ZD+14;
+ const W=(u,v,z)=>[b[0]+u*c-v*n,b[1]+u*n+v*c,z];
+ let runs=row.runs.map(r=>({a:r[0],b:r[1],ci:r[2]}));if(k%2==0)runs=runs.reverse().map(r=>({a:r.b,b:r.a,ci:r.ci}));
+ const V=[FK(J).slice()],S=[],add=(p,ci)=>{V.push(p);S.push(ci)};let cu=null,pc2=-1;
+ const GAP=(P.lw||3.6)*.9*1.5;
+ const sg=k%2==1?1:-1,hp=(P.lw||3.6)*.9/2;
+ runs.forEach(r=>{if(cu!=null&&Math.abs(cu-r.a)<GAP){if(Math.abs(cu-r.a)>.01){const mid=(cu+r.a)/2;add(W(mid,row.v,ZD),pc2)}add(W(r.a,row.v,ZD),r.ci)}
+  else{if(cu!=null){add(W(cu+sg*hp,row.v,ZD),pc2);add(W(cu+sg*hp,row.v,ZU),pc2)}add(W(r.a-sg*hp,row.v,ZU),-1);add(W(r.a-sg*hp,row.v,ZD),r.ci);if(Math.abs(r.a-sg*hp-r.a)>.01)add(W(r.a,row.v,ZD),r.ci)}
+  add(W(r.b,row.v,ZD),r.ci);cu=r.b;pc2=r.ci});
+ add(W(cu+sg*hp,row.v,ZD),pc2);add(W(cu+sg*hp,row.v,ZU),pc2);
+ const cum=[0];for(let i=1;i<V.length;i++)cum.push(cum[i-1]+Math.hypot(V[i][0]-V[i-1][0],V[i][1]-V[i-1][1],V[i][2]-V[i-1][2]));
+ const len=Math.max(cum[cum.length-1],1),seg=s=>{let i=0;while(i<V.length-2&&cum[i+1]<s)i++;return i};
+ const f=t=>{const s=t*len,i=seg(s),d=(cum[i+1]-cum[i])||1,u=Math.min(1,Math.max(0,(s-cum[i])/d));return[0,1,2].map(q=>V[i][q]+(V[i+1][q]-V[i][q])*u)};
+ startPath(f,len,J[4],J[4]);
+ if(motion){motion.lin=1;motion.inkc=t=>{const ci=S[seg(t*len)];return ci>=0?(P.pal[ci]||null):null}}
+ return 1};
+(function(){
+const card=document.createElement('div');card.className='card';card.id='imgCard';
+card.innerHTML=`<b>🖼 Resim çizimi (tahta)</b>
+<div class="row"><label>Resim <input type="file" id="imgF" accept="image/*"></label></div>
+<div class="row"><label>Kalem <select id="imgMode"><option value="AUTO">🎨 Renkli kalem (tek kalem, renk otomatik değişir)</option><option value="MONO">✏ Tek renk kalem</option></select></label><input type="color" id="imgCol" value="#1b3fa0" title="Tek renk kalem rengi" style="display:none"></div>
+<div class="row"><label>Detay <select id="imgDet"><option value="5">Düşük (hızlı)</option><option value="3.6">Orta</option><option value="2.6" selected>Yüksek</option><option value="1.8">Çok yüksek (yavaş)</option></select></label><label>Renk sayısı <select id="imgK"><option>8</option><option>12</option><option>16</option><option selected>24</option><option>32</option></select></label><label>Boyut <select id="imgSz"><option value="1">%100</option><option value=".8">%80</option><option value=".6">%60</option></select></label></div>
+<div class="row"><label><input type="checkbox" id="imgBg"> Beyaz zemini çizme (logo/çizim için)</label><label><input type="checkbox" id="imgDith" checked> Gerçekçi (dither)</label><button id="imgGo" class="g">Resmi çiz (program oluştur)</button><button id="imgClr">Tahtayı sil</button></div>
+<canvas id="imgPrev" width="600" height="400" style="width:100%;max-width:420px;border:1px solid #888;border-radius:6px;background:#f6f7f4"></canvas>
+<div class="lcd" id="imgInfo">Resim seç, kalem türünü belirle, sonra "Resmi çiz"e bas. Robot satır satır (BROW) çizer.</div>`;
+const anchor=$('pinfo').parentNode;anchor.after(card);
+$('imgMode').onchange=()=>{$('imgCol').style.display=$('imgMode').value=='MONO'?'':'none';$('imgK').parentNode.style.display=$('imgMode').value=='MONO'?'none':'';$('imgBg').parentNode.style.display=$('imgMode').value=='MONO'?'none':''};$('imgMode').onchange();
+$('imgClr').onclick=()=>{inkClear();logM('Tahta silindi')};
+const info=(t,w)=>{$('imgInfo').textContent=t;if(w)logM(t,'w')};
+const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>rej(new Error(/hei[cf]/i.test(f.name+f.type)?'HEIC/HEIF bu tarayıcıda açılmıyor: resmi JPG veya PNG olarak kaydedip yükle':'Resim okunamadı (JPG, PNG, WEBP, GIF, SVG desteklenir)'));im.src=u})}
+function medianCut(px,k){if(!px.length)return[];let boxes=[px.map((_,i)=>i)];
+ const rng=b=>{const lo=[255,255,255],hi=[0,0,0];b.forEach(i=>{for(let c=0;c<3;c++){const v=px[i][c];if(v<lo[c])lo[c]=v;if(v>hi[c])hi[c]=v}});let ch=0;for(let c=1;c<3;c++)if(hi[c]-lo[c]>hi[ch]-lo[ch])ch=c;return{ch,r:hi[ch]-lo[ch]}};
+ while(boxes.length<k){let bi=-1,bs=0,bc=0;boxes.forEach((b,i)=>{if(b.length<2)return;const q=rng(b),sc=q.r;if(q.r>0&&sc>bs){bs=sc;bi=i;bc=q.ch}});if(bi<0)break;
+  const b=boxes[bi].sort((x,y)=>px[x][bc]-px[y][bc]),m=b.length>>1;boxes.splice(bi,1,b.slice(0,m),b.slice(m))}
+ return boxes.map(b=>{const s=[0,0,0];b.forEach(i=>{s[0]+=px[i][0];s[1]+=px[i][1];s[2]+=px[i][2]});return s.map(v=>v/b.length)})}
+function refine(px,C,it){for(let t=0;t<it;t++){const sum=C.map(()=>[0,0,0,0]);for(let i=0;i<px.length;i++){let bj=0,bd=1e9;for(let j=0;j<C.length;j++){const d=(px[i][0]-C[j][0])**2+(px[i][1]-C[j][1])**2+(px[i][2]-C[j][2])**2;if(d<bd){bd=d;bj=j}}const s=sum[bj];s[0]+=px[i][0];s[1]+=px[i][1];s[2]+=px[i][2];s[3]++}
+ sum.forEach((s,j)=>{if(s[3])C[j]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]]})}}
+function fitRect(asp){const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th),ZD=BTOP+PENL;
+ const ok=(u,v)=>{const x=b[0]+u*c-v*n,y=b[1]+u*n+v*c;return[ZD,ZD+14].every(z=>{const j=IK(x,y,z,0);return j&&!limErr(j)})};
+ const okR=(uc,vc,w,h)=>{const nu=Math.ceil(w/10),nv=Math.ceil(h/10);for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)if(!ok(uc-w/2+w*i/nu,vc-h/2+h*j/nv))return false;return true};
+ const wm=BW-10,hm=BHt-10;let w0,h0;if(asp>=wm/hm){w0=wm;h0=w0/asp}else{h0=hm;w0=h0*asp}
+ const ucs=[];for(let u=-100;u<=100;u+=10)ucs.push(u);ucs.sort((a,b)=>Math.abs(a)-Math.abs(b));
+ for(let s=1;s>=.15;s-=.03){const w=w0*s,h=h0*s;for(const uc of ucs)for(const vc of[0,10,-10,20,-20]){if(Math.abs(uc)+w/2>BW/2-3||Math.abs(vc)+h/2>BHt/2-3)continue;if(okR(uc,vc,w,h))return{uc,vc,w,h,ok}}}
+ return null}
+async function build(ff){
+ try{
+  const f=(ff&&ff.type!==undefined?ff:null)||($('imgF').files&&$('imgF').files[0]);if(!f)return info('Önce bir resim seç.',1);
+  if(!PRES.board){try{$('madd').value='board';$('mAddB').click()}catch(e){}if(!PRES.board)return info('Tahta eklenemedi: Montaj sekmesinden Tahta ekle.',1)}
+  const im=await loadImg(f),asp=im.naturalWidth/im.naturalHeight,lw=+$('imgDet').value,p=lw*.9,mono=$('imgMode').value=='MONO';
+  const R=fitRect(asp);if(!R)return info('Tahta robotun erişimi dışında kalıyor: tahtayı robota yaklaştır (Montaj).',1);
+  const sz=+$('imgSz').value,W=R.w*sz,H=R.h*sz,nx=Math.max(2,Math.floor(W/p)),ny=Math.max(2,Math.floor(H/p)),w2=nx*p,h2=ny*p;
+  // kutu filtresiyle küçült (yarıya indire indire): büyük fotoğraflarda gürültü/örtüşme olmasın
+  let src=im,cw=im.naturalWidth,ch=im.naturalHeight;
+  while(cw/2>=nx*1.2&&ch/2>=ny*1.2){const t=document.createElement('canvas');t.width=Math.ceil(cw/2);t.height=Math.ceil(ch/2);const tg=t.getContext('2d');tg.fillStyle='#fff';tg.fillRect(0,0,t.width,t.height);tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,t.width,t.height);src=t;cw=t.width;ch=t.height}
+  const cv=document.createElement('canvas');cv.width=nx;cv.height=ny;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,nx,ny);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,nx,ny);
+  const D=g.getImageData(0,0,nx,ny).data,N=nx*ny,dith=$('imgDith').checked;
+  // fotoğraf düzeltmesi (renkli kalem): otomatik seviye + canlılık; beyaz kağıtta soluk kalan orta tonlar koyulaşır
+  if(!mono){const lm=i=>.299*D[i]+.587*D[i+1]+.114*D[i+2],ls=[];for(let i=0;i<N;i++)ls.push(lm(i*4));ls.sort((a,b)=>a-b);
+   const lo=ls[Math.floor(N*.01)],hi=ls[Math.floor(N*.99)],rg=Math.max(60,hi-lo);
+   for(let i=0;i<N;i++){const o=i*4,l=lm(o);for(let c=0;c<3;c++){let v=l+(D[o+c]-l)*1.35;v=(v-lo)/rg;v=Math.pow(Math.min(1,Math.max(0,v)),1.12)*255;D[o+c]=v}}}
+  const u0=R.uc-w2/2,vt=R.vc+h2/2,cell=new Int16Array(N).fill(-1);let pal;
+  if(mono){pal=[$('imgCol').value];
+   const gr=new Float32Array(N);for(let i=0;i<N;i++)gr[i]=(.299*D[i*4]+.587*D[i*4+1]+.114*D[i*4+2])/255;
+   const so=[...gr].sort((a,b)=>a-b),lo=so[Math.floor(N*.02)],hi=so[Math.floor(N*.98)],rg=Math.max(.15,hi-lo);
+   const d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=Math.min(1,Math.max(0,1-(gr[i]-lo)/rg));   // koyuluk 0..1 (kontrast açılmış)
+   for(let y=0;y<ny;y++){const L=y%2==0;for(let q=0;q<nx;q++){const x=L?q:nx-1-q,i=y*nx+x,on=d[i]>.5?1:0;cell[i]=on?0:-1;if(dith){const e=d[i]-on,dr=L?1:-1;
+     if(x+dr>=0&&x+dr<nx)d[i+dr]+=e*7/16;if(y+1<ny){if(x-dr>=0&&x-dr<nx)d[i+nx-dr]+=e*3/16;d[i+nx]+=e*5/16;if(x+dr>=0&&x+dr<nx)d[i+nx+dr]+=e*1/16}}}}}
+  else{const K=+$('imgK').value,bgOn=$('imgBg').checked,isBg=o=>bgOn&&(.299*D[o]+.587*D[o+1]+.114*D[o+2])/255>.92&&(Math.max(D[o],D[o+1],D[o+2])-Math.min(D[o],D[o+1],D[o+2]))/255<.12;
+   const idx=[],px=[];for(let i=0;i<N;i++){if(isBg(i*4))continue;idx.push(i);px.push([D[i*4],D[i*4+1],D[i*4+2]])}
+   const C=medianCut(px,K);refine(px,C,1);pal=C.map(hex);
+   const near=c=>{let bj=0,bd=1e9;for(let j=0;j<C.length;j++){const t=(c[0]-C[j][0])**2+(c[1]-C[j][1])**2+(c[2]-C[j][2])**2;if(t<bd){bd=t;bj=j}}return bj};
+   if(!dith)idx.forEach((i,q)=>{cell[i]=near(px[q])});
+   else{const F=new Float32Array(N*3),use=new Uint8Array(N);for(let i=0;i<N;i++){F[i*3]=D[i*4];F[i*3+1]=D[i*4+1];F[i*3+2]=D[i*4+2]}idx.forEach(i=>use[i]=1);
+    for(let y=0;y<ny;y++){const L=y%2==0;for(let q=0;q<nx;q++){const x=L?q:nx-1-q,i=y*nx+x;if(!use[i])continue;const c=[F[i*3],F[i*3+1],F[i*3+2]].map(v=>Math.min(255,Math.max(0,v))),j=near(c);cell[i]=j;
+     const e=[c[0]-C[j][0],c[1]-C[j][1],c[2]-C[j][2]],dr=L?1:-1,sp=(k,w)=>{if(k<0||k>=N||!use[k])return;for(let ch2=0;ch2<3;ch2++)F[k*3+ch2]+=e[ch2]*w*.7};
+     if(x+dr>=0&&x+dr<nx)sp(i+dr,7/16);if(y+1<ny){if(x-dr>=0&&x-dr<nx)sp(i+nx-dr,3/16);sp(i+nx,5/16);if(x+dr>=0&&x+dr<nx)sp(i+nx+dr,1/16)}}}}}
+  const rows=[];let skipped=0;
+  for(let y=0;y<ny;y++){const v=Math.round((vt-(y+.5)*p)*100)/100,runs=[];let cur=null;
+   for(let x=0;x<nx;x++){let ci=cell[y*nx+x];const u=u0+(x+.5)*p;if(ci>=0&&!R.ok(u,v)){ci=-1;skipped++}
+    if(ci>=0){if(cur&&cur[2]==ci&&cur[3]==x-1){cur[1]=Math.round(u*100)/100;cur[3]=x}else{cur=[Math.round(u*100)/100,Math.round(u*100)/100,ci,x];runs.push(cur)}}}
+   if(runs.length)rows.push({v,runs:runs.map(r=>[r[0],r[1],r[2]])})}
+  if(!rows.length)return info('Çizilecek bir şey bulunamadı (resim tamamen beyaz olabilir).',1);
+  window.IMGPLAN={v:1,mode:mono?'MONO':'AUTO',lw,pal,rows};
+  // önizleme
+  const pc=$('imgPrev'),px2=pc.getContext('2d'),sc2=pc.width/BW;px2.fillStyle='#f6f7f4';px2.fillRect(0,0,pc.width,pc.height);px2.lineCap='round';px2.lineWidth=lw*sc2;
+  rows.forEach(r=>r.runs.forEach(q=>{px2.fillStyle=pal[q[2]];px2.fillRect((q[0]-p/2+BW/2)*sc2,(BHt/2-r.v-p/2)*sc2,(q[1]-q[0]+p)*sc2,p*sc2)}));
+  // robot hazırlığı: Tutucu 1 (yatay) + tahta kalemi
+  try{if(gtype!='H')setGrip('H')}catch(e){}
+  try{if(!parts.some(q=>q.m.userData&&q.m.userData.pen))$('pPen').click()}catch(e){}
+  // program + başlangıç noktası
+  const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th),ZU=BTOP+PENL+14,r1=rows[0],uS=r1.runs[0][0];
+  mkPos('P401',b[0]+uS*c-r1.v*n,b[1]+uS*n+r1.v*c,ZU);
+  const L=["' === RESİM ÇİZİMİ ("+(mono?'tek renk kalem '+pal[0]:'renkli kalem, '+pal.length+' renk')+") ===","' Tahta kalemi Tutucu 1'de takılı; kalem DEĞİŞMEZ.",
+   mono?"' PEN #RRGGBB = tek renk: tüm çizim bu renkle yapılır (koyu bölgeler çift geçişle).":"' PEN AUTO = renk resimden otomatik seçilir (aynı kalemle renk değiştirir).",
+   "' BROW n = resmin n. satırı: kalem satır başına gider, iner, çizer, kalkar. Çift satırlar ters yönde çizilir.","JOVRD 70","ACC 60,60","MOV P0",
+   mono?'PEN '+pal[0].toUpperCase()+','+lw:'PEN AUTO,'+lw,"SPD 25","MOV P401"];
+  for(let i=1;i<=rows.length;i++)L.push('BROW '+i);
+  L.push("' --- bitiş ---","SPD 60","MOV P0","END");
+  $('src').value=L.join('\n');parse();drawPT();
+  let tot=0;rows.forEach(r=>{let e=null;r.runs.forEach(q=>{tot+=Math.abs(q[1]-q[0]);if(e!=null&&Math.abs(q[0]-e)>=p*1.5)tot+=28+Math.abs(q[0]-e);e=q[1]});tot+=40+28});
+  info(rows.length+' satır · '+(mono?'tek renk':pal.length+' renk')+' · resim '+Math.round(w2)+'×'+Math.round(h2)+' mm · tahmini süre ≈ '+Math.max(1,Math.round(tot/175/60))+' dk (SPD 25, JOVRD 70)'+(skipped?' · '+skipped+' hücre erişim dışı, atlandı':''));
+  logM('Resim programı hazır: '+rows.length+' satır. AUTO modda başlat.');
+ }catch(e){info('Hata: '+e.message,1)}}
+$('imgGo').onclick=()=>build();
+// --- kolay erişim: üst çubukta 🖼 Resim düğmesi, sürükle-bırak, yapıştır (Ctrl+V) ---
+function gotFile(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|webp|gif|bmp|svg|hei[cf])$/i.test(f.name||''))return logM('Bu bir resim dosyası değil','w');
+ try{const dt=new DataTransfer();dt.items.add(f);$('imgF').files=dt.files}catch(e){}
+ const tb=document.querySelector('.tabs button[data-p="3"]');if(tb)tb.click();
+ card.scrollIntoView({behavior:'smooth',block:'start'});info('Resim alındı: '+(f.name||'yapıştırılan resim')+' — hazırlanıyor…');
+ build(f)}
+const pick=document.createElement('input');pick.type='file';pick.accept='image/*';pick.style.display='none';document.body.appendChild(pick);
+pick.onchange=()=>{const f=pick.files&&pick.files[0];pick.value='';gotFile(f)};
+$('imgF').onchange=()=>gotFile($('imgF').files&&$('imgF').files[0]);
+{const b=document.createElement('button');b.id='bImg';b.textContent='🖼 Resim';b.title='Resim yükle ve tahtaya çizdir (sürükle-bırak veya Ctrl+V de olur)';b.onclick=()=>pick.click();$('bUndo').before(b)}
+document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&(/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp|svg|hei[cf])$/i.test(f.name))){e.preventDefault();gotFile(f)}});
+document.addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!='file')return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();gotFile(it.getAsFile())}});
+})();
+
+// kare hızından bağımsız mürekkep: kare aralığındaki yol parçasını ~0.8 mm adımlarla tarayıp yalnız kalem tahtaya değdiği yerleri boyar
+window.inkPath=function(mk){const m=motion,t1=Math.min(1,m.t),t0=m.ink0||0;m.ink0=t1;if(t1<=t0)return;
+ const n=Math.min(800,Math.max(1,Math.ceil((t1-t0)*m.len/.8))),lwp=(window.PENW||3.6)*inkC.width/BW;
+ inkX.lineWidth=lwp;inkX.lineCap='butt';inkX.lineJoin='round';let prev=m.inkPrev||null,any=false;
+ for(let q=1;q<=n;q++){const tt=t0+(t1-t0)*q/n,p=m.pos(tt),bq=boardLoc(p[0]+mk.dx,p[1]+mk.dy),pz=p[2]+mk.dz-mk.h/2;
+  if(Math.abs(bq[0])<BW/2&&Math.abs(bq[1])<BHt/2&&pz<=BTOP+.8){const cx=(bq[0]+BW/2)/BW*inkC.width,cy=(BHt/2-bq[1])/BHt*inkC.height;
+   let col=window.PENCOL||'#0a2a9a';if(window.PENMODE=='AUTO'){const c0=m.inkc(Math.max(0,tt-(t1-t0)/(2*n)));if(c0)col=c0}
+   inkX.strokeStyle=inkX.fillStyle=col;
+   if(prev){inkX.beginPath();inkX.moveTo(prev[0],prev[1]);inkX.lineTo(cx,cy);inkX.stroke()}
+   prev=[cx,cy];any=true}else prev=null}
+ m.inkPrev=prev;inkLast=null;if(any)inkT.needsUpdate=true};
+
+// ---------- Çizimi cihaza indir (PNG) ----------
+(function(){
+const z=n=>String(n).padStart(2,'0');
+function boardPng(){ // çizilen bölgeye kırp (plan varsa), yoksa tüm tahta
+ const P=window.IMGPLAN;let sx=0,sy=0,sw=inkC.width,sh=inkC.height;
+ if(P&&P.rows&&P.rows.length){let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;P.rows.forEach(r=>{if(r.v<v0)v0=r.v;if(r.v>v1)v1=r.v;r.runs.forEach(q=>{u0=Math.min(u0,q[0],q[1]);u1=Math.max(u1,q[0],q[1])})});
+  const m=(P.lw||3.6),k=inkC.width/BW;sx=Math.max(0,Math.floor((u0-m+BW/2)*k));sw=Math.min(inkC.width-sx,Math.ceil((u1-u0+2*m)*k));sy=Math.max(0,Math.floor((BHt/2-v1-m)*inkC.height/BHt));sh=Math.min(inkC.height-sy,Math.ceil((v1-v0+2*m)*inkC.height/BHt))}
+ const sc=Math.max(1,Math.min(3,Math.round(1600/sw))),c=document.createElement('canvas');c.width=sw*sc;c.height=sh*sc;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(inkC,sx,sy,sw,sh,0,0,c.width,c.height);return c}
+async function savePng(name){const c=boardPng();const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return logM('Resim oluşturulamadı','e');
+ if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'PNG resim',accept:{'image/png':['.png']}}]});const w=await h.createWritable();await w.write(blob);await w.close();logM('Çizim cihaza kaydedildi: '+(h.name||name));return true}catch(e){if(e&&e.name=='AbortError')return false}}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},3000);logM('Çizim indirildi: '+name);return true}
+const fname=()=>{const t=new Date();return 'robot-cizim-'+t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+'_'+z(t.getHours())+z(t.getMinutes())+'.png'};
+{const b=document.createElement('button');b.id='imgDl';b.textContent='💾 Çizimi indir';b.title='Tahtadaki çizimi PNG olarak cihaza kaydet';b.onclick=()=>savePng(fname());$('imgClr').before(b)}
+function ask(){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center';
+ const c=document.createElement('div');c.className='card';c.style.cssText='max-width:380px;width:92%;margin:0;display:flex;flex-direction:column;gap:8px';
+ const pv=boardPng(),im=document.createElement('img');im.src=pv.toDataURL('image/png');im.style.cssText='width:100%;border-radius:6px;border:1px solid #888';
+ const t=document.createElement('div');t.textContent='✔ Çizim bitti';t.style.fontWeight='700';
+ const i=document.createElement('input');i.type='text';i.value=fname();i.style.cssText='width:100%;box-sizing:border-box';
+ const r=document.createElement('div');r.className='row';const close=()=>ov.remove();
+ const d=document.createElement('button');d.className='g';d.textContent='📥 Cihaza indir';d.onclick=async()=>{let n=(i.value||'').trim().replace(/[^\p{L}\p{N} ._-]/gu,'_')||'robot-cizim';if(!/\.png$/i.test(n))n+='.png';if(await savePng(n))close()};
+ const k=document.createElement('button');k.textContent='Kapat';k.onclick=close;r.append(d,k);c.append(t,im,i,r);ov.appendChild(c);ov.onclick=e=>{if(e.target==ov)close()};document.body.appendChild(ov)}
+// resim programı bitince indirme kutusu
+let drew=false,was=false;const _row=window.imgRow;window.imgRow=function(){drew=true;return _row.apply(this,arguments)};
+setInterval(()=>{if(was&&!running&&drew&&!alarm&&pc>=prog.length){drew=false;ask()}if(!running&&was&&(alarm||pc<prog.length))drew=false;was=running},400);
+})();
+
+{SCN.push({n:'Resim: tahtaya renkli / tek renk resim çiz',d:'Zemine konan tahta + tahta kalemi. Parça sekmesi → "Resim çizimi": resim yükle, Renkli kalem (tek kalem, renk otomatik değişir) ya da Tek renk kalem seç; robot resmi satır satır çizer.',g:'H',m:['board','frl','ctl'],bplan:3});
+ const i=SCN.length-1;SAMP[i]="' === RESİM ÇİZİMİ ===\n' 1) Parça sekmesi → 🖼 Resim çizimi → resim seç\n' 2) Kalem: Renkli kalem (PEN AUTO) veya Tek renk (PEN #RRGGBB)\n' 3) \"Resmi çiz\" → program burada oluşur, AUTO modda başlat\nEND";$('smp').add(new Option('Resim: tahtaya renkli / tek renk çiz',String(i)))}
 </script></body></html>
