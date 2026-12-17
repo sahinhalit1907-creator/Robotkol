@@ -116,8 +116,8 @@ html,body,button,.tp,.jogc,#cv{-webkit-user-select:none;user-select:none;-webkit
 <div class="pg" id="pg3"><div class="card"><b>Parça Ekle / Boyut</b>
 <div class="row"><label>Tip <select id="psh"><option value="cyl">Silindir</option><option value="box">Küp / Blok</option><option value="hex">Altıgen (somun)</option><option value="ball">Küre</option></select></label>
 <label>Renk <input type="color" id="pcol" value="#d93025"></label><label><input type="checkbox" id="pauto" checked> Otomatik renk</label><label><input type="checkbox" id="pmet"> Metalik</label></div>
-<div class="row"><label>Çap / En <b id="pwv">30</b> mm <input type="range" id="pw" min="20" max="110" value="30"></label></div>
-<div class="row"><label>Yükseklik <b id="phv">30</b> mm <input type="range" id="ph" min="10" max="100" value="30"></label></div>
+<div class="row"><label>Çap / En <input type="number" id="pwn" min="10" max="200" step="1" value="30" style="width:64px"> mm <b id="pwv" style="display:none">30</b> <input type="range" id="pw" min="10" max="200" value="30"></label></div>
+<div class="row"><label>Yükseklik <input type="number" id="phn" min="10" max="200" step="1" value="30" style="width:64px"> mm <b id="phv" style="display:none">30</b> <input type="range" id="ph" min="10" max="200" value="30"></label></div>
 <div class="row"><label>Konum <select id="ploc"><option value="feed">Besleyici</option><option value="belt">Konveyör başı</option><option value="xy" selected>Özel X,Y</option></select></label><input id="px" type="number" value="150" style="width:64px"><input id="py" type="number" value="0" style="width:64px"></div>
 <div class="row"><label><input type="checkbox" id="fauto" checked> Besleyici otomatik parça</label><button id="pAdd" class="g">Parça Ekle</button><button id="pFlag">🚩 Bayrak ekle</button><button id="pPen">🖊 Kalem ekle</button><button id="pInk">🧽 Tahtayı sil</button><button id="pClr" class="r">Serbest Parçaları Sil</button></div>
 <div class="lcd" id="pinfo"></div></div></div>
@@ -640,7 +640,10 @@ function pneu(v){if(!AC||!snd)return;const T=AC.currentTime,sr=AC.sampleRate;
 var ROB=ROB||{cur:'rv'},wTorchShow=function(){};function setGrip(t){if(parts.some(q=>q.held&&(!window.DUAL||q.own===window.CUR))){logM('Tutucuda parça varken tutucu değiştirilemez','w');return false}if(ROB.cur=='delta'&&t!='D'&&t!='S'){logM('Delta robotta tutucu: paralel (TOOL 3) veya vakum (TOOL 4)','w');return false}if(ROB.cur!='delta'&&(t=='D'||t=='S'))return false;if(ROB.cur=='weld'&&t!='W'){logM('Kaynak robotunda tutucu yok (torç takılı)','w');return false}if(t==gtype)return true;gtype=t;gV.visible=fl1.visible=fl2.visible=(t=='V'&&ROB.cur=='rv');gH.visible=t=='H';wTorchShow(t=='W');gTarget=1;gr=1;TL=t=='H'?135:t=='W'?180:170;reachMap(PS.h/2);Object.keys(POS).forEach(n=>{const q=POS[n];if(!q.j)q.j=IK(q.x,q.y,q.z,0)});retarget(false);$('bG1').classList.toggle('on',t=='H');$('bG2').classList.toggle('on',t=='V');logM(t=='S'?'Pnömatik vakum başlık takıldı (Ø40 vantuz, parçayı üstten emer)':t=='D'?'Pnömatik paralel tutucu (delta): açıklık 8–50 mm':t=='H'?'Tutucu 1 takıldı (yatay paralel, 15–65 mm)':t=='W'?'Kaynak torcu takıldı (MIG/MAG, TCP = tel ucu)':'Tutucu 2 takıldı (dikey, 26–84 mm)');return true}
 function gripTo(v){if(gTarget!=v)pneu(v);gTarget=v}let gTarget=1;
 function tryGrab(){const p=FK(J);for(const q of parts.slice().sort((A,B)=>Math.hypot(A.x-p[0],A.y-p[1],A.z-p[2])-Math.hypot(B.x-p[0],B.y-p[1],B.z-p[2]))){if(!q.held&&Math.hypot(q.x-p[0],q.y-p[1],q.z-p[2])<Math.max(25,q.h/2+10,q.flow?54+(apB()-1)*80:0)){if(q.w>gripMax()){logM(`Parça çok geniş (${q.w} mm > ${gripMax()} mm tutucu açıklığı)${gtype=='V'?' – Tutucu 1 için TOOL 1 yaz':''}`,'w');return false}
- q.held=true;q.own=window.CUR;q.fix=false;q.dx=0;q.dy=0;q.dz=q.z-p[2];gTarget=gripTarget(q.w);DI[2]=1;if(q.flow&&window.DSHOW2&&!window.DUALN)window.DLOCK=q.col;logM(`Parça yakalandı (${q.w}×${q.h} mm)`);return true}}return false}
+ q.held=true;q.own=window.CUR;q.fix=false;q.dx=0;q.dy=0;q.ez=0;q.dz=q.z-p[2];
+ // üst üste dizili parça: tutucu merkezine ATLATMA (üsttekiyle yan yana kaymasın); tek parçada yumuşakça merkeze alınır
+ if(!q.flow&&!q.dart){const ex=q.x-p[0],ey=q.y-p[1];if(Math.hypot(ex,ey)>.05){const stk=parts.some(o=>o!==q&&!o.held&&!o.dart&&Math.hypot(o.x-q.x,o.y-q.y)<(q.w+o.w)/2*.8&&o.z<q.z-1);q.dx=ex;q.dy=ey;q.ez=stk?0:1}}
+ gTarget=gripTarget(q.w);DI[2]=1;if(q.flow&&window.DSHOW2&&!window.DUALN)window.DLOCK=q.col;logM(`Parça yakalandı (${q.w}×${q.h} mm)`);return true}}return false}
 function release(){parts.forEach(q=>{if(q.held&&(!window.DUAL||q.own===window.CUR)){if(q.flow&&window.DSHOW2){const p=FK(J);q.x=p[0]+q.dx;q.y=p[1]+q.dy;q.z=p[2]+q.dz}q.held=false;q.vz=0;q.rest=false;q.touch=0;if(q.dart)dartLaunch(q);setTimeout(()=>beep(140,.09,'triangle',.25),260)}});DI[2]=0;window.DLOCK=null}
 // ---------- Arayüz ----------
 const jg=$('jog');function mkJog(){jg.innerHTML='';const L=coord=='JOINT'?(ROB.cur=='delta'?['M1','M2','M3','–','θ']:ROB.cur=='plot'?['Q1','Q2','Z','–','–']:['J1','J2','J3','J4','J5']):['X','Y','Z'];
@@ -1043,14 +1046,20 @@ function ghostUpd(){if(ghost){sc.remove(ghost);ghost.traverse(o=>{if(o.geometry)
  const [x,y]=ghostPos();m.position.copy(P2S(x,y,PS.h/2));m.renderOrder=3;sc.add(m);ghost=m;
  const r=Math.hypot(x,y);if($('pinfo'))$('pinfo').textContent=`${PS.shape} ${PS.w}×${PS.h} mm\nKonum X ${x.toFixed(0)} Y ${y.toFixed(0)} (r=${r.toFixed(0)} mm)${r>550?' ⚠ erişim dışı olabilir':''}\nTutma Z ≈ ${(PS.h/2).toFixed(0)} mm · Tutucu açıklığı: 26–84 mm`}
 function psRead(){PS.shape=$('psh').value;PS.w=+$('pw').value;PS.h=PS.shape=='ball'?PS.w:+$('ph').value;PS.color=$('pauto').checked?'auto':$('pcol').value;PS.metal=$('pmet').checked;
- reachMap(PS.h/2);retarget(false);if($('msel'))mFill();$('pwv').textContent=PS.w;$('phv').textContent=PS.h;$('ph').disabled=PS.shape=='ball';ghostUpd();}
-['psh','pw','ph','pcol','pauto','pmet'].forEach(id=>$(id).oninput=psRead);psRead();['ploc','px','py'].forEach(id=>{$(id).oninput=ghostUpd;$(id).onchange=ghostUpd});document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',ghostUpd));ghostUpd();
+ reachMap(PS.h/2);retarget(false);if($('msel'))mFill();$('pwv').textContent=PS.w;$('phv').textContent=PS.h;$('ph').disabled=$('phn').disabled=PS.shape=='ball';if(document.activeElement!==$('pwn'))$('pwn').value=PS.w;if(document.activeElement!==$('phn'))$('phn').value=PS.h;ghostUpd();}
+['psh','pw','ph','pcol','pauto','pmet'].forEach(id=>$(id).oninput=psRead);
+// klavyeden ölçü girişi: 10–200 mm; yazarken geçerli sayıysa anında uygulanır, alandan çıkınca sınırlara çekilir
+[['pwn','pw'],['phn','ph']].forEach(([n,r])=>{const clamp=v=>Math.min(200,Math.max(10,Math.round(v)));
+ $(n).oninput=()=>{const v=parseFloat($(n).value);if(isFinite(v)&&v>=10&&v<=200){$(r).value=clamp(v);psRead()}};
+ $(n).onchange=()=>{const v=parseFloat($(n).value);$(r).value=clamp(isFinite(v)?v:+$(r).value);psRead();$(n).value=$(r).value};
+ $(n).onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$(n).blur()}}});
+psRead();['ploc','px','py'].forEach(id=>{$(id).oninput=ghostUpd;$(id).onchange=ghostUpd});document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',ghostUpd));ghostUpd();
 $('pAdd').onclick=()=>{const l=$('ploc').value;const [x,y]=l=='feed'?modPos('feed'):l=='belt'?beltStart():[+$('px').value,+$('py').value];if(Math.hypot(x,y)>550)logM('Uyarı: konum robot erişimi dışında olabilir','w');spawn(x,y,{...PS},l=='feed');logM(`Parça eklendi (${PS.shape} ${PS.w}×${PS.h} mm)`)};
 $('pClr').onclick=()=>{for(let i=parts.length-1;i>=0;i--)if(!parts[i].held&&!parts[i].chess){sc.remove(parts[i].m);parts[i].m.geometry.dispose();parts.splice(i,1)}logM('Serbest parçalar silindi')};
 function pickPt(){const f=modPos('pist'),th=pistG.rotation.y;return[f[0]-Math.sin(th)*PICK_S,f[1]+Math.cos(th)*PICK_S]}
 function jaw(x,y,rot=0){let r=90+rot-Math.atan2(y,x)/D;return((r+90)%180+180)%180-90}
 function retarget(warn=true){if(ROB.cur=='delta')return;window._lockSkip=0;const f=pickPt(),n=modPos('n1'),b=modPos('belt'),hz=PS.h/2,hn=Math.max(hz,19),bj=jaw(b[0],b[1],beltG.rotation.y/D);
- if(!window._bare||['feed','pist','n1','n2','belt'].some(k=>PRES[k])){mkPos('P1',f[0],f[1],100);mkPos('P2',f[0],f[1],hz);mkPos('P3',n[0],n[1],100);mkPos('P4',n[0],n[1],hn);mkPos('P5',b[0],b[1],100,bj);mkPos('P6',b[0],b[1],hz,bj);{const n2=modPos('n2');mkPos('P7',n2[0],n2[1],100);mkPos('P8',n2[0],n2[1],hn)}}if(PRES.board){const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th);BPLAN.pts.forEach(p=>mkPos(p.n,b[0]+p.u*c-p.v*n,b[1]+p.u*n+p.v*c,p.z))}
+ if(!window._bare||['feed','pist','n1','n2','belt'].some(k=>PRES[k])){mkPos('P1',f[0],f[1],100);mkPos('P2',f[0],f[1],hz);mkPos('P3',n[0],n[1],100);mkPos('P4',n[0],n[1],hn);mkPos('P5',b[0],b[1],100,bj);mkPos('P6',b[0],b[1],hz,bj);{const n2=modPos('n2');mkPos('P7',n2[0],n2[1],100);mkPos('P8',n2[0],n2[1],hn)}}if(PRES.board){const b=modPos('board'),th=boardG.rotation.y,c=Math.cos(th),n=Math.sin(th);(window.BPX||BPLAN).pts.forEach(p=>mkPos(p.n,b[0]+p.u*c-p.v*n,b[1]+p.u*n+p.v*c,p.z))}
  if(PRES.flag){const fl=modPos('flag');mkPos('P21',fl[0],fl[1],200);mkPos('P22',fl[0],fl[1],110);mkPos('P23',fl[0],fl[1],260);mkPos('P24',fl[0],fl[1]-110,280,-30);mkPos('P25',fl[0],fl[1]+110,280,30)}
  if(PRES.dboard)planDart();if(PRES.dstand)planStand();if(DBLK)planBlocks();if(PRES.wtab)planWeld();drawPT();if(window._lockSkip&&warn)logM('Korumalı (🔒) '+window._lockSkip+' nokta modül hesabıyla değiştirilmedi','i');
  if(warn)[['pist',f],['n1',n],['belt',b]].forEach(([k,q])=>{if(!PRES[k])return;const r=Math.hypot(q[0],q[1]);if(r<reach[0]||r>reach[1])logM(`Uyarı: ${MODS[k].n} erişim dışı (r=${r.toFixed(0)} mm, erişim ${reach[0].toFixed(0)}–${reach[1].toFixed(0)} mm)`,'w')})}
@@ -1237,7 +1246,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
     inkLast=[cx,cy];inkT.needsUpdate=true}else inkLast=null}}
  if(prevTip){const k=Math.min(1,dt*20);for(let i=0;i<3;i++)tipV[i]+=((tip[i]-prevTip[i])/Math.max(dt,.001)-tipV[i])*k}prevTip=tip.slice();
  {const dv=PRES.dboard?'block':'none',he=$('dhud');if(he.style.display!==dv)he.style.display=dv}
- chessTick(dt,now);parts.forEach(q=>{if(q.held){q.rest=false;const oc=window.DUAL&&q.own&&CTX[q.own],T0=oc&&oc.tipL?oc.tipL:tip;let xx=T0[0]+q.dx,yy=T0[1]+q.dy,zz=T0[2]+q.dz;parts.forEach(o=>{if(o!=q&&!o.held&&!o.dart&&Math.hypot(o.x-xx,o.y-yy)<(q.w+o.w)/2*.8&&o.z<zz-1&&zz<o.z+o.h/2+q.h/2){zz=o.z+o.h/2+q.h/2;if(!q.touch){q.touch=1;logM('Parça yığına temas etti (üstüne yerleşiyor)')}}});q.x=xx;q.y=yy;q.z=zz;q.m.rotation.y=(oc&&oc.jyaw!=null?oc.jyaw:J[4])*D;
+ chessTick(dt,now);parts.forEach(q=>{if(q.held){q.rest=false;if(q.ez){const ek=Math.min(1,dt*9);q.dx-=q.dx*ek;q.dy-=q.dy*ek;if(Math.hypot(q.dx,q.dy)<.05){q.dx=q.dy=0;q.ez=0}}const oc=window.DUAL&&q.own&&CTX[q.own],T0=oc&&oc.tipL?oc.tipL:tip;let xx=T0[0]+q.dx,yy=T0[1]+q.dy,zz=T0[2]+q.dz;parts.forEach(o=>{if(o!=q&&!o.held&&!o.dart&&Math.hypot(o.x-xx,o.y-yy)<(q.w+o.w)/2*.8&&o.z<zz-1&&zz<o.z+o.h/2+q.h/2){zz=o.z+o.h/2+q.h/2;if(!q.touch){q.touch=1;logM('Parça yığına temas etti (üstüne yerleşiyor)')}}});q.x=xx;q.y=yy;q.z=zz;q.m.rotation.y=(oc&&oc.jyaw!=null?oc.jyaw:J[4])*D;
   if(q.m.userData.cloth){/* bayrak: standdan çıkınca sap tutucudan dışa-yukarı eğilir; sapın alt ucu biraz tutucunun altında kalır */
    const yaw=(J[0]+J[4])*D,want=Math.min(1,Math.max(0,(T0[2]-175)/45))*FLAG_TILT;q.tl=(q.tl||0)+(want-(q.tl||0))*Math.min(1,dt*12);
    const th=q.tl,ux=Math.sin(th)*Math.cos(yaw),uy=Math.sin(th)*Math.sin(yaw),uz=Math.cos(th);
@@ -2719,15 +2728,27 @@ window.PSCN=SCN.length-1;SAMP[window.PSCN]=plotProgram();$('smp').add(new Option
 
 // ---------- Sahneyi resetle (parçalar + robot ilk hal; noktalar ve program kalır) ----------
 (function(){
-let BASE=null;
+let BASE=null,RS=false;
 const cp=q=>{const o={};for(const k in q){if(k=='m')continue;const v=q[k];o[k]=Array.isArray(v)?v.slice():v}return o};
-const ent=q=>({q,st:cp(q),pos:q.m.position.clone(),quat:q.m.quaternion.clone(),scl:q.m.scale.clone(),vis:q.m.visible});
-function snap0(){BASE={parts:parts.filter(q=>!q.chess).map(ent),J:J.slice()}}
+const ent=q=>({q,st:cp(q),pos:q.m.position.clone(),quat:q.m.quaternion.clone(),scl:q.m.scale.clone(),vis:q.m.visible,t0:Date.now()});
+// modül (konveyör, nest, tüp...) başlangıç durumu: konum, dönüş, var/yok
+const modSt=k=>{const p=modPos(k);return{x:p[0],y:p[1],r:MODS[k].g.rotation.y,p:PRES[k]?1:0}};
+const snapMods=()=>{const o={};Object.keys(MODS).forEach(k=>{if(k!='chess')o[k]=modSt(k)});return o};
+const keepable=q=>!q.chess&&!q.auto;
+function snap0(){BASE={parts:parts.filter(keepable).map(ent),J:J.slice(),mods:snapMods()}}
+window._rebase=snap0;
 window._baseDrop=list=>{if(BASE)BASE.parts=BASE.parts.filter(e=>!list.includes(e.q))};
 // kullanıcı/sahne parça eklediğinde başlangıç kaydına ekle (besleyicinin otomatik ürettikleri hariç)
 const _spawn=spawn;
+// parça şeklini (spec) sakla: dosyaya kaydedip aynen yeniden üretmek için
+function mkSpec(o,q){const s=Object.assign({},o);
+ if(s.color=='auto'||typeof s.color!='string'){try{s.color='#'+q.m.material.color.getHexString()}catch(e){s.color='#9aa3ad'}}
+ s.metal=!!(o.metal||(o.color=='auto'&&s.color=='#9aa3ad'));return s}
 spawn=function(){const n=parts.length,r=_spawn.apply(this,arguments);
- if(arguments.length&&!running&&!motion&&parts.length>n){const q=parts[parts.length-1];if(!q.chess){if(BASE)BASE.parts.push(ent(q));else snap0()}}return r};
+ if(parts.length>n){const q=parts[parts.length-1],o=arguments.length&&arguments[0]!=null?(arguments[2]||PS):PS;
+  if(!arguments.length||arguments[0]==null)q.auto=1;
+  if(o.shape!='chess'&&!q.spec)q.spec=mkSpec(o,q);
+  if(arguments.length&&o.shape!='chess'&&!q.auto&&!running&&!motion){if(BASE)BASE.parts.push(ent(q));else snap0()}}return r};
 spawn.n=_spawn.n;
 // sahne yüklenince yeni başlangıç kaydı
 const _l2=loadScene2;loadScene2=function(){window._bare=false;const r=_l2.apply(this,arguments);snap0();return r};
@@ -2736,6 +2757,21 @@ const _start=start;start=function(){if(!BASE&&mode!='TEACH')snap0();return _star
 // kullanıcı silmeleri başlangıç kaydından da düşsün
 function wrapDel(id){const f=$(id).onclick;$(id).onclick=function(){const before=parts.slice();const r=f.apply(this,arguments);window._baseDrop(before.filter(q=>!parts.includes(q)));return r}}
 wrapDel('pClr');wrapDel('mDelB');
+// modül/parça kullanıcı tarafından taşınınca (program çalışmıyorsa) başlangıç kaydı o öğe için güncellensin
+function upd(k){if(RS||!BASE||running||motion)return;
+ const q=partOf(k);
+ if(q){const i=BASE.parts.findIndex(e=>e.q===q);if(i>=0)BASE.parts[i]=ent(q);return}
+ if(!MODS[k]||k=='chess')return;
+ if(BASE.mods)BASE.mods[k]=modSt(k);
+ if(k=='flag')BASE.parts.forEach((e,i)=>{if(e.q.m&&e.q.m.userData.cloth&&parts.includes(e.q))BASE.parts[i]=ent(e.q)})}
+{const _sm=setMod,_sr=setRot,_sp=setPres,_ms=mSet;
+ setMod=function(k){const r=_sm.apply(this,arguments);upd(k);return r};
+ setRot=function(k){const r=_sr.apply(this,arguments);upd(k);return r};
+ setPres=function(k){const r=_sp.apply(this,arguments);upd(k);return r};
+ mSet=function(){const r=_ms.apply(this,arguments);upd($('msel').value);return r}}
+// yeni eklenen parça düşüp yerleşirken (ilk 2.5 sn) başlangıç kaydı yerleşmiş haliyle güncellensin
+setInterval(()=>{if(!BASE||running||motion)return;const now=Date.now();
+ BASE.parts.forEach((e,i)=>{if(now-e.t0<2500&&parts.includes(e.q)&&!e.q.held){const n=ent(e.q);n.t0=e.t0;BASE.parts[i]=n}})},250);
 function runReset(ids){running=false;motion=null;pc=0;fors=[];cyc=0;alarm=false;waitIO=null;dly=0;jog=null;stepReq=false;
  const p=POS.P0&&POS.P0.j&&!limErr(POS.P0.j)?POS.P0.j:(!ids&&BASE?BASE.J:null);if(p)J=p.slice()}
 function doReset(){
@@ -2743,6 +2779,9 @@ function doReset(){
  if(ids){ids.forEach(id=>{useCtx(id);runReset(ids)});useCtx(keep)}else runReset(null);
  gTarget=1;DO.fill(0);DI.fill(0);C.fill(0);beltDir=1;spawnT=0;prevTip=null;if(typeof tipV!=='undefined'){tipV[0]=tipV[1]=tipV[2]=0}
  let n=0;
+ if(BASE&&BASE.mods){RS=true;try{Object.keys(BASE.mods).forEach(k=>{const b=BASE.mods[k];if(!MODS[k])return;
+  if(!!PRES[k]!=!!b.p)setPres(k,b.p);const c=modPos(k);if(Math.abs(c[0]-b.x)>.01||Math.abs(c[1]-b.y)>.01)setMod(k,b.x,b.y);
+  if(Math.abs(MODS[k].g.rotation.y-b.r)>1e-4)setRot(k,b.r/D)})}catch(e){}RS=false}
  if(BASE){
   const keepSet=new Set(BASE.parts.map(e=>e.q));
   for(let k=parts.length-1;k>=0;k--){const q=parts[k];if(q.chess||keepSet.has(q))continue;sc.remove(q.m);try{q.m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}catch(x){}parts.splice(k,1)}
@@ -2756,7 +2795,139 @@ function doReset(){
  try{if(CH.on)chNew()}catch(e){}
  {const b=document.querySelector('[data-m="TEACH"]');if(b&&mode!='TEACH')b.click()}
  mSig='';try{mParts();mFill()}catch(e){}try{drawPT();ghostUpd()}catch(e){}
- logM('Sahne resetlendi: robot ve '+n+' parça ilk haline döndü'+(BASE?'':' (parça başlangıç kaydı yok)')+' · noktalar ve program korundu · AUTO\'ya basınca program ilk adımdan çalışır')}
+ logM('Sahne resetlendi: robot, modüller ve '+n+' parça ilk haline döndü'+(BASE?'':' (parça başlangıç kaydı yok)')+' · noktalar ve program korundu · AUTO\'ya basınca program ilk adımdan çalışır')}
 $('bSceneRst').onclick=doReset;
 })();
+// ---------- Cihaza kaydet / dosyadan yükle (pozisyonlar + parçalar + modüller + program) ----------
+(function(){
+const FMT='rv-scene',VER=1,LS='rvscene';
+const okv=v=>v===null||typeof v=='string'||typeof v=='boolean'||(typeof v=='number'&&isFinite(v));
+function partData(q){const f={};for(const k in q){if(k=='m'||k=='spec')continue;const v=q[k];if(okv(v))f[k]=v;else if(Array.isArray(v)&&v.every(okv))f[k]=v.slice()}
+ const p=q.m.position,r=q.m.quaternion,s=q.m.scale;
+ return{spec:q.spec,f,pos:[p.x,p.y,p.z],quat:[r.x,r.y,r.z,r.w],scl:[s.x,s.y,s.z],vis:q.m.visible}}
+function collect(){
+ const mods={};Object.keys(MODS).forEach(k=>{const p=modPos(k);mods[k]={x:p[0],y:p[1],r:MODS[k].g.rotation.y,p:PRES[k]?1:0}});
+ return{format:FMT,version:VER,saved:new Date().toISOString(),program:$('src').value,pos:JSON.parse(JSON.stringify(POS)),mods,
+  parts:parts.filter(q=>!q.chess&&q.spec&&q.spec.shape!='chess').map(partData),
+  robot:ROB.cur,grip:gtype,joints:J.slice(),bare:!!window._bare,dblk:typeof DBLK!='undefined'?(DBLK?1:0):0,wv:typeof WZ!='undefined'?WZ.v:1}}
+function apply(d,quiet){
+ if(!d||d.format!=FMT)throw new Error('Geçersiz dosya: bu simülatörün kayıt dosyası değil');
+ running=false;motion=null;pc=0;fors=[];cyc=0;alarm=false;waitIO=null;dly=0;jog=null;stepReq=false;
+ try{CH.on=false;CH.phase='idle'}catch(e){}
+ DBLK=d.dblk?1:0;
+ for(let k=parts.length-1;k>=0;k--){sc.remove(parts[k].m);try{parts[k].m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}catch(e){}parts.splice(k,1)}
+ if(d.robot&&d.robot!=ROB.cur)setRobot(d.robot);
+ try{weldReset();weldVar(d.wv||1)}catch(e){}
+ if(d.grip&&d.grip!=gtype)setGrip(d.grip);
+ gTarget=1;DO.fill(0);DI.fill(0);C.fill(0);beltDir=1;spawnT=0;
+ // modüller
+ Object.keys(MODS).forEach(k=>{const m=(d.mods||{})[k],g=MODS[k].g;
+  if(m){setMod(k,m.x,m.y);setRot(k,(m.r||0)/D);PRES[k]=m.p?1:0}else{setMod(k,DEFM[k][0],DEFM[k][1]);setRot(k,0);PRES[k]=0}
+  g.visible=!!PRES[k]});
+ // pozisyonlar (olduğu gibi)
+ Object.keys(POS).forEach(k=>delete POS[k]);Object.assign(POS,JSON.parse(JSON.stringify(d.pos||{})));selPos=null;
+ if(Array.isArray(d.joints)&&d.joints.length==J.length&&!limErr(d.joints))J=d.joints.slice();
+ else if(POS.P0&&POS.P0.j&&!limErr(POS.P0.j))J=POS.P0.j.slice();
+ // program
+ $('src').value=d.program||'';parse();
+ // parçalar
+ let mx=0,bad=0;
+ (d.parts||[]).forEach(pd=>{try{const f=pd.f||{},s=pd.spec;if(!s)return;const n=parts.length;
+  spawn(f.x,f.y,Object.assign({},s),false);if(parts.length<=n)return;
+  const q=parts[parts.length-1];for(const k in f)q[k]=f[k];
+  q.m.position.set(pd.pos[0],pd.pos[1],pd.pos[2]);q.m.quaternion.set(pd.quat[0],pd.quat[1],pd.quat[2],pd.quat[3]);q.m.scale.set(pd.scl[0],pd.scl[1],pd.scl[2]);q.m.visible=pd.vis!==false;
+  if(f.id>mx)mx=f.id}catch(e){bad++}});
+ spawn.n=Math.max(spawn.n||0,mx);
+ {const h=parts.find(q=>q.held);if(h){gTarget=gripTarget(h.w);gr=gTarget;DI[2]=1;DO[0]=1}}
+ try{if(PRES.chess)chNew();else chOff()}catch(e){}
+ try{if(PRES.board)inkClear()}catch(e){}
+ try{if(PRES.dboard){DS.total=0;DS.n=0;DS.last='–';dartHud()}}catch(e){}
+ try{trail.geometry.setDrawRange(0,0);tc=0}catch(e){}
+ prevTip=null;if(typeof tipV!=='undefined'){tipV[0]=tipV[1]=tipV[2]=0}
+ window._bare=!!d.bare;
+ mSig='';try{mMods();mParts()}catch(e){}try{drawPT();ghostUpd()}catch(e){}
+ try{window._rebase()}catch(e){}
+ {const b=document.querySelector('[data-m="TEACH"]');if(b&&mode!='TEACH')b.click()}
+ if(!quiet)logM('Yüklendi: '+Object.keys(POS).length+' pozisyon · '+parts.filter(q=>!q.chess).length+' parça · '+Object.keys(MODS).filter(k=>PRES[k]).length+' modül · '+prog.length+' satır program'+(bad?' ('+bad+' parça yüklenemedi)':''),bad?'w':'i')}
+// ---- arayüz ----
+function dlg(build){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center';
+ const c=document.createElement('div');c.className='card';c.style.cssText='max-width:420px;width:92%;margin:0;display:flex;flex-direction:column;gap:8px';
+ ov.appendChild(c);const close=()=>ov.remove();ov.onclick=e=>{if(e.target==ov)close()};build(c,close);document.body.appendChild(ov)}
+const mkb=(t,cls,fn)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=fn;return b};
+const txt=(t,st)=>{const d=document.createElement('div');d.textContent=t;if(st)d.style.cssText=st;return d};
+function fname(v){let n=(v||'').trim().replace(/[^\p{L}\p{N} ._-]/gu,'_')||'robot-sahne';if(!/\.json$/i.test(n))n+='.json';return n}
+function stamp(){const t=new Date(),z=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+'_'+z(t.getHours())+z(t.getMinutes())}
+async function saveFile(name){const data=JSON.stringify(collect(),null,1);
+ if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Robot sahne dosyası',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(data);await w.close();logM('Cihaza kaydedildi: '+(h.name||name));return true}
+  catch(e){if(e&&e.name=='AbortError')return false}}
+ const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},2000);logM('Cihaza kaydedildi (indirilenler): '+name);return true}
+const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';fi.style.display='none';document.body.appendChild(fi);
+fi.onchange=async()=>{const f=fi.files&&fi.files[0];fi.value='';if(!f)return;try{apply(JSON.parse(await f.text()))}catch(e){logM('Yükleme başarısız: '+e.message,'e')}};
+$('bRest').textContent='Yükle';$('bSave').textContent='💾 Kaydet';
+$('bSave').onclick=()=>{let ok=true,n=0,m=0;
+ try{const d=collect();n=Object.keys(d.pos).length;m=d.parts.length;localStorage.setItem(LS,JSON.stringify(d));localStorage.setItem('rvprog',d.program);localStorage.setItem('rvpos',JSON.stringify(POS))}catch(e){ok=false}
+ logM(ok?'Kaydedildi (tarayıcı): pozisyonlar + parçalar + modüller + program':'Tarayıcıya kayıt yapılamadı','w');
+ dlg((c,close)=>{c.appendChild(txt(ok?'✔ Tarayıcıya kaydedildi':'⚠ Tarayıcıya kaydedilemedi','font-weight:700'));
+  c.appendChild(txt(n+' pozisyon · '+m+' parça · '+Object.keys(MODS).filter(k=>PRES[k]).length+' modül · '+prog.length+' satır program','font-size:13px;opacity:.8'));
+  c.appendChild(txt('Cihaza (dosya olarak) kaydetmek ister misin?','font-size:13px'));
+  const i=document.createElement('input');i.type='text';i.value='robot-sahne-'+stamp()+'.json';i.style.cssText='width:100%;box-sizing:border-box';c.appendChild(i);
+  const r=document.createElement('div');r.className='row';
+  r.appendChild(mkb('📥 Cihaza kaydet','g',async()=>{if(await saveFile(fname(i.value)))close()}));r.appendChild(mkb('Kapat','',close));c.appendChild(r)})};
+$('bRest').onclick=()=>dlg((c,close)=>{c.appendChild(txt('Yükle','font-weight:700'));
+ c.appendChild(txt('Dosyadaki pozisyonlar, parçalar, modüller ve program olduğu gibi geri gelir.','font-size:13px;opacity:.8'));
+ const r=document.createElement('div');r.className='row';
+ r.appendChild(mkb('📂 Cihazdan dosya yükle','g',()=>{close();fi.click()}));
+ r.appendChild(mkb('Tarayıcıdaki son kayıt','',()=>{close();try{const s=localStorage.getItem(LS);
+  if(s)apply(JSON.parse(s));
+  else{const p=localStorage.getItem('rvprog');if(!p)return logM('Tarayıcıda kayıt yok','w');$('src').value=p;Object.assign(POS,JSON.parse(localStorage.getItem('rvpos')||'{}'));parse();drawPT();logM('Yüklendi (eski kayıt: yalnız program + pozisyon)')}}
+  catch(e){logM('Yükleme başarısız: '+e.message,'e')}}));
+ r.appendChild(mkb('Kapat','',close));c.appendChild(r)});
+// ---- Geri al / Yinele (pozisyon, program, parça ve modül düzenlemeleri) ----
+const HMAX=60;let HS=[],HI=-1,lastSig='',pend=null,busy=false;
+function sig(){try{return JSON.stringify([$('src').value,POS,Object.keys(MODS).map(k=>{const p=modPos(k);return[k,PRES[k]?1:0,Math.round(p[0]),Math.round(p[1]),Math.round(MODS[k].g.rotation.y*100)]}),
+ parts.filter(q=>!q.chess&&!q.auto).map(q=>[q.id,q.spec&&q.spec.shape,q.w,q.h,q.held?0:Math.round(q.x),q.held?0:Math.round(q.y)])])}catch(e){return''}}
+function btns(){const u=$('bUndo'),r=$('bRedo');if(u)u.disabled=HI<=0;if(r)r.disabled=HI>=HS.length-1}
+function record(){if(running||motion||busy)return;const s=sig();if(!s||s===lastSig)return;
+ HS.length=HI+1;HS.push({s,j:JSON.stringify(collect())});if(HS.length>HMAX)HS.shift();HI=HS.length-1;lastSig=s;pend=null;btns()}
+function go(i){if(i<0||i>=HS.length)return;busy=true;try{apply(JSON.parse(HS[i].j),true);HI=i;lastSig=sig();pend=null}catch(e){logM('Geri al/yinele başarısız: '+e.message,'e')}busy=false;btns()}
+function undo(){if(running||motion)return logM('Program çalışırken geri alınamaz','w');record();if(HI>0){go(HI-1);logM('↶ Geri alındı')}else logM('Geri alınacak işlem yok','w')}
+function redo(){if(running||motion)return logM('Program çalışırken yinelenemez','w');if(HI<HS.length-1){go(HI+1);logM('↷ Yinelendi')}else logM('Yinelenecek işlem yok','w')}
+{const mk=(id,t,ti,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.title=ti;b.onclick=fn;$('bSceneRst').before(b)};
+ mk('bUndo','↶ Geri al','Son düzenlemeyi geri al (Ctrl+Z)',undo);mk('bRedo','↷ Yinele','Geri alınanı yinele (Ctrl+Y)',redo)}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
+ if(k=='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k=='y'||(k=='z'&&e.shiftKey)){e.preventDefault();redo()}});
+setInterval(()=>{if(running||motion||busy)return;const s=sig();if(!s)return;
+ if(!HS.length){HS.push({s,j:JSON.stringify(collect())});HI=0;lastSig=s;btns();return}
+ if(s===lastSig){pend=null;return}
+ if(s===pend)record();else pend=s},500);
+
+})();
+
+// ---------- Sahne: Çizim tahtasına daire, üçgen, altıgen, ay ve yıldız ----------
+const BPLAN2=(function(){const pts=[],L=[];let n=200,first=true;const ZD=BTOP+PENL,ZU=ZD+14;
+ const P=(u,v,z)=>{n++;const nm='P'+n;pts.push({n:nm,u,v,z});return nm};
+ const hover=h=>{L.push('SPD 70',(first?'MOV ':'MVS ')+h,'SPD 20');first=false};
+ const stroke=a=>{hover(P(a[0][0],a[0][1],ZU));L.push('MVS '+P(a[0][0],a[0][1],ZD));for(let i=1;i<a.length;i++)L.push('MVS '+P(a[i][0],a[i][1],ZD));const e=a[a.length-1];L.push('MVS '+P(e[0],e[1],ZU))};
+ const rd=x=>Math.round(x*10)/10,pol=(cu,cv,R,deg)=>[rd(cu+R*Math.cos(deg*Math.PI/180)),rd(cv+R*Math.sin(deg*Math.PI/180))];
+ L.push("' === ÇİZİM: DAİRE · ÜÇGEN · ALTIGEN · AY · YILDIZ ===","' Tahta kalemi Tutucu 1'de takılı gelir; kalem ucu tahtaya değince mürekkep bırakır.","' Şekiller robota yakın tarafa dizilir (erişim sınırı): üst sıra daire, üçgen, altıgen | alt sıra ay, yıldız","' Her şekilden sonra kalem 14 mm kalkar (MVS ile yatay geçiş).","' MVC = 3 noktadan tam daire | MVR = 3 noktadan yay | MVS = doğrusal","JOVRD 70","ACC 60,60","MOV P0");
+ // 1) DAİRE: 3 nokta (0°, 120°, 240°) ile tam daire (MVC)
+ {const cu=-100,cv=46,R=28,a=pol(cu,cv,R,0),b=pol(cu,cv,R,120),c=pol(cu,cv,R,240);L.push("' --- 1) DAİRE (MVC) ---");
+  hover(P(a[0],a[1],ZU));const A=P(a[0],a[1],ZD),B=P(b[0],b[1],ZD),C=P(c[0],c[1],ZD);L.push('MVS '+A,'MVC '+[A,B,C].join(','),'MVS '+P(a[0],a[1],ZU))}
+ // 2) ÜÇGEN
+ {const cu=-35,cv=46,R=31;const t=pol(cu,cv,R,90),r=pol(cu,cv,R,-30),l=pol(cu,cv,R,210);L.push("' --- 2) ÜÇGEN ---");stroke([t,r,l,t])}
+ // 3) ALTIGEN
+ {const cu=30,cv=46,R=28,h=[0,1,2,3,4,5,6].map(k=>pol(cu,cv,R,90+60*k));L.push("' --- 3) ALTIGEN ---");stroke(h)}
+ // 4) AY (hilal): dış yay + iç yay (MVR)
+ {const cu=-67,cv=-46,R=28,r=22,d=12,x=(R*R-r*r+d*d)/(2*d),y=Math.sqrt(R*R-x*x);const T1=[rd(cu+x),rd(cv+y)],T2=[rd(cu+x),rd(cv-y)],Lf=[rd(cu-R),cv],In=[rd(cu+d-r),cv];
+  L.push("' --- 4) AY (iki yay, MVR) ---");hover(P(T1[0],T1[1],ZU));const a=P(T1[0],T1[1],ZD),b=P(Lf[0],Lf[1],ZD),c=P(T2[0],T2[1],ZD),e=P(In[0],In[1],ZD),f=P(T1[0],T1[1],ZD);
+  L.push('MVS '+a,'MVR '+[a,b,c].join(','),'MVR '+[c,e,f].join(','),'MVS '+P(T1[0],T1[1],ZU))}
+ // 5) YILDIZ: beş köşeli, tek vuruş
+ {const cu=-2,cv=-46,R=33,v=[0,1,2,3,4].map(k=>pol(cu,cv,R,90+72*k)),o=[0,2,4,1,3,0].map(k=>v[k]);L.push("' --- 5) YILDIZ ---");stroke(o)}
+ L.push("' --- bitiş: kalemi kaldır, güvenli noktaya dön ---","SPD 60","MOV P0","END");
+ return{pts,prog:L.join('\n')}})();
+{const _l2=loadScene2;loadScene2=function(i,s){window.BPX=s&&s.bplan?BPLAN2:BPLAN;return _l2.apply(this,arguments)};
+ SCN.push({n:'Çizim: Daire, üçgen, 6gen, ay ve yıldız',d:'Zemine konan tahta + tahta kalemi. Robot kalemi tutup tahtaya daire (MVC), üçgen, altıgen, ay (iki MVR yayı) ve beş köşeli yıldız çizer.',g:'H',m:['board','frl','ctl'],bplan:1});
+ const i=SCN.length-1;SAMP[i]=BPLAN2.prog;$('smp').add(new Option('Çizim: Daire, üçgen, 6gen, ay, yıldız',String(i)))}
+
 </script></body></html>
